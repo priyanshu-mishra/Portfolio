@@ -1,0 +1,34 @@
+import Link from 'next/link';
+import { site } from '@/content/site';
+import { Clock } from './Clock';
+import { NowLine } from './NowLine';
+import { SearchButton } from './SearchButton';
+import { BackToHub } from './BackToHub';
+
+export const RAIL = [
+  { id: 'about', label: 'About' },
+  { id: 'path', label: 'Path' },
+  { id: 'work', label: 'Work' },
+  { id: 'side', label: 'Side quests' },
+  { id: 'contact', label: 'Contact' },
+] as const;
+
+export function Header() {
+  return (
+    <header className="bar">
+      <div className="whowrap">
+        <Link className="who" href="/#about">{site.name}</Link>
+        <BackToHub />
+      </div>
+      <nav className="rail" aria-label="Sections">
+        {RAIL.map((r) => (
+          <Link key={r.id} href={`/#${r.id}`} data-for={r.id}>{r.label}</Link>
+        ))}
+      </nav>
+      <div className="mono clockwrap">
+        <span><SearchButton /> Frankfurt <Clock /></span>
+        <NowLine />
+      </div>
+    </header>
+  );
+}

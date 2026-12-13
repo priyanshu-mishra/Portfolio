@@ -1,0 +1,34 @@
+---
+title: Aegis
+order: 1
+summary: A risk engine that puts honest error bars on portfolio losses, audited on 1,700+ days it never saw.
+caveat: "What didn’t work: a language model reading Fed statements made the forecast worse. That is in the write-up."
+label: Python / live study
+ribbon: "1,712 unseen days · 98.8% Basel green · Sharpe 0.75 → 0.97"
+thesis: A loss limit should hold as often as it claims to, on days the model has never seen, and Aegis checks that in public.
+live: https://priyanshu-mishra.github.io/aegis/
+code: https://github.com/priyanshu-mishra/aegis
+threads: [risk, interfaces]
+terrain: Loss limit as a ridge. The spike is March 2020.
+terrainIndex: 0
+---
+
+## Problem
+
+A risk model states a number like “on 99 days in 100, the loss will not exceed this”. The textbook methods often fail that promise exactly when it matters. In 2020 alone, the textbook 95% interval held on 88.9% of days.
+
+## Approach
+
+Aegis is a conformal-prediction risk system on an equal-weight portfolio of SPY, TLT, GLD and USO. A ridge regression forecasts 5-day volatility from HAR terms, an EWMA and the VIX. Adaptive conformal inference (ACI) wraps that forecast in intervals, and the same machinery gives conformal VaR and expected shortfall.
+
+The split is strict: fit on 2010–2017, calibrate on 2018–2019, then walk forward from 2020 without refitting on the future. I compare nine VaR methods, four conformal and five classical (RiskMetrics, historical simulation, GARCH(1,1)-t, GJR-GARCH-t, filtered historical simulation), with Kupiec, Christoffersen and Basel traffic-light tests.<Sidenote>170 test functions; 17 of them exist only to catch look-ahead.</Sidenote>
+
+As of the 2 November 2026 snapshot,<Sidenote>The study refreshes every weeknight, so the live numbers move. These are the snapshot’s.</Sidenote> over 1,712 unseen days: the 95% interval held on 95.0% of days against 93.3% for the textbook method, and 94.5% against 88.9% in 2020. 99% VaR was breached on 0.93% of days against 1.93% for RiskMetrics, with a target of 1%. The Basel zone was green on 98.8% of days against 56.4%. Targeting volatility on the conformal upper bound cut the worst fall from −30.2% to −13.6% and raised the Sharpe ratio from 0.75 to 0.97.
+
+<Figure caption="Aegis’s own published series (MIT), 2 January to 31 December 2020. Bars: the next day’s portfolio return. Line: that day’s 99% loss limit. Squares: breaches, days the return fell below the limit.">
+  <VarWidget />
+</Figure>
+
+## What didn’t work
+
+Reading FOMC statements made the forecast worse: 1.2% worse with a rule-based reader and 2.8% worse with a language model. Filtered historical simulation was just as well calibrated as the conformal method and needed less capital (19.3% against 30.6%). A neural net did not beat ridge (RMSE 0.456 against 0.428). The adaptive model’s tail breaches cluster, so it fails the Christoffersen test at 99%. I also found and fixed four bugs in my own pipeline. All of this is in the study’s README.

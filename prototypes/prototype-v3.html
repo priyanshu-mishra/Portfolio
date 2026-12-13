@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priyanshu Mishra: prototype v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root { --bg: #EEECE6; --fg: #0E0E0E; --dim: #6B6962; --acc: #0E0E0E; --line: rgba(14,14,14,.16); --grid: 0; }
+body[data-world="path"] { --bg: #050914; --fg: #E9EEFF; --dim: #8791B4; --acc: #9DB8FF; --line: rgba(233,238,255,.15); --grid: .55; }
+body[data-world="work"] { --bg: #060504; --fg: #F3F0EA; --dim: #8E8A82; --acc: #FF5A24; --line: rgba(243,240,234,.15); --grid: .7; }
+body[data-world="work"].apex { --acc: #45E0BC; }
+body[data-world="side"] { --bg: #F1E3D6; --fg: #2A1426; --dim: #7A5F6C; --acc: #B8432F; --line: rgba(42,20,38,.18); }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.55 "Geist", system-ui, sans-serif; transition: background-color .9s cubic-bezier(.22,.61,.36,1), color .9s cubic-bezier(.22,.61,.36,1); overflow-x: hidden; }
+/* a survey grid that fades in on the two "measured" worlds */
+body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--grid); transition: opacity .9s;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 96px 96px;
+  -webkit-mask-image: radial-gradient(ellipse at 70% 55%, #000 0, transparent 72%); mask-image: radial-gradient(ellipse at 70% 55%, #000 0, transparent 72%); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; transition: color .9s; }
+.serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.015em; }
+
+header.bar { position: fixed; z-index: 6; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px clamp(20px, 4vw, 56px); }
+header.bar a { text-decoration: none; } header.bar .who { font-weight: 500; }
+.rail { display: flex; gap: 22px; }
+.rail a { position: relative; padding-top: 12px; color: var(--dim); transition: color .4s; font-family: "Geist Mono", monospace; font-size: 12.5px; }
+.rail a::before, .rail a::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 1px; background: var(--line); }
+.rail a::after { background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.rail a.on { color: var(--fg); } .rail a.on::after { transform: scaleX(1); }
+#hud { position: fixed; z-index: 6; left: clamp(20px, 4vw, 56px); bottom: 22px; max-width: min(60vw, 520px); line-height: 1.5; opacity: 0; transition: opacity .5s, color .9s; }
+#hud.on { opacity: 1; } #hud b { font-weight: 500; color: var(--fg); transition: color .9s; }
+
+main { position: relative; z-index: 2; }
+section { position: relative; min-height: 100vh; padding: 16vh clamp(20px, 4vw, 56px) 14vh; display: flex; flex-direction: column; justify-content: center; }
+.col { width: min(100%, 600px); } .right { margin-left: auto; } .wide { width: min(100%, 1040px); }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+h1.d { font-size: clamp(54px, 9vw, 148px); line-height: .92; }
+h2.d { font-size: clamp(44px, 6.4vw, 104px); line-height: .96; margin-bottom: 28px; }
+.lede { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.45; max-width: 34em; margin: 28px 0 0; }
+.lede b, p b, li b { font-weight: 500; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 38px 0 0; padding: 0; list-style: none; }
+.facts b { display: block; font: 400 clamp(26px, 2.6vw, 38px)/1.05 "Instrument Serif", serif; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 40px; }
+.cta a { text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+/* per-world display voice: same scale, different character */
+.d, .stop h3, .row h3, .quests h3 { font-family: "Instrument Serif", Georgia, serif; letter-spacing: -0.015em; }
+#work .d, #work .row h3 { font-family: "Archivo", sans-serif; font-stretch: 118%; font-weight: 640; letter-spacing: -0.02em; text-transform: uppercase; }
+#work h2.d { font-size: clamp(36px, 5.2vw, 84px); line-height: .98; }
+#side .d, #side .quests h3 { font-style: italic; }
+body[data-type="serif"] #work .d, body[data-type="serif"] #work .row h3 { font-family: "Instrument Serif", Georgia, serif; font-stretch: 100%; font-weight: 400; text-transform: none; letter-spacing: -0.015em; }
+body[data-type="serif"] #side .d, body[data-type="serif"] #side .quests h3 { font-style: normal; }
+body.widetype .d, body.widetype .stop h3, body.widetype .row h3, body.widetype .quests h3 { font-family: "Archivo", sans-serif; font-stretch: 118%; font-weight: 640; letter-spacing: -0.025em; font-style: normal; }
+body.widetype h1.d { font-size: clamp(44px, 7.2vw, 118px); } body.widetype h2.d { font-size: clamp(36px, 5.2vw, 84px); }
+
+#path { justify-content: flex-start; padding-top: 22vh; }
+.stop { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; }
+.stop h3 { font-size: clamp(40px, 5vw, 76px); line-height: 1; margin: 8px 0 18px; }
+.stop ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.stop li { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 92px 1fr; gap: 14px; }
+.stop li span:first-child { padding-top: 3px; }
+
+.rows { border-top: 1px solid var(--line); margin-top: 8px; }
+.row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.5fr) auto; gap: 8px 34px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+.row h3 { font-size: clamp(26px, 3vw, 46px); line-height: 1.02; transition: color .3s, transform .5s cubic-bezier(.16,1,.3,1); }
+.row p { margin: 0; max-width: 46ch; } .row p + p { margin-top: 8px; color: var(--dim); font-size: 15px; }
+.row:hover h3, .row:focus-visible h3, .row.live h3 { color: var(--acc); transform: translateX(10px); }
+
+.quests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px; border-top: 1px solid var(--line); margin-top: 30px; }
+.quests div { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.quests h3 { margin: 0 0 6px; font-size: 32px; line-height: 1.05; } .quests p { margin: 0; font-size: 15.5px; }
+#contact { align-items: center; text-align: center; } #contact h2 { font-size: clamp(54px, 9vw, 150px); } #contact .cta { justify-content: center; }
+.note { position: relative; z-index: 2; padding: 0 20px 90px; text-align: center; }
+
+.btn, .kbd { font: inherit; color: inherit; background: none; cursor: pointer; }
+.btn { border: 1px solid var(--fg); border-radius: 999px; padding: 9px 20px; transition: background-color .25s, color .25s; }
+.btn:hover, .btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.kbd { border: 0; padding: 0; margin-right: 18px; font-family: "Geist Mono", monospace; font-size: 12.5px; color: var(--dim); }
+.kbd kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+#pal { position: fixed; inset: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 72%, transparent); display: grid; place-items: start center; padding-top: 18vh; }
+#pal[hidden] { display: none; }
+.palbox { width: min(92vw, 560px); background: var(--bg); border: 1px solid var(--fg); }
+.palbox input { width: 100%; font: 400 20px/1.2 "Geist", sans-serif; color: var(--fg); background: none; border: 0; border-bottom: 1px solid var(--line); padding: 18px 20px; outline: none; }
+.palbox ul { list-style: none; margin: 0; padding: 6px 0; max-height: 46vh; overflow: auto; }
+.palbox li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 20px; cursor: pointer; }
+.palbox li[aria-selected="true"] { background: var(--fg); color: var(--bg); } .palbox li[aria-selected="true"] .mono { color: var(--bg); }
+
+/* review panel: neutral chrome, deliberately outside the design */
+#rvBtn { position: fixed; z-index: 40; right: 16px; bottom: 16px; font: 500 13px/1 system-ui, sans-serif; background: #111; color: #fff; border: 1px solid #fff; border-radius: 6px; padding: 10px 14px; cursor: pointer; }
+#rv { position: fixed; z-index: 40; right: 16px; bottom: 62px; width: min(92vw, 340px); max-height: 76vh; overflow: auto; background: #fff; color: #111; border: 1px solid #111; border-radius: 8px; padding: 16px; font: 13.5px/1.45 system-ui, sans-serif; }
+#rv[hidden] { display: none; }
+#rv h4 { margin: 0 0 4px; font-size: 15px; } #rv p { margin: 0 0 12px; color: #555; }
+#rv fieldset { border: 0; border-top: 1px solid #ddd; margin: 0; padding: 10px 0; } #rv legend { font-weight: 600; padding: 0; float: left; width: 100%; margin-bottom: 4px; }
+#rv label { display: block; padding: 2px 0; cursor: pointer; clear: both; } #rv input { margin-right: 6px; }
+#rv textarea { width: 100%; min-height: 54px; font: inherit; margin: 6px 0 10px; padding: 6px; border: 1px solid #999; border-radius: 4px; }
+#rv button { font: 600 13px/1 system-ui, sans-serif; background: #111; color: #fff; border: 0; border-radius: 6px; padding: 10px 14px; cursor: pointer; width: 100%; }
+#rv output { display: block; margin-top: 8px; color: #0a6b2d; min-height: 1.4em; }
+
+@media (max-width: 860px) {
+  .rail { gap: 12px; } .rail a { font-size: 11px; } .clockwrap, .who { display: none; } header.bar { justify-content: center; }
+  .row { grid-template-columns: 1fr; } .quests { grid-template-columns: 1fr; } .stop li { grid-template-columns: 78px 1fr; }
+  section { justify-content: flex-start; padding-top: 13vh; }
+  section::before { content: ""; display: block; flex: none; height: 38vh; }
+  #contact::before { height: 8vh; } #contact { padding-bottom: 36vh; }
+  #hud { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { body, .mono, body::before { transition: none; } }
+</style>
+</head>
+<body data-world="about">
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="who" href="#about">Priyanshu Mishra</a>
+  <nav class="rail" aria-label="Sections">
+    <a href="#about" data-for="about">About</a><a href="#path" data-for="path">Path</a><a href="#work" data-for="work">Work</a><a href="#side" data-for="side">Side quests</a><a href="#contact" data-for="contact">Contact</a>
+  </nav>
+  <span class="mono clockwrap"><button id="palBtn" class="kbd" type="button" aria-label="Open search">Search <kbd>⌘K</kbd></button> Frankfurt <span id="clock"></span></span>
+</header>
+<p id="hud" class="mono" aria-live="polite"></p>
+
+<main>
+  <section id="about" data-world="about">
+    <div class="col">
+      <h1 class="d rv">I build things<br>to understand<br><em>them.</em></h1>
+      <p class="lede rv">I’m Priyanshu, 24. Engineer by training, risk student by choice: <b>MSc FinTech at Frankfurt School</b>. So far that has meant telemetry for the Indian Navy, a risk engine that publishes its own failures, and a market built to break AI trading agents.</p>
+      <ul class="facts rv">
+        <li><b>4</b><span class="mono">cities lived and worked in</span></li>
+        <li><b>0.93%</b><span class="mono">99% VaR breaches, target 1%</span></li>
+        <li><b>~200k</b><span class="mono">naval sensor events a day</span></li>
+      </ul>
+      <p class="cta rv"><a href="#work">See the work</a><a href="#">CV</a><a href="https://github.com/priyanshu-mishra">GitHub</a><a href="https://www.linkedin.com/in/priyanshu-mishra-/">LinkedIn</a></p>
+    </div>
+  </section>
+
+  <section id="path" data-world="path">
+    <div class="col">
+      <p class="mono rv">Work and study</p>
+      <h2 class="d rv">Four cities,<br>one direction.</h2>
+      <p class="lede rv">Each move was toward a harder version of the same question: how do systems behave under stress, and who can read the answer in time?</p>
+      <div class="stop" data-city="0">
+        <p class="mono">2019 to 2024</p><h3>Abu Dhabi</h3>
+        <ul>
+          <li><span class="mono">2019–24</span><span><b>NYU, BSc Computer Engineering.</b> Full merit scholarship, split with New York.</span></li>
+          <li><span class="mono">2024</span><span><b>CITIES Research Center.</b> Simulated how a shock at one institution spreads through a financial network.</span></li>
+          <li><span class="mono">2020–21</span><span><b>StartAD.</b> Valued 24 venture-backed startups for VC partners.</span></li>
+        </ul>
+      </div>
+      <div class="stop" data-city="1">
+        <p class="mono">2022 to 2023, 2026</p><h3>New York</h3>
+        <ul>
+          <li><span class="mono">2022–23</span><span><b>NYU Center for AI &amp; Robotics.</b> Trained GANs for synthetic data; convergence improved 25%.</span></li>
+          <li><span class="mono">2023</span><span><b>Robotics capstone.</b> Reinforcement-learning navigation in simulation, with a team of four.</span></li>
+          <li><span class="mono">2026</span><span><b>ARPM Quant Bootcamp.</b> Forty hours of applied risk and portfolio maths.</span></li>
+        </ul>
+      </div>
+      <div class="stop" data-city="2">
+        <p class="mono">2023, 2025</p><h3>Mumbai</h3>
+        <ul>
+          <li><span class="mono">2025</span><span><b>Edge 2 Systems, for the Indian Navy.</b> Real-time telemetry across 15+ systems. False alarms down 25%, alert latency down 30%.</span></li>
+          <li><span class="mono">2023</span><span><b>Tata Consultancy Services.</b> Financial data pipelines; reporting latency down 40%.</span></li>
+        </ul>
+      </div>
+      <div class="stop" data-city="3">
+        <p class="mono">2025 to now</p><h3>Frankfurt</h3>
+        <ul>
+          <li><span class="mono">2025–27</span><span><b>Frankfurt School, MSc FinTech.</b> FIRM Scholar; class representative for the first cohort.</span></li>
+          <li><span class="mono">2026</span><span><b>Research assistant, energy and infrastructure finance.</b> How power prices and credit conditions shape data-centre debt.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" data-world="work">
+    <div class="wide">
+      <p class="mono rv">Selected work. Point at a project: the terrain re-forms and the camera moves.</p>
+      <h2 class="d rv">Built, tested,<br>shown with the flaws.</h2>
+      <div class="rows">
+        <a class="row rv" data-proj="0" href="https://priyanshu-mishra.github.io/aegis/"><h3>Aegis</h3>
+          <div><p>A risk engine that puts honest error bars on portfolio losses, audited on 1,700+ days it never saw.</p><p>What didn’t work: a language model reading Fed statements made the forecast worse. That is in the write-up.</p></div><span class="mono">Python / live study</span></a>
+        <a class="row rv" data-proj="1" href="https://priyanshu-mishra.github.io/Apex-Arena/"><h3>Apex Arena</h3>
+          <div><p>A simulated market that reacts to every order, crashes on cue and replays exactly. AI trading agents are scored on survival, not profit.</p><p>The browser demo is a JavaScript port; only the Rust kernel carries the SHA-256 proof.</p></div><span class="mono">Rust / in progress</span></a>
+        <a class="row rv" data-proj="2" href="#work"><h3>Naval telemetry</h3>
+          <div><p>An anomaly detector whose real job was to stop crying wolf. 92% precision on live ship data.</p><p>Client work for the Indian Navy; no public code.</p></div><span class="mono">Python / shipped</span></a>
+        <a class="row rv" data-proj="3" href="#work"><h3>Data-centre finance</h3>
+          <div><p>Thirteen financings, five capital structures, one question: what breaks when rates rise 200 basis points?</p><p>Presented at Klima Tag 2026; whitepaper with University of Stuttgart in progress.</p></div><span class="mono">Research / 2026</span></a>
+        <a class="row rv" data-proj="4" href="https://github.com/priyanshu-mishra/Kodu"><h3>Kodu</h3>
+          <div><p>A payments app that moves money across bank rails and crypto rails from one ledger.</p><p>Unfinished: bank settlement is simulated and there are no tests yet. I keep it public because the hard parts are instructive.</p></div><span class="mono">TypeScript / paused</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="side" data-world="side">
+    <div class="col right">
+      <p class="mono rv">Side quests</p>
+      <h2 class="d rv">A quarter of my time, on purpose.</h2>
+      <p class="lede rv">None of this is on my transcript. Most of it shows up in the work anyway.</p>
+      <p class="rv" style="margin:22px 0 0"><button id="play" class="btn" type="button" aria-pressed="false">Play a tone</button> <span class="mono">a generated placeholder; the rings will follow real tracks</span></p>
+      <div class="quests rv">
+        <div><h3>Photographs</h3><p>Framing is deciding what to leave out. Contact sheet coming.</p></div>
+        <div><h3>Music</h3><p>I write and produce. Timing matters more than notes.</p></div>
+        <div><h3>Jiu-jitsu</h3><p>Blue belt. A weekly lesson in what pressure does to a plan.</p></div>
+        <div><h3>Teaching AI safety</h3><p>I lead a 30-person cohort. Explaining it is how I find what I don’t know.</p></div>
+        <div><h3>Reading room</h3><p>A public list of what I’m reading and why.</p></div>
+        <div><h3>Interfaces</h3><p>I design what I build, including this site.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" data-world="about">
+    <p class="mono rv">Contact</p>
+    <h2 class="d rv">Say hello.</h2>
+    <p class="lede rv" style="margin:0 auto">If you’re hiring for risk, quant research or systems work, or you just think something here is wrong, write to me.</p>
+    <p class="cta rv"><a href="#">Email</a><a href="#">CV</a><a href="https://github.com/priyanshu-mishra">GitHub</a><a href="https://www.linkedin.com/in/priyanshu-mishra-/">LinkedIn</a></p>
+  </section>
+</main>
+<p class="note mono">Prototype v3. Throwaway code. Coastlines: Natural Earth, public domain.</p>
+
+<div id="pal" hidden role="dialog" aria-modal="true" aria-label="Search"><div class="palbox"><input type="text" placeholder="Jump to a project, city or section" aria-label="Search"><ul role="listbox"></ul></div></div>
+
+<button id="rvBtn" type="button" aria-expanded="false" aria-controls="rv">Review options</button>
+<form id="rv" hidden>
+  <h4>Review panel</h4>
+  <p>Each option changes the page live. When you are done, copy your choices and paste them back to me.</p>
+  <fieldset><legend>1. Camera</legend>
+    <label><input type="radio" name="camera" value="cinematic" checked>Cinematic: flies, pushes in, tilts</label>
+    <label><input type="radio" name="camera" value="calm">Calm: mostly fixed, gentle drift</label></fieldset>
+  <fieldset><legend>2. Globe</legend>
+    <label><input type="radio" name="globe" value="land" checked>Real coastlines with a map grid</label>
+    <label><input type="radio" name="globe" value="plain">Plain dotted sphere</label></fieldset>
+  <fieldset><legend>3. Work colours</legend>
+    <label><input type="radio" name="work" value="ember" checked>Ember: orange rising to gold</label>
+    <label><input type="radio" name="work" value="apex">Apex Arena’s own: mint to vermilion</label></fieldset>
+  <fieldset><legend>4. Display type</legend>
+    <label><input type="radio" name="type" value="mixed" checked>Changes per world (serif, wide caps, italic)</label>
+    <label><input type="radio" name="type" value="serif">Serif everywhere</label>
+    <label><input type="radio" name="type" value="wide">Wide sans everywhere</label></fieldset>
+  <fieldset><legend>5. Particle style</legend>
+    <label><input type="radio" name="dots" value="mixed" checked>Changes per world (dots, pixels, rings)</label>
+    <label><input type="radio" name="dots" value="round">Round dots everywhere</label></fieldset>
+  <fieldset><legend>6. Notes for me</legend>
+    <textarea name="notes" placeholder="Anything you want changed, in your own words"></textarea></fieldset>
+  <button type="submit">Copy my choices</button><output></output>
+</form>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+gsap.registerPlugin(ScrollTrigger);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rad = (d) => d * Math.PI / 180, lerp = (a, b, t) => a + (b - a) * t, clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+/* ── real coastlines: a 360×180 one-bit land mask rasterised from Natural Earth ── */
+const MASK = Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/v8/AOD//z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+///D/////5//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAH/j/+//////8PAAAAgB0AAHgAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAOD//wP8//////8BAACAfx4AAAAAAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAA4+I73//n///////8AAAAAfwAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAOAQACDwP4D///////8BAAAAPAQAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAADzAgPP5H8D//////38AAAAAAAAAAAAA4AEAAAD+DwAAAAAAAAAAAAAAAAAAAIC/g7PfBwAA/v////8AAAAAAAAAAADgBwAAwP//PwAA4B8AAAAAAAAAAAAAAAAMAAD8AgAA+P////8AAAAAAAAAAABwAAAA/P//AwAAAAAAAAAAAAAAAAAAAP8Ahvc5OwAA8P///38AAAAAAAAAAAAcAADg////34cHAAcAAAAAAAAAAAAAgN9/xzf8RwAA4P///z8AAAAAAAAAAAAPAB7g//////8fgB8AAAAAAQAAAAAAAO//B3f8/wsA4P///z8AAAAAAAAAAAAPAG////////8f2f8HAAAAAAD4HwAAAAD8H/D4/38A4P///xMAAAAAAPAHAAAAgN//////////////DwAAAAD+///h/4//H+/Bg/8BwP7//w8AAAAAwP8fAAAAj9///////////////88//h8AAAAAAAD8+Dsw+AH//wAAAP//////DwAA/P8cgEEAAAAAAAAAAAAAAAAA8P8AAAAAAAAAAAAQeAbwPwAA+P//////AwAA4AwAAGAAAAAAAAAAAAAAAAAAIH4DAAAAAAAAAAAA/gPAfwAA/v//////AQBg4AAAABAAAAAAAAAAAAAAAAAAAQ8AAAAAAAAAAACg/wPnfwDw/x/A////AByADwAAAAAAAAAAAAAAAAAAAAAAQID4///////////Pw/0DAP8HAMAfAACA//F//v////////////////////8/AAP4///////////BBPAHAP4HAAAAAADg//z///////////////////////9/AID///////////8AQ8ABAPwBAAAAAAD8P/7///////////////////////9fAMD//////////z8AwA8AAPgBAAAAAAD+H/7/////////////////////Of8BAID///z//////z8AwD8AAMABAAAAAAD+P/z///////////////////9/wH8AAAD8MwD//////x8AwH8MAAAAAAAAAAD+P2D///////////////////95cAAAAACAAwD8/////38AwP8eAAAAAAAAgAGcH/D//////////////////wEAOAAAAADADgDA/////38AgP8/AAAAAAAAwANAH/T//////////////////wAAfgAAAAAwAAAA//////8PgP8/AAAAAAAAwAFwD/7/////////////////PwAAfwAAAAAGAAAA//////8/wP//AAAAAAAAwAOwA/7/////////////////DwCAPwAAAIAAAAAA/v//////8///BwAAAAAAOAcgcP//////////////////HwAAHwAAAAAAAACA+P//////4///DwAAAAAAOA74/////////////////////wUADwAAAAAAAAAA8P//////4///DwAAAAAAGD///////////////////////wUAAwAAAAAAAAAA8P//////7///FwAAAAAAAB///////////////////////wUAAgAAAAAAAAAA0P//////////CAAAAAAAgOH//////////////////////w0AAAAAAAAAAAAAYP////////8xLAAAAAAAAPz//////////////////////wwAAAAAAAAAAAAAAP7//////38HfgAAAAAAgP///////////////////////wQAAAAAAAAAAAAAAP3///////8HUAAAAAAAAP7/////////////////////fwQAAAAAAAAAAAAAAP////////+XAAAAAAAAAPz///93/D/+////////////PwwAAAAAAAAAAAAAAP////////9/AAAAAAAAAPj//f9j/g/+////////////HwAAAAAAAAAAAAAAAP////////8MAAAAAAAAAPj/+P8B/Mf/////////////DwQAAAAAAAAAAAAAAP///////z8AAAAAAAAAcPzH8/8A8I//////////////Bx4AAAAAAAAAAAAAAP///////x8AAAAAAAAA+H+Aw/8AwA/+//////////9/AA8AAAAAAAAAAAAAAP///////x8AAAAAAAAA+D8Aj//w4R/8//////////8/AAAAAAAAAAAAAAAAAP///////wMAAAAAAAAA+B8wuE/+/z/+/////////98fAAMAAAAAAAAAAAAAAP///////wMAAAAAAAAA+A8wEMf//x/+/////////0cOAAMAAAAAAAAAAAAAAP7//////wEAAAAAAAAA+A8AAI7//x/8/////////wMOAAEAAAAAAAAAAAAAAP7//////wAAAAAAAAAA+AcABob//z/8/////////zccwAEAAAAAAAAAAAAAAPz//////wAAAAAAAAAAQOB/AAQ2/////////////x8c8AEAAAAAAAAAAAAAAPj//////wAAAAAAAAAAQPx/AAAA/////////////w8Y/gEAAAAAAAAAAAAAAPD/////fwAAAAAAAAAA4P8/AAAA/////////////w+EGwAAAAAAAAAAAAAAAMD/////HwAAAAAAAAAA8P9/AACA/////////////x/AAwAAAAAAAAAAAAAAAID/////DwAAAAAAAAAA+P//BwaA/////////////x/AAAAAAAAAAAAAAAAAAID9////BwAAAAAAAAAA/P//D3+E/////////////z9AAAAAAAAAAAAAAAAAAAD5////BwAAAAAAAAAA/P//f////////////////x8AAAAAAAAAAAAAAAAAAADy/x8GBgAAAAAAAAAA/P/////v/8///////////z8AAAAAAAAAAAAAAAAAAAD0/w8ABgAAAAAAAAAA/v////+//4///////////z8AAAAAAAAAAAAAAAAAAADu/wcADgAAAAAAAACA//////8f/x/+/////////x8AAAAAAAAAAAAAAAAAAACI/wcALAAAAAAAAADA//////8//z/g/////////w8AAAAAAAAAAAAAAAAAAACQ/wcACAAAAAAAAADg//////9//r+A/////////wcAAAAAAAAAAAAAAAAAAAAQ/wMAAAAAAAAAAADg//////9//n8cgP///////ycAAAAAAAAAAAAAAAAAAAAA/gMAAAAAAAAAAADw////////+P9/AP///////xEAAAAAAAAAAAAAAAAAAAAA/AMAHQAAAAAAAADw////////+P//APz/f///fxAAAAAAAAAAAAAAAAAAAAAA+AcAYAAAAAAAAAD4////////+f9/APz/B///BgAAAAAAAAAAAAAAAAAAAAAA/AccgAEAAAAAAADw////////8f9/AOD/B/5/AAAAAAAAAAAAAAAAAQAAAAAA+A8eADgAAAAAAADw////////4f8/AOD/Afw/BgAAAAAAAAAAAAAAAAAAAAAA8J8PAPwCAAAAAADw////////4/8fAOD/APw/AgAAAAAAAAAAAAAAAAAAAAAAgP8PAAAAAAAAAADw////////x/8HAOB/APx/ADAAAAAAAAAAAAAAAAAAAAAAAP4PAAAAAAAAAAD4////////h/8BAOA/APz/ADAAAAAAAAAAAAAAAAAAAAAAAID/AAAAAAAAAAD4////////j/8AAMAPAMD/ATAAAAAAAAAAAAAAAAAAAAAAAAD/AQAAAAAAAAD4////////nx8AAMAPAMD/ATAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAAD4////////vwcAAIAPAMD/AcAAAAAAAAAAAAAAAAAAAAAAAADgAQAAAAAAAAD4////////fwAAAIAPAMD8AQABAAAAAAAAAAAAAAAAAAAAAADAAAgAAAAAAADw////////f2AAAAAPAID4AUACAAAAAAAAAAAAAAAAAAAAAADAAe9zAAAAAADg/////////34AAAAPAEBwAAgAAAAAAAAAAAAAAAAAAAAAAAAAE+9/AAAAAADA/////////38AAAAXAEAgAAQCAAAAAAAAAAAAAAAAAAAAAAAAz///AAAAAACA/////////z8AAAASAMAAAIACAAAAAAAAAAAAAAAAAAAAAAAAyP//AQAAAACA/////////z8AAAAwAIAAAEAHAAAAAAAAAAAAAAAAAAAAAAAAgP//AwAAAAAA/v///////x8AAAAwAAADAAMBAAAAAAAAAAAAAAAAAAAAAAAAwP//fwAAAAAA/A/+/////x8AAAAAAAAHAAcAAAAAAAAAAAAAAAAAAAAAAAAAgP///wAAAAAAEAD8/////w8AAAAAADAGwAcAAAAAAAAAAAAAAAAAAAAAAAAAgP///wEAAAAAAADA/////wcAAAAAAGAG4AEAAAAAAAAAAAAAAAAAAAAAAAAA4P///wEAAAAAAADA/////wMAAAAAAMAM+AMAAAAAAAAAAAAAAAAAAAAAAAAA4P///wMAAAAAAADg/////wEAAAAAAIAL/gMQAAAAAAAAAAAAAAAAAAAAAAAA8P///wMAAAAAAADg////fwAAAAAAAIAH/vMQAAAAAAAAAAAAAAAAAAAAAAAA8P///wcAAAAAAADg////PwAAAAAAAAAP/gMAAQAAAAAAAAAAAAAAAAAAAAAA+P///38AAAAAAADg////PwAAAAAAAAAO/DmAAwAAAAAAAAAAAAAAAAAAAAAA+P///38BAAAAAADA////HwAAAAAAAAA+/DkA8gAAAAAAAAAAAAAAAAAAAAAA8P////8fAAAAAACA////DwAAAAAAAAA8wChE/gcAAAAAAAAAAAAAAAAAAAAA+P////8/AAAAAACA////BwAAAAAAAAA4AEAA8B8AAAAAAAAAAAAAAAAAAAAA+P//////AQAAAAAA////BwAAAAAAAAAwAEAAxD8NAAAAAAAAAAAAAAAAAAAA+P//////AQAAAAAA////BwAAAAAAAADAAQAAxP+AAAAAAAAAAAAAAAAAAAAA8P//////AQAAAAAA/v//BwAAAAAAAACAHwAAwH8ABAAAAAAAAAAAAAAAAAAA4P//////AQAAAAAA/v//BwAAAAAAAAAAQFYEAMcAAAAAAAAAAAAAAAAAAAAA4P//////AAAAAAAA/v//DwAAAAAAAAAAAAgBAIABMAAAAAAAAAAAAAAAAAAAwP//////AAAAAAAA/v//DwAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAgP////9/AAAAAAAA/P//DwAAAAAAAAAAAAAAAQQAAAAAAAAAAAAAAAAAAAAAgP////8/AAAAAAAA/v//HyAAAAAAAAAAAACAHwQAAAAAAAAAAAAAAAAAAAAAAP////8fAAAAAAAA/v//HyAAAAAAAAAAAADADwwAAAAAAAAAAAAAAAAAAAAAAP////8fAAAAAAAA////HzAAAAAAAAAAAADsDxwAAAAAAAAAAAAAAAAAAAAAAP7///8fAAAAAAAA////DzgAAAAAAAAAAAD/DxwAAAAA/////////////////wcAAADg////////AAAA8MD///////////8AwMH///d/AAAAAAAAAAAAAAAAAOD///8fAAAAAAAA////Ax8AAAAAAAAAAMD//z4AAABAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA////AB8AAAAAAAAAAMD//z8AAAAAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA/v9/AB8AAAAAAAAAAOD//38AAAAAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA/v9/AB8AAAAAAAAAAPz///8BAAEAAAAAAAAAAAAAAAAAAMD///8HAAAAAAAA/P9/gA8AAAAAAAAAgP////8BAAIAAAAAAAAAAAAAAAAAAMD///8DAAAAAAAA/P//gA8AAAAAAAAAwP////8DAAAAAAAAAAAAAAAAAAAAAMD//38AAAAAAAAA/P9/AA8AAAAAAAAAwP////8HAAAAAAAAAAAAAAAAAAAAAOD//x8AAAAAAAAA+P9/AAcAAAAAAAAA4P////8PAAAAAAAAAAAAAAAAAAAAAOD//w8AAAAAAAAA+P8fAAIAAAAAAAAAwP////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA+P8fAAAAAAAAAAAA4P////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA+P8fAAAAAAAAAAAAwP////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA8P8PAAAAAAAAAAAAgP////8/AAAAAAAAAAAAAAAAAAAAAOD//wMAAAAAAAAA4P8HAAAAAAAAAAAAgP////8fAAAAAAAAAAAAAAAAAAAAAPD//wMAAAAAAAAA4P8HAAAAAAAAAAAAgP////8fAAAAAAAAAAAAAAAAAAAAAPD//wEAAAAAAAAAwP8DAAAAAAAAAAAAAP////8fAAAAAAAAAAAAAAAAAAAAAOD//wAAAAAAAAAAwP8BAAAAAAAAAAAAAP8D/P8PAAAAAAAAAAAAAAAAAAAAAPD/fwAAAAAAAAAAwH8AAAAAAAAAAAAAgP8A2P8HAAAAAAAAAAAAAAAAAAAAAPD/OwAAAAAAAAAAgAEAAAAAAAAAAAAAAAcA6P8HAAAAAAAAAAAAAAAAAAAAAPj/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP8DAAACAAAAAAAAAAAAAAAAAPj/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAEAAAAAAAAAAAAAAAAAPz/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAIAAAAAAAAAAAAAAAAAPj/AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGgAAAA4AAAAAAAAAAAAAAAAAPg/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAPw/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAPwHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAALAAAAAAAAAAAAAAAAAPwfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAIADAAAAAAAAAAAAAAAAAPgHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAMABAAAAAAAAAAAAAAAAAPwHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAP4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAP4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAP4DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6AAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAIAfAAAAAAAeeADADwAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAPD/AADA/////////z8AAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAgP///wH4//////////8DAAAAAAAAAAAAAAAAAAAAADAfAAAAAAAAAAAAAADw8////wP+////////////AwAAAAAAAAAAAAAAAAAAAHA/AAAAAAAAAAA8//P//////+D/////////////HwAAAAAAAAAAAAAAAAAAAP5+AAAAAAAA5v////////////D//////////////38AAAAAAAAAAAAAAAAAAAB+AAAAAACA/////////////////////////////38AAAAAAAAAYAYA4ON/OPh/AAAAAADw/////////////////////////////x8AAAAAAADwv/MXgP////8fAAAAAADw/////////////////////////////wMAAAAAAPz///////////8HAAAAAAD+/////////////////////////////wAAAAAAAPz//////////z8AAAAAAP///////////////////////////////wAAAADA/////////////wEAAAAA8P///////////////////////////////wAAAACH////////////PwAAAPgA/////////////////////////////////wcAAAAcgP//////////fwAAAP4BwP//////////////////////////////HwAAAAAAAP7//////////wf8wD8AwP//////////////////////////////DwAAAAAA/v////////////8HAAD4////////////////////////////////HwAAAAAA+P//////////////4f///////////////////////////////////wAAAAAA/P///////////////////////////////////////////////////x8A3x8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'), (c) => c.charCodeAt(0));
+const isLand = (lat, lon) => { const j = Math.min(179, Math.max(0, Math.floor(90 - lat))), i = ((Math.floor(lon + 180) % 360) + 360) % 360, k = j * 360 + i; return (MASK[k >> 3] >> (k & 7)) & 1; };
+const R = 1.55, onSphere = (lat, lon, r = R) => [r * Math.cos(rad(lat)) * Math.sin(rad(lon)), r * Math.sin(rad(lat)), r * Math.cos(rad(lat)) * Math.cos(rad(lon))];
+
+/* ── one body of particles, six target shapes ── */
+const N = 26000, P = [0, 1, 2, 3, 4, 5].map(() => new Float32Array(N * 3)), rnd = new Float32Array(N), landA = new Float32Array(N);
+const GA = Math.PI * (3 - Math.sqrt(5)), COLS = 200, ROWS = 130;
+{ // shape 1: continents as dots, the rest of the budget spent on a graticule
+  const pts = []; const M = 120000;
+  for (let i = 0; i < M && pts.length < N * 0.8; i++) { const y = 1 - (i / (M - 1)) * 2, lat = Math.asin(y) * 180 / Math.PI, lon = ((i * GA * 180 / Math.PI) % 360) - 180; if (isLand(lat, lon)) pts.push([lat, lon, 1]); }
+  while (pts.length < N) { const t = Math.random();
+    if (Math.random() < 0.5) pts.push([Math.round((Math.random() * 160 - 80) / 20) * 20, t * 360 - 180, 0]); else pts.push([t * 170 - 85, Math.round((Math.random() * 360 - 180) / 30) * 30, 0]); }
+  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  pts.forEach(([lat, lon, l], i) => { P[1].set(onSphere(lat, lon), i * 3); landA[i] = l; });
+}
+for (let i = 0; i < N; i++) {
+  rnd[i] = Math.random();
+  { const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, r = 1.25 + 0.45 * Math.pow(Math.random(), 2.2), s = Math.sqrt(1 - u * u); P[0].set([r * s * Math.cos(th), r * u, r * s * Math.sin(th)], i * 3); }
+  { const y = 1 - (i / (N - 1)) * 2, s = Math.sqrt(1 - y * y), th = i * GA; P[5].set([R * s * Math.cos(th), R * y, R * s * Math.sin(th)], i * 3); }   // plain sphere, for the review toggle
+  { const c = i % COLS, rw = Math.floor(i / COLS), x = (c / (COLS - 1) - 0.5) * 6.4, z = (rw / (ROWS - 1) - 0.5) * 4.4;
+    const h = 1.05 * Math.exp(-((x - 0.7) ** 2 + (z + 0.2) ** 2) / 0.45) + 0.55 * Math.exp(-((x + 1.3) ** 2 + (z - 0.6) ** 2) / 0.3) + 0.32 * Math.exp(-((x - 1.9) ** 2 + (z - 1.0) ** 2) / 0.2) + 0.07 * Math.sin(3 * x) * Math.cos(4 * z) - 0.45;
+    P[2].set([x, h, z], i * 3); }
+  { const k = i % 52, r = 0.2 + k * 0.04, th = Math.random() * 6.2832; P[3].set([r * Math.cos(th), 0, r * Math.sin(th)], i * 3); }
+  P[4].set([(i / (N - 1) - 0.5) * 5.6, (Math.random() - 0.5) * 0.012, (Math.random() - 0.5) * 0.012], i * 3);
+}
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(P[0], 3));
+['p0', 'p1', 'p2', 'p3', 'p4', 'pS'].forEach((n, i) => geo.setAttribute(n, new THREE.BufferAttribute(P[i], 3)));
+geo.setAttribute('aR', new THREE.BufferAttribute(rnd, 1)); geo.setAttribute('aLand', new THREE.BufferAttribute(landA, 1));
+geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 8);
+
+const uni = { uP: { value: 0 }, uT: { value: 0 }, uSize: { value: 17 }, uPx: { value: 1 }, uAlpha: { value: 0.9 }, uBeat: { value: 0 }, uAspect: { value: 1 }, uPlain: { value: 0 }, uShape: { value: 0 },
+  uColor: { value: new THREE.Color('#0E0E0E') }, uColor2: { value: new THREE.Color('#0E0E0E') }, uPtr: { value: new THREE.Vector2(9, 9) }, uProj: { value: [0, 0, 0, 0, 0] } };
+const mat = new THREE.ShaderMaterial({
+  uniforms: uni, transparent: true, depthWrite: false, depthTest: false,
+  vertexShader: /* glsl */`
+    attribute vec3 p0; attribute vec3 p1; attribute vec3 p2; attribute vec3 p3; attribute vec3 p4; attribute vec3 pS; attribute float aR; attribute float aLand;
+    uniform float uP, uT, uSize, uPx, uBeat, uAspect, uPlain; uniform vec2 uPtr; uniform float uProj[5];
+    varying float vFade; varying float vTone;
+    vec3 pick(float i){ if(i<.5) return p0; if(i<1.5) return mix(p1, pS, uPlain); if(i<2.5) return p2; if(i<3.5) return p3; return p4; }
+    void main(){
+      float i = floor(min(uP, 3.999)), f = min(uP, 4.) - i;
+      float t = smoothstep(0., 1., clamp((f - aR * .4) / .6, 0., 1.));
+      vec3 a = pick(i), b = pick(i + 1.), pos = mix(a, b, t);
+      float m = sin(t * 3.14159);
+      pos += m * .6 * vec3(sin(aR * 40. + uT), cos(aR * 57. + uT * 1.3), sin(aR * 91. - uT));
+      float w0 = 1. - clamp(abs(uP), 0., 1.), w1 = 1. - clamp(abs(uP - 1.), 0., 1.), w2 = 1. - clamp(abs(uP - 2.), 0., 1.), w3 = 1. - clamp(abs(uP - 3.), 0., 1.);
+      pos += w0 * .11 * normalize(a + 1e-4) * sin(uT * .8 + a.y * 3. + a.x * 2.);
+      pos.y += w2 * .08 * sin(pos.x * 3. + uT) * cos(pos.z * 2.5 + uT * .7);
+      { float x = p2.x, z = p2.z, g = -.45;
+        float aegis = g + .75 * exp(-pow(z + .25 - .45 * sin(x * 1.1), 2.) / .05) + 1.05 * exp(-pow(x + .7, 2.) / .03) * exp(-z * z / .7);
+        float apex  = g + min(1.3, floor(abs(x) * 4.) / 4. * .6) + .05 * sin(z * 9. + uT * 2.);
+        float navy  = g + .75 * exp(-pow(x - (mod(uT * 1.3, 8.) - 4.), 2.) / .07) + .04 * sin(z * 10.);
+        float dc    = g + .9 * smoothstep(.45, .6, sin(x * 3.6) * sin(z * 3.6)) * (.5 + .5 * sin(floor(x * 1.15) * 3.1 + 1.));
+        float kodu  = g + .8 * exp(-(pow(x + 1.6, 2.) + z * z) / .22) + .8 * exp(-(pow(x - 1.6, 2.) + z * z) / .22) + .34 * exp(-z * z / .02) * step(abs(x), 1.6);
+        pos.y += w2 * (uProj[0] * (aegis - p2.y) + uProj[1] * (apex - p2.y) + uProj[2] * (navy - p2.y) + uProj[3] * (dc - p2.y) + uProj[4] * (kodu - p2.y)); }
+      pos.y += w3 * (.12 + .5 * uBeat) * sin(length(pos.xz) * 9. - uT * 2.2);
+      vTone = w2 * smoothstep(-.35, .55, pos.y) + w3 * smoothstep(.3, 2.1, length(pos.xz));
+      vec4 mv = modelViewMatrix * vec4(pos, 1.);
+      gl_Position = projectionMatrix * mv;
+      vec2 d = gl_Position.xy / gl_Position.w - uPtr; d.x *= uAspect;
+      gl_Position.xy += normalize(d + 1e-5) * vec2(1. / uAspect, 1.) * .16 * exp(-dot(d, d) * 9.) * gl_Position.w;
+      float grid = w1 * (1. - aLand) * (1. - uPlain);                          // graticule points are smaller and dimmer than land
+      float back = w1 * (1. - smoothstep(-.5, .15, normalize(normalMatrix * normalize(pos + 1e-4)).z));   // far side of the globe recedes
+      gl_PointSize = uSize * uPx / -mv.z * (1. - .45 * grid);
+      vFade = (1. - smoothstep(3.0, 11., -mv.z)) * (1. - .62 * grid) * (1. - .8 * back);
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 uColor, uColor2; uniform float uAlpha, uShape; varying float vFade; varying float vTone;
+    void main(){
+      vec2 c = gl_PointCoord - .5; float d = length(c);
+      float round_ = 1. - smoothstep(.32, .5, d);
+      float square = step(max(abs(c.x), abs(c.y)), .34);
+      float ring = (1. - smoothstep(.44, .5, d)) * smoothstep(.2, .3, d);
+      float a = uShape < .5 ? round_ : (uShape < 1.5 ? square : ring);
+      if (a < .01) discard;
+      gl_FragColor = vec4(mix(uColor, uColor2, clamp(vTone, 0., 1.)), uAlpha * vFade * a);
+    }`,
+});
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+const rig = new THREE.Group(); scene.add(rig); rig.add(new THREE.Points(geo, mat));
+
+/* ── globe furniture ── */
+const CITIES = [['Abu Dhabi', 24.45, 54.38], ['New York', 40.71, -74.0], ['Mumbai', 19.08, 72.88], ['Frankfurt', 50.11, 8.68]];
+const v3 = (lat, lon, r) => new THREE.Vector3(...onSphere(lat, lon, r));
+const globe = new THREE.Group(); rig.add(globe);
+const cityMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false });
+const arcMat = new THREE.LineBasicMaterial({ color: '#9DB8FF', transparent: true, opacity: 0, depthTest: false });
+const dots = CITIES.map(([, lat, lon]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.016, 16, 16), cityMat); m.position.copy(v3(lat, lon, R * 1.004)); globe.add(m); return m; });
+const haloMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false });
+const halo = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.056, 48), haloMat); globe.add(halo);
+const ROUTE = [], KM = [0];
+for (let i = 0; i < CITIES.length - 1; i++) {
+  const a = v3(CITIES[i][1], CITIES[i][2], R), b = v3(CITIES[i + 1][1], CITIES[i + 1][2], R), pts = [];
+  for (let k = 0; k <= 80; k++) { const t = k / 80, v = a.clone().lerp(b, t).normalize(); pts.push(v.multiplyScalar(R * (1 + 0.3 * Math.sin(Math.PI * t)))); }
+  globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arcMat)); ROUTE.push(...pts);
+  KM.push(KM[i] + 6371 * a.angleTo(b));                                      // great-circle distance, kilometres
+}
+const runner = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), cityMat); globe.add(runner);
+
+/* ── state: scroll and pointer write here, the frame loop reads ── */
+const live = { p: 0, city: 0, world: 'about', px: 0, py: 0, proj: -1, beat: 0, transit: 0 };
+const opt = { camera: 'cinematic', globe: 'land', work: 'ember', type: 'mixed', dots: 'mixed' };
+const WORLD = () => ({
+  about: { c: '#0E0E0E', c2: '#0E0E0E', alpha: 0.9, size: 17, shape: 0, add: false },
+  path: { c: '#9DB8FF', c2: '#FFFFFF', alpha: 1, size: 13, shape: 0, add: true },
+  work: opt.work === 'apex' ? { c: '#45E0BC', c2: '#FF5A45', alpha: 1, size: 13, shape: 1, add: true } : { c: '#FF4A1C', c2: '#FFC857', alpha: 1, size: 13, shape: 1, add: true },
+  side: { c: '#2A1426', c2: '#B8432F', alpha: 0.95, size: 19, shape: 2, add: false },
+});
+// camera keyframes per shape: position, look-at, field of view; rig pose alongside
+const KEY = [
+  { cam: [0, 0, 6.2], look: [0, 0, 0], fov: 38, rig: [1.55, 0, 0.15, 0] },
+  { cam: [0, 0.25, 4.7], look: [0.45, 0, 0], fov: 32, rig: [1.25, 0, 0, 0] },
+  { cam: [-1.3, 1.25, 3.9], look: [1.5, -0.55, -0.2], fov: 50, rig: [1.3, -0.85, 0.06, -0.35] },
+  { cam: [0, 0.2, 6.0], look: [0, 0, 0], fov: 34, rig: [-2.1, 0, 1.0, 0] },
+  { cam: [0, 0, 7.4], look: [0, 0, 0], fov: 38, rig: [0, -1.15, 0, 0] },
+];
+const PROJ_YAW = [0.25, -0.75, -0.1, -1.05, 0.5];                            // each project is seen from its own side
+const HUD_WORK = ['Loss limit as a ridge. The spike is March 2020.', 'Order-book depth: bids on one wall, asks on the other.', 'A pulse crossing the sensor field.', 'Capital stacks as towers of different height.', 'Two rails, one bridge.'];
+const tmpC = new THREE.Color(), camPos = new THREE.Vector3(0, 0, 6.2), camLook = new THREE.Vector3(), goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3();
+let wide = true, spin = 0, last = performance.now(), sideT = 0;
+const sections = [...document.querySelectorAll('main section')], hud = document.getElementById('hud');
+
+function resize() {
+  const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  uni.uPx.value = dpr * h / 900; wide = w >= 860; uni.uAspect.value = w / h;
+}
+addEventListener('resize', resize); resize();
+addEventListener('pointermove', (e) => { live.px = e.clientX / innerWidth - 0.5; live.py = e.clientY / innerHeight - 0.5; if (e.pointerType === 'mouse') uni.uPtr.value.set(live.px * 2, -live.py * 2); });
+document.addEventListener('pointerleave', () => uni.uPtr.value.set(9, 9));
+
+function setHud() {
+  let html = '';
+  if (live.world === 'path') { const [n, lat, lon] = CITIES[live.city]; html = `<b>${n}</b> ${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'W'}<br>route so far ${Math.round(KM[live.city] / 10) * 10} km`.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  else if (live.world === 'work' && sections[2].getBoundingClientRect().top < innerHeight * 0.5) html = live.proj < 0 ? 'Terrain: no project selected' : `<b>${document.querySelector(`[data-proj="${live.proj}"] h3`).textContent}</b><br>${HUD_WORK[live.proj]}`;
+  hud.innerHTML = html; hud.classList.toggle('on', !!html);
+}
+
+function frame(now) {
+  const real = Math.min((now - last) / 1000, 0.25), dt = Math.min(real, 1 / 30); last = now;
+  if (!document.hidden) {
+    const vh = innerHeight; let goal = 0;
+    for (let s = 1; s < sections.length; s++) goal += clamp01((vh * 0.95 - sections[s].getBoundingClientRect().top) / (vh * 0.65));
+    live.p += (goal - live.p) * (REDUCED ? 1 : 1 - Math.exp(-6 * real));
+    uni.uT.value += dt; uni.uP.value = live.p; live.transit *= Math.exp(-1.5 * real);
+    const i = Math.min(Math.floor(live.p), 3), f = Math.min(live.p, 4) - i, A = KEY[i], B = KEY[i + 1], k = 1 - Math.exp(-4.5 * real);
+    const w0 = Math.max(0, 1 - Math.abs(live.p)), w1 = Math.max(0, 1 - Math.abs(live.p - 1)), w2 = Math.max(0, 1 - Math.abs(live.p - 2)), w3 = Math.max(0, 1 - Math.abs(live.p - 3));
+    const cine = opt.camera === 'cinematic' ? 1 : 0.18;
+    // side quests: start looking straight down at the rings, tilt up as you read
+    const sr = sections[3].getBoundingClientRect(); sideT = clamp01((vh * 0.6 - sr.top) / (sr.height * 0.8));
+    spin += dt * 0.12 * w0 + dt * 0.05 * w3;
+    const [, lat, lon] = CITIES[live.city];
+    const rx = lerp(A.rig[2], B.rig[2], f) + w1 * rad(lat) * 0.8 + w3 * cine * lerp(0.5, -0.18, sideT) + live.py * 0.1;
+    const ry = lerp(A.rig[3], B.rig[3], f) + spin + w1 * (-rad(lon) + 0.28) + w2 * cine * (live.proj >= 0 ? PROJ_YAW[live.proj] + 0.35 : Math.sin(uni.uT.value * 0.12) * 0.18) + live.px * 0.16;
+    let dy = ry - rig.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    rig.rotation.y += dy * k * 0.75; rig.rotation.x += (rx - rig.rotation.x) * k;
+    const cur = sections[Math.min(4, Math.round(live.p))], stage = vh * 0.4, seen = wide ? 1 : clamp01((cur.getBoundingClientRect().top + stage) / stage);
+    rig.position.x += ((wide ? lerp(A.rig[0], B.rig[0], f) : 0) - rig.position.x) * k;
+    rig.position.y += ((wide ? lerp(A.rig[1], B.rig[1], f) : (live.p > 3.5 ? -0.9 : 1.15)) - rig.position.y) * k;
+    rig.scale.setScalar(wide ? 1 : 0.82);
+    // camera: blend keyframes, then add the moves that make it feel flown, not placed
+    goalPos.set(lerp(A.cam[0], B.cam[0], f), lerp(A.cam[1], B.cam[1], f), lerp(A.cam[2], B.cam[2], f));
+    goalLook.set(lerp(A.look[0], B.look[0], f), lerp(A.look[1], B.look[1], f), lerp(A.look[2], B.look[2], f));
+    goalPos.z += w1 * live.transit * 2.4;                                    // pull back while travelling between cities, push in on arrival
+    goalPos.x += w2 * Math.sin(uni.uT.value * 0.25) * 0.35; goalPos.y += w2 * (live.proj >= 0 ? -0.35 : 0);   // skim lower when a project is selected
+    goalPos.z += w0 * Math.sin(uni.uT.value * 0.2) * 0.25;
+    if (!wide) { goalPos.x = 0; goalLook.x = 0; goalLook.y *= 0.4; goalPos.z = Math.max(goalPos.z, 5.2) + 1.6; goalPos.y *= 0.6; }
+    goalPos.lerp(new THREE.Vector3(0, 0, wide ? 6.2 : 7.6), 1 - cine); goalLook.multiplyScalar(cine);
+    camPos.lerp(goalPos, k * 0.8); camLook.lerp(goalLook, k * 0.8);
+    camera.position.copy(camPos); camera.lookAt(camLook);
+    const fov = lerp(38, lerp(A.fov, B.fov, f), cine); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * k; camera.updateProjectionMatrix(); }
+    const W = WORLD()[live.world];
+    uni.uColor.value.lerp(tmpC.set(W.c), k * 0.8); uni.uColor2.value.lerp(tmpC.set(W.c2), k * 0.8);
+    uni.uAlpha.value += (W.alpha * (0.24 + 0.76 * seen) - uni.uAlpha.value) * k; uni.uSize.value += (W.size - uni.uSize.value) * k;
+    uni.uShape.value = opt.dots === 'round' ? 0 : W.shape; uni.uPlain.value += ((opt.globe === 'plain' ? 1 : 0) - uni.uPlain.value) * k;
+    const blend = W.add ? THREE.AdditiveBlending : THREE.NormalBlending; if (mat.blending !== blend) mat.blending = blend;
+    for (let j = 0; j < 5; j++) uni.uProj.value[j] += ((live.proj === j ? 1 : 0) - uni.uProj.value[j]) * k * 0.8;
+    uni.uBeat.value += (live.beat - uni.uBeat.value) * k * 2;
+    cityMat.opacity = w1 * w1; arcMat.opacity = w1 * w1 * 0.75; haloMat.opacity = w1 * w1 * (0.5 + 0.4 * Math.sin(uni.uT.value * 3));
+    dots.forEach((d, j) => d.scale.setScalar(lerp(d.scale.x, j === live.city ? 1.9 : 1, k)));
+    const here = dots[live.city].position; halo.position.copy(here).multiplyScalar(1.004); halo.lookAt(here.clone().multiplyScalar(2));
+    halo.scale.setScalar(1 + 0.6 * ((uni.uT.value * 0.6) % 1));
+    runner.position.copy(ROUTE[Math.floor(((now * 0.00009) % 1) * (ROUTE.length - 1))]);
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ── scroll wiring ── */
+sections.forEach((sec, i) => {
+  ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => { if (!self.isActive) return;
+    document.body.dataset.world = live.world = sec.dataset.world;
+    document.querySelectorAll('.rail a').forEach((a) => a.classList.toggle('on', a.dataset.for === sec.id)); setHud(); } });
+  if (!REDUCED) sec.querySelectorAll('.rv').forEach((el, j) => {
+    if (i === 0) gsap.from(el, { y: 36, duration: 1.1, delay: 0.15 + j * 0.08, ease: 'expo.out' });
+    else gsap.from(el, { y: 44, autoAlpha: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+  });
+});
+document.querySelectorAll('.stop').forEach((st) => ScrollTrigger.create({ trigger: st, start: 'top 60%', end: 'bottom 60%',
+  onToggle: (self) => { if (self.isActive && live.city !== +st.dataset.city) { live.city = +st.dataset.city; live.transit = 1; setHud(); } } }));
+document.querySelector('.rail a').classList.add('on');
+addEventListener('scroll', () => { if (live.world === 'work') setHud(); }, { passive: true });
+const setProj = (n) => { live.proj = n; document.querySelectorAll('.row').forEach((r) => r.classList.toggle('live', +r.dataset.proj === n)); setHud(); };
+document.querySelectorAll('.row').forEach((row) => {
+  const n = +row.dataset.proj;
+  row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setProj(n); }); row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setProj(-1); });
+  row.addEventListener('focus', () => setProj(n)); row.addEventListener('blur', () => setProj(-1));
+  ScrollTrigger.create({ trigger: row, start: 'top 62%', end: 'bottom 62%', onToggle: (self) => { if (matchMedia('(hover: hover)').matches) return; if (self.isActive) setProj(n); else if (live.proj === n) setProj(-1); } });
+});
+
+/* ── tone ── */
+const playBtn = document.getElementById('play'); let ac, timer;
+playBtn.addEventListener('click', () => {
+  if (timer) { clearInterval(timer); timer = null; live.beat = 0; playBtn.textContent = 'Play a tone'; playBtn.setAttribute('aria-pressed', 'false'); return; }
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+  const notes = [220, 261.6, 329.6, 392, 440, 523.3]; let n = 0;
+  const hit = () => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = 'sine'; o.frequency.value = notes[(n * 2 + (n % 3)) % notes.length] * (n % 8 === 7 ? 0.5 : 1); n++;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.9);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1); live.beat = 1; setTimeout(() => { live.beat = 0; }, 140); };
+  hit(); timer = setInterval(hit, 380); playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-pressed', 'true');
+});
+
+/* ── search ── */
+const pal = document.getElementById('pal'), palIn = pal.querySelector('input'), palList = pal.querySelector('ul');
+const ITEMS = [['About', '#about', 'section'], ['Path: work and study', '#path', 'section'], ['Work', '#work', 'section'], ['Side quests', '#side', 'section'], ['Contact', '#contact', 'section'],
+  ...CITIES.map(([n], i) => [n, `[data-city="${i}"]`, 'city']), ...[...document.querySelectorAll('.row')].map((r) => [r.querySelector('h3').textContent, `[data-proj="${r.dataset.proj}"]`, 'project'])];
+let sel = 0, shown = ITEMS;
+const draw = () => { palList.innerHTML = shown.map((it, i) => `<li role="option" aria-selected="${i === sel}" data-i="${i}"><span>${it[0]}</span><span class="mono">${it[2]}</span></li>`).join('') || '<li class="mono">Nothing matches.</li>'; };
+const openPal = (o) => { pal.hidden = !o; if (o) { palIn.value = ''; shown = ITEMS; sel = 0; draw(); palIn.focus(); } };
+const goItem = (it) => { openPal(false); const el = document.querySelector(it[1]); el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: it[2] === 'section' ? 'start' : 'center' }); if (it[2] === 'project') el.focus({ preventScroll: true }); };
+palIn.addEventListener('input', () => { const q = palIn.value.toLowerCase(); shown = ITEMS.filter((it) => (it[0] + ' ' + it[2]).toLowerCase().includes(q)); sel = 0; draw(); });
+palIn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { sel = Math.min(shown.length - 1, sel + 1); draw(); e.preventDefault(); } if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); } if (e.key === 'Enter' && shown[sel]) goItem(shown[sel]); });
+palList.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) goItem(shown[+li.dataset.i]); });
+pal.addEventListener('click', (e) => { if (e.target === pal) openPal(false); });
+addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPal(pal.hidden); } if (e.key === 'Escape') openPal(false); });
+document.getElementById('palBtn').addEventListener('click', () => openPal(true));
+
+/* ── review panel ── */
+const rv = document.getElementById('rv'), rvBtn = document.getElementById('rvBtn');
+rvBtn.addEventListener('click', () => { rv.hidden = !rv.hidden; rvBtn.setAttribute('aria-expanded', String(!rv.hidden)); });
+const applyOpt = () => { const fd = new FormData(rv); for (const k of Object.keys(opt)) opt[k] = fd.get(k);
+  document.body.classList.toggle('apex', opt.work === 'apex'); document.body.classList.toggle('widetype', opt.type === 'wide');
+  document.body.dataset.type = opt.type; };
+rv.addEventListener('change', applyOpt);
+rv.addEventListener('submit', (e) => { e.preventDefault(); const fd = new FormData(rv);
+  const text = `Prototype v3 choices: camera=${fd.get('camera')}; globe=${fd.get('globe')}; work=${fd.get('work')}; type=${fd.get('type')}; particles=${fd.get('dots')}.` + (fd.get('notes').trim() ? ` Notes: ${fd.get('notes').trim()}` : '');
+  const out = rv.querySelector('output'); const done = () => { out.textContent = 'Copied. Paste it into the chat.'; };
+  (navigator.clipboard ? navigator.clipboard.writeText(text).then(done, () => { out.textContent = text; }) : (out.textContent = text)); });
+
+const clock = () => { document.getElementById('clock').textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }).format(new Date()); };
+clock(); setInterval(clock, 30000);
+</script>
+</body>
+</html>

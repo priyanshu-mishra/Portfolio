@@ -1,0 +1,36 @@
+---
+title: Data-centre finance
+order: 4
+summary: "Thirteen financings, five capital structures, one question: what breaks when rates rise 200 basis points?"
+caveat: Presented at Klima Tag 2026; whitepaper with University of Stuttgart in progress.
+label: Research / 2026
+ribbon: "13 financings · 5 capital stacks · +200bp shock · Klima Tag 2026"
+thesis: "Thirteen data-centre financings, put on one scale and stress-tested: what breaks when rates rise 200 basis points?"
+threads: [risk, networks]
+terrain: Capital stacks as towers of different height.
+terrainIndex: 3
+---
+
+## Problem
+
+I worked as a quantitative research assistant at Frankfurt School from April to October 2026. The subject was data centres in the FLAP-D markets (Frankfurt, London, Amsterdam, Paris, Dublin), where capacity is constrained by the grid. Each financing is structured differently, which makes them hard to compare, and the question was where they break when rates rise.
+
+## Approach
+
+I built Python time-series and panel econometric models linking European electricity prices, ECB credit conditions and grid-constrained FLAP-D data-centre capacity. The toolkit was two-way fixed effects, principal component analysis and structural-break tests.
+
+I built a pipeline that standardises 13 data-centre financings, across CMBS/SASB, ABS and JV/SPV structures, on the same measures: DSCR, LTV, WALT and tenant mix.<Sidenote>DSCR: debt service coverage ratio. LTV: loan to value. WALT: weighted average lease term.</Sidenote>
+
+I modelled the mismatch between lease duration and debt duration across 5 capital-stack vehicles. Then I stress-tested them under +100 to +200 bps rate and exit-yield shocks, to flag refinancing walls and covenant breaches.
+
+The work was presented as an 88+ slide deck at Klima Tag 2026. A whitepaper with building-services engineers from the University of Stuttgart is in progress.
+
+The figure below shows the mechanism with made-up numbers. The study’s results and the deck are not public yet.
+
+<Figure caption="Illustrative numbers, not the study’s data. Assumptions: NOI 75, debt 1,000, base rate 5.0%, interest-only, so DSCR = NOI / interest = 1.50x at +0bp. A parallel rate shock raises interest; the 1.20x covenant is crossed beyond +125bp. Use the slider or arrow keys.">
+  <DscrWidget />
+</Figure>
+
+## What didn’t work
+
+The results are not public yet, so I can’t report what failed.

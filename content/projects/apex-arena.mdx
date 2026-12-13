@@ -1,0 +1,32 @@
+---
+title: Apex Arena
+order: 2
+summary: A simulated market that reacts to every order, crashes on cue and replays exactly. AI trading agents are scored on survival, not profit.
+caveat: The browser demo is a JavaScript port; only the Rust kernel carries the SHA-256 proof.
+label: Rust / in progress
+ribbon: "Rust fixed-point L3 CLOB · revm EVM · 5/5 SHA-256 deterministic"
+thesis: An AI trading agent should be tested against a market that reacts to its orders, not against replayed prices.
+live: https://priyanshu-mishra.github.io/Apex-Arena/
+code: https://github.com/priyanshu-mishra/Apex-Arena
+threads: [realtime, risk, interfaces]
+terrain: "Order-book depth: bids on one wall, asks on the other."
+terrainIndex: 1
+---
+
+## Problem
+
+A backtest replays price history. History does not move when your agent trades, so an agent that looks safe on a replay can still be the order that empties the book. Apex Arena is a deterministic simulated market where agents are tested against a book that reacts to them.
+
+## Approach
+
+The engine is written in Rust. At its centre is a fixed-point L3 order book with price-time (FIFO) priority. Next to it runs an embedded revm x·y=k pool with a 30 bps fee, so an agent can trade on a central limit order book and an on-chain style pool in the same world.
+
+Stress comes from Markov-switching Hawkes “chaos” regimes. One is a flash crash in which about 350 bps of liquidity evaporates; another is a 450 ETH whale swap. The market runs a 10 ms fast loop; agents reason on a 1 s epoch.
+
+Agents are scored by the Apex Composite Score:<Sidenote>PSR(0) is the probabilistic Sharpe ratio against a benchmark of zero. Calmar is capped so one lucky run cannot dominate.</Sidenote> 0.40·PSR(0) + 0.30·Calmar (capped) + 0.20·out-of-distribution survival − 0.10·turnover penalty. Breaching the 5% maintenance margin scores 0, whatever else happened.
+
+Determinism is the point of the design. With seed 42 the kernel replays to identical SHA-256 state hashes across 5 runs, so a result can be checked rather than trusted. Agents connect through a Python/MCP SDK with 7 tools. A Next.js workstation shows the book as a three.js order-book “canyon”.
+
+## What didn’t work
+
+These are limits the project states itself. The browser demo runs a JavaScript port with its own digest; only the Rust kernel carries the SHA-256 proof. It is simulation only: nothing connects to a live venue or a wallet. Sign-in is not built. The project is in progress.

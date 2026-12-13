@@ -1,0 +1,42 @@
+import { z } from 'zod';
+import { THREAD_IDS } from './threads';
+
+const thread = z.enum(THREAD_IDS);
+
+export const projectSchema = z.object({
+  title: z.string().min(1),
+  order: z.number().int(),
+  /** First line of the Work row. */
+  summary: z.string().min(1),
+  /** The honest second line of the Work row. */
+  caveat: z.string().min(1),
+  /** Right-hand mono label, e.g. "Python / live study". */
+  label: z.string().min(1),
+  /** One-line metric ribbon under the row (Geist Mono). */
+  ribbon: z.string().min(1),
+  /** One-sentence thesis at the top of the case-study room. */
+  thesis: z.string().min(1),
+  /** Public live demo or study, when there is one. */
+  live: z.url().optional(),
+  /** Public source repository, when there is one. */
+  code: z.url().optional(),
+  threads: z.array(thread).default([]),
+  /** What the terrain shows for this project; read out in the HUD. */
+  terrain: z.string().min(1),
+  /** Index of the terrain shape in the particle shader (0..4). */
+  terrainIndex: z.number().int().min(0).max(4),
+  /** MDX body; the case-study room (Phase C). */
+  content: z.string(),
+});
+
+export const noteSchema = z.object({
+  title: z.string().min(1),
+  date: z.iso.date(),
+  summary: z.string().min(1),
+  threads: z.array(thread).default([]),
+  draft: z.boolean().default(false),
+  content: z.string(),
+});
+
+export type ProjectFrontmatter = z.infer<typeof projectSchema>;
+export type NoteFrontmatter = z.infer<typeof noteSchema>;

@@ -1,0 +1,16 @@
+---
+# Copy to content/writing/<slug>.mdx to publish. Files ending in .example are not built.
+title: The title of the note
+date: 2026-12-01
+summary: One sentence that says what the note argues.
+threads: [risk]        # any of: risk, networks, realtime, interfaces
+draft: true            # drafts build nowhere; set to false to publish
+---
+
+The body is MDX. Paragraphs, `## headings`, links and the room components work here:
+
+A claim that needs a source.<Sidenote>The source, or the caveat, sits in the margin on desktop and inline on phones.</Sidenote>
+
+<Figure caption="What the figure shows, and where its numbers come from.">
+  ...
+</Figure>

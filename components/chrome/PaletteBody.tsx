@@ -1,0 +1,127 @@
+'use client';
+
+import { useState } from 'react';
+import { Command } from 'cmdk';
+import { PLACES } from '@/content/path';
+import { SIDE_ROOMS } from '@/content/side';
+import { hasCv, site } from '@/content/site';
+import { live } from '@/components/stage/bridge';
+import { reducedMotion, setWorkPalette, toggleDebug, toggleReducedMotion } from '@/lib/prefs';
+import type { PaletteNote, PaletteProject } from './Palette';
+
+const SECTIONS = [
+  { label: 'About', id: 'about' },
+  { label: 'Path: work and study', id: 'path' },
+  { label: 'Work', id: 'work' },
+  { label: 'Side quests', id: 'side' },
+  { label: 'Contact', id: 'contact' },
+];
+
+interface Props {
+  projects: PaletteProject[];
+  notes: PaletteNote[];
+  goSection: (id: string) => void;
+  goPlace: (index: number) => void;
+  goHref: (href: string) => void;
+  close: () => void;
+}
+
+/** The cmdk list, loaded on first open so it stays out of the initial bundle. */
+export default function PaletteBody({ projects, notes, goSection, goPlace, goHref, close }: Props) {
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
+  const [reduced, setReduced] = useState(reducedMotion);
+  const [palette, setPalette] = useState(live.palette);
+  const debugAsked = /debug|shader/i.test(query);
+
+  const copyEmail = async () => {
+    if (!site.email) return;
+    try { await navigator.clipboard.writeText(site.email); setStatus(`Copied ${site.email}`); }
+    catch { setStatus(site.email); }
+  };
+  const downloadCv = () => {
+    const a = Object.assign(document.createElement('a'), { href: site.cvPath, download: '' });
+    document.body.append(a); a.click(); a.remove();
+    close();
+  };
+  const motion = () => { const r = toggleReducedMotion(); setReduced(r); setStatus(r ? 'Reduced motion on for this session.' : 'Full motion on for this session.'); };
+  const swap = () => { const next = palette === 'apex' ? 'ember' : 'apex'; setWorkPalette(next); setPalette(next); setStatus(`Work palette: ${next === 'apex' ? 'Apex' : 'Ember'}.`); };
+
+  return (
+    <Command label="Search" loop shouldFilter={!debugAsked}>
+      <Command.Input value={query} onValueChange={setQuery} placeholder="Jump to a room, city or section, or run an action" aria-label="Search" autoFocus />
+      <Command.List>
+        <Command.Empty className="mono">Nothing matches.</Command.Empty>
+        {debugAsked ? (
+          <Command.Group heading="Stage">
+            <Command.Item value="toggle telemetry pill" onSelect={() => { toggleDebug(); close(); }}>
+              <span>Toggle telemetry pill</span><span className="mono">fps · uP · focus · camera</span>
+            </Command.Item>
+          </Command.Group>
+        ) : (
+          <>
+            <Command.Group heading="Sections">
+              {SECTIONS.map((s) => (
+                <Command.Item key={s.id} value={`${s.label} section`} onSelect={() => goSection(s.id)}>
+                  <span>{s.label}</span><span className="mono">section</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+            <Command.Group heading="Rooms">
+              {projects.map((p) => (
+                <Command.Item key={p.slug} value={`${p.title} room project work`} onSelect={() => goHref(`/work/${p.slug}`)}>
+                  <span>{p.title}</span><span className="mono">room</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+            <Command.Group heading="Places">
+              {PLACES.map((p, i) => (
+                <Command.Item key={p.id} value={`${p.name} ${p.country} ${p.tier === 'orbit' ? 'field' : 'city'}`} onSelect={() => goPlace(i)}>
+                  <span>{p.name}</span><span className="mono">{p.tier === 'orbit' ? 'field' : 'city'} · {p.when}</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+            {notes.length > 0 && (
+              <Command.Group heading="Writing">
+                {notes.map((n) => (
+                  <Command.Item key={n.slug} value={`${n.title} note writing`} onSelect={() => goHref(`/writing/${n.slug}`)}>
+                    <span>{n.title}</span><span className="mono">{n.date}</span>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
+            <Command.Group heading="Side rooms">
+              {SIDE_ROOMS.map((r) => (
+                <Command.Item key={r.id} value={`${r.title} side room`} onSelect={() => goHref(`/side#${r.id}`)}>
+                  <span>{r.title}</span><span className="mono">side</span>
+                </Command.Item>
+              ))}
+              <Command.Item value="colophon how this site is built" onSelect={() => goHref('/colophon')}>
+                <span>Colophon</span><span className="mono">page</span>
+              </Command.Item>
+            </Command.Group>
+            <Command.Group heading="Actions">
+              {site.email && (
+                <Command.Item value="copy email address" onSelect={copyEmail}>
+                  <span>Copy email</span><span className="mono">{site.email}</span>
+                </Command.Item>
+              )}
+              {hasCv && (
+                <Command.Item value="download cv resume pdf" onSelect={downloadCv}>
+                  <span>Download CV</span><span className="mono">PDF</span>
+                </Command.Item>
+              )}
+              <Command.Item value="toggle reduced motion animation" onSelect={motion}>
+                <span>Toggle reduced motion</span><span className="mono">{reduced ? 'on' : 'off'}</span>
+              </Command.Item>
+              <Command.Item value="switch work palette apex ember colours" onSelect={swap}>
+                <span>Switch work palette</span><span className="mono">{palette === 'apex' ? 'Apex → Ember' : 'Ember → Apex'}</span>
+              </Command.Item>
+            </Command.Group>
+          </>
+        )}
+      </Command.List>
+      <p className="pal-status mono" role="status" aria-live="polite">{status}</p>
+    </Command>
+  );
+}
