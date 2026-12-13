@@ -31,7 +31,7 @@ export function introPose(wide: boolean) {
 }
 
 /** Each project's terrain is seen from its own side. */
-const PROJ_YAW = [0.25, -0.75, -0.1, -1.05, 0.5];
+const PROJ_YAW = [0.25, -0.75, -0.1, -1.05, 0.5, 0.95];
 
 export interface FrameInput {
   dt: number; real: number; t: number; p: number;

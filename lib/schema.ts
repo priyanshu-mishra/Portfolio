@@ -23,8 +23,8 @@ export const projectSchema = z.object({
   threads: z.array(thread).default([]),
   /** What the terrain shows for this project; read out in the HUD. */
   terrain: z.string().min(1),
-  /** Index of the terrain shape in the particle shader (0..4). */
-  terrainIndex: z.number().int().min(0).max(4),
+  /** Index of the terrain shape in the particle shader (0..5). */
+  terrainIndex: z.number().int().min(0).max(5),
   /** MDX body; the case-study room (Phase C). */
   content: z.string(),
 });
