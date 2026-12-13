@@ -1,0 +1,18 @@
+/* Custom SVG cursor (components/chrome/Cursor.tsx).
+   The native cursor is hidden only while the component is active (html.has-cursor),
+   and comes back whenever a modal <dialog> is open: the dialog sits in the top layer,
+   above any z-index, so the custom layer could not draw over it. */
+html.has-cursor:not(:has(dialog[open])),
+html.has-cursor:not(:has(dialog[open])) * { cursor: none !important; }
+
+.cursor-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000; pointer-events: none; overflow: visible; contain: strict; }
+html:has(dialog[open]) .cursor-layer { visibility: hidden; }
+
+.cursor-layer * { vector-effect: non-scaling-stroke; }
+.cursor-layer .cur-line { fill: none; stroke: var(--fg); stroke-width: 1; stroke-linecap: square; transition: stroke .22s var(--ease, ease); }
+.cursor-layer .cur-fill { fill: var(--fg); stroke: none; transition: fill .22s var(--ease, ease); }
+.cursor-layer .cur-bg { fill: var(--bg); stroke: none; transition: fill .22s var(--ease, ease); }
+.cursor-layer .cur-acc { fill: none; stroke: var(--acc); stroke-width: 1; stroke-linecap: square; transition: stroke .22s var(--ease, ease); }
+.cursor-layer .cur-acc-fill { fill: var(--acc); stroke: none; transition: fill .22s var(--ease, ease); }
+.cursor-layer .cur-label { font: 400 10px/1 var(--mono, ui-monospace, monospace); letter-spacing: .04em; text-transform: lowercase; fill: var(--fg); }
+.cursor-layer[data-acc] .cur-ring { stroke: var(--acc); }

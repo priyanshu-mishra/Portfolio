@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priyanshu Mishra: prototype v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root { --bg: #EEECE6; --fg: #0E0E0E; --dim: #6B6962; --acc: #0E0E0E; --line: rgba(14,14,14,.16); }
+body[data-world="path"] { --bg: #070B18; --fg: #E9EEFF; --dim: #8791B4; --acc: #9DB8FF; --line: rgba(233,238,255,.16); }
+body[data-world="work"] { --bg: #070706; --fg: #F3F0EA; --dim: #8E8A82; --acc: #FF6A2B; --line: rgba(243,240,234,.16); }
+body[data-world="side"] { --bg: #F1E3D6; --fg: #2A1426; --dim: #7A5F6C; --acc: #B8432F; --line: rgba(42,20,38,.18); }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.55 "Geist", system-ui, sans-serif; transition: background-color .9s cubic-bezier(.22,.61,.36,1), color .9s cubic-bezier(.22,.61,.36,1); overflow-x: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 12.5px; letter-spacing: .01em; color: var(--dim); font-variant-numeric: tabular-nums; transition: color .9s; }
+.serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.015em; }
+
+header.bar { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px clamp(20px, 4vw, 56px); }
+header.bar a { text-decoration: none; }
+header.bar .who { font-weight: 500; }
+.rail { display: flex; gap: 22px; }
+.rail a { text-decoration: none; position: relative; padding-top: 12px; color: var(--dim); transition: color .4s; font-family: "Geist Mono", monospace; font-size: 12.5px; }
+.rail a::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 1px; background: var(--line); }
+.rail a::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 1px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.rail a.on { color: var(--fg); } .rail a.on::after { transform: scaleX(1); }
+
+main { position: relative; z-index: 1; }
+section { position: relative; min-height: 100vh; padding: 16vh clamp(20px, 4vw, 56px) 14vh; display: flex; flex-direction: column; justify-content: center; }
+.col { width: min(100%, 620px); }
+.right { margin-left: auto; }
+h1, h2 { margin: 0; font-weight: 400; }
+h1.serif { font-size: clamp(54px, 9vw, 148px); line-height: .92; }
+h2.serif { font-size: clamp(44px, 6.4vw, 104px); line-height: .96; margin-bottom: 28px; }
+.lede { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.45; max-width: 34em; margin: 28px 0 0; }
+.lede b, p b { font-weight: 500; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 38px 0 0; padding: 0; list-style: none; }
+.facts li { min-width: 0; } .facts b { display: block; font: 400 clamp(26px, 2.6vw, 38px)/1.05 "Instrument Serif", serif; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 40px; }
+.cta a { text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+/* path */
+#path { justify-content: flex-start; padding-top: 22vh; }
+.stop { min-height: 74vh; display: flex; flex-direction: column; justify-content: center; }
+.stop h3 { font: 400 clamp(34px, 4.2vw, 64px)/1 "Instrument Serif", serif; margin: 8px 0 18px; }
+.stop ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.stop li { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 92px 1fr; gap: 14px; }
+.stop li span:first-child { padding-top: 3px; }
+
+/* work */
+.rows { border-top: 1px solid var(--line); margin-top: 8px; }
+.row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) auto; gap: 8px 34px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid var(--line); text-decoration: none; position: relative; }
+.row h3 { margin: 0; font: 400 clamp(32px, 4vw, 62px)/1 "Instrument Serif", serif; transition: color .3s, transform .5s cubic-bezier(.16,1,.3,1); }
+.row p { margin: 0; max-width: 46ch; }
+.row p + p { margin-top: 8px; color: var(--dim); font-size: 15px; }
+.row:hover h3, .row:focus-visible h3 { color: var(--acc); transform: translateX(10px); }
+.wide { width: min(100%, 1080px); }
+
+/* side */
+.quests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px; border-top: 1px solid var(--line); }
+.quests div { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.quests h3 { margin: 0 0 6px; font: 400 30px/1.05 "Instrument Serif", serif; }
+.quests p { margin: 0; font-size: 15.5px; }
+
+#contact { align-items: center; text-align: center; }
+#contact h2 { font-size: clamp(54px, 9vw, 150px); }
+#contact .cta { justify-content: center; }
+.note { position: relative; z-index: 1; padding: 0 clamp(20px, 4vw, 56px) 90px; text-align: center; }
+
+.btn, .kbd { font: inherit; color: inherit; background: none; cursor: pointer; }
+.btn { border: 1px solid var(--fg); border-radius: 999px; padding: 9px 20px; transition: background-color .25s, color .25s; }
+.btn:hover, .btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.kbd { border: 0; padding: 0; margin-right: 18px; font-family: "Geist Mono", monospace; font-size: 12.5px; color: var(--dim); }
+.kbd kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+#pal { position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 72%, transparent); display: grid; place-items: start center; padding-top: 18vh; }
+#pal[hidden] { display: none; }
+.palbox { width: min(92vw, 560px); background: var(--bg); border: 1px solid var(--fg); }
+.palbox input { width: 100%; font: 400 20px/1.2 "Geist", sans-serif; color: var(--fg); background: none; border: 0; border-bottom: 1px solid var(--line); padding: 18px 20px; outline: none; }
+.palbox ul { list-style: none; margin: 0; padding: 6px 0; max-height: 46vh; overflow: auto; }
+.palbox li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 20px; cursor: pointer; }
+.palbox li[aria-selected="true"] { background: var(--fg); color: var(--bg); } .palbox li[aria-selected="true"] .mono { color: var(--bg); }
+@media (max-width: 860px) {
+  section { justify-content: flex-start; }
+  section::before { content: ""; display: block; flex: none; height: 38vh; }
+  #contact::before { height: 8vh; } #contact { padding-bottom: 36vh; }
+  .rail { gap: 12px; } .rail a { font-size: 11px; } .clockwrap, .who { display: none; } header.bar { justify-content: center; }
+  .row { grid-template-columns: 1fr; } .quests { grid-template-columns: 1fr; }
+  .stop li { grid-template-columns: 78px 1fr; }
+  section { padding-top: 13vh; }
+}
+@media (prefers-reduced-motion: reduce) { body, .mono { transition: none; } }
+</style>
+</head>
+<body data-world="about">
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="who" href="#about">Priyanshu Mishra</a>
+  <nav class="rail" aria-label="Sections">
+  <a href="#about" data-for="about">About</a><a href="#path" data-for="path">Path</a><a href="#work" data-for="work">Work</a><a href="#side" data-for="side">Side quests</a><a href="#contact" data-for="contact">Contact</a>
+  </nav>
+  <span class="mono clockwrap"><button id="palBtn" class="kbd" type="button" aria-label="Open search">Search <kbd>⌘K</kbd></button> Frankfurt <span id="clock"></span></span>
+</header>
+
+<main>
+  <section id="about" data-world="about" data-shape="0">
+    <div class="col">
+      <h1 class="serif rv">I build things<br>to understand<br><em>them.</em></h1>
+      <p class="lede rv">I’m Priyanshu, 24. Engineer by training, risk student by choice: <b>MSc FinTech at Frankfurt School</b>. So far that has meant telemetry for the Indian Navy, a risk engine that publishes its own failures, and a market built to break AI trading agents.</p>
+      <ul class="facts rv">
+        <li><b>4</b><span class="mono">cities lived and worked in</span></li>
+        <li><b>0.93%</b><span class="mono">99% VaR breaches, target 1%</span></li>
+        <li><b>~200k</b><span class="mono">naval sensor events a day</span></li>
+      </ul>
+      <p class="cta rv"><a href="#work">See the work</a><a href="#">CV</a><a href="https://github.com/priyanshu-mishra">GitHub</a><a href="https://www.linkedin.com/in/priyanshu-mishra-/">LinkedIn</a></p>
+    </div>
+  </section>
+
+  <section id="path" data-world="path" data-shape="1">
+    <div class="col">
+      <p class="mono rv">Work and study</p>
+      <h2 class="serif rv">Four cities,<br>one direction.</h2>
+      <p class="lede rv">Each move was toward a harder version of the same question: how do systems behave under stress, and who can read the answer in time?</p>
+
+      <div class="stop" data-city="0">
+        <p class="mono">24.45° N 54.38° E / 2019 to 2024</p>
+        <h3>Abu Dhabi</h3>
+        <ul>
+          <li><span class="mono">2019–24</span><span><b>NYU, BSc Computer Engineering.</b> Full merit scholarship, split with New York.</span></li>
+          <li><span class="mono">2024</span><span><b>CITIES Research Center.</b> Simulated how a shock at one institution spreads through a financial network.</span></li>
+          <li><span class="mono">2020–21</span><span><b>StartAD.</b> Valued 24 venture-backed startups for VC partners.</span></li>
+        </ul>
+      </div>
+      <div class="stop" data-city="1">
+        <p class="mono">40.71° N 74.00° W / 2022 to 2023, 2026</p>
+        <h3>New York</h3>
+        <ul>
+          <li><span class="mono">2022–23</span><span><b>NYU Center for AI &amp; Robotics.</b> Trained GANs for synthetic data; convergence improved 25%.</span></li>
+          <li><span class="mono">2023</span><span><b>Robotics capstone.</b> Reinforcement-learning navigation in simulation, with a team of four.</span></li>
+          <li><span class="mono">2026</span><span><b>ARPM Quant Bootcamp.</b> Forty hours of applied risk and portfolio maths.</span></li>
+        </ul>
+      </div>
+      <div class="stop" data-city="2">
+        <p class="mono">19.08° N 72.88° E / 2023, 2025</p>
+        <h3>Mumbai</h3>
+        <ul>
+          <li><span class="mono">2025</span><span><b>Edge 2 Systems, for the Indian Navy.</b> Real-time telemetry across 15+ systems. False alarms down 25%, alert latency down 30%.</span></li>
+          <li><span class="mono">2023</span><span><b>Tata Consultancy Services.</b> Financial data pipelines; reporting latency down 40%.</span></li>
+        </ul>
+      </div>
+      <div class="stop" data-city="3">
+        <p class="mono">50.11° N 8.68° E / 2025 to now</p>
+        <h3>Frankfurt</h3>
+        <ul>
+          <li><span class="mono">2025–27</span><span><b>Frankfurt School, MSc FinTech.</b> FIRM Scholar; class representative for the first cohort.</span></li>
+          <li><span class="mono">2026</span><span><b>Research assistant, energy and infrastructure finance.</b> How power prices and credit conditions shape data-centre debt.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" data-world="work" data-shape="2">
+    <div class="wide">
+      <p class="mono rv">Selected work. Point at a project and the surface re-forms for it.</p>
+      <h2 class="serif rv">Built, tested,<br>and shown with the flaws.</h2>
+      <div class="rows">
+        <a class="row rv" data-proj="0" href="https://priyanshu-mishra.github.io/aegis/">
+          <h3>Aegis</h3>
+          <div><p>A risk engine that puts honest error bars on portfolio losses, audited on 1,700+ days it never saw.</p><p>What didn’t work: a language model reading Fed statements made the forecast worse. That is in the write-up.</p></div>
+          <span class="mono">Python / live study</span>
+        </a>
+        <a class="row rv" data-proj="1" href="https://priyanshu-mishra.github.io/Apex-Arena/">
+          <h3>Apex Arena</h3>
+          <div><p>A deterministic market where AI trading agents are scored on whether they survive chaos, not on one lucky run.</p><p>Rust order book, on-chain pool, replayable bit for bit.</p></div>
+          <span class="mono">Rust / in progress</span>
+        </a>
+        <a class="row rv" data-proj="2" href="#work">
+          <h3>Naval telemetry</h3>
+          <div><p>An anomaly detector whose real job was to stop crying wolf. 92% precision on live ship data.</p><p>Client work for the Indian Navy; no public code.</p></div>
+          <span class="mono">Python / shipped</span>
+        </a>
+        <a class="row rv" data-proj="3" href="#work">
+          <h3>Data-centre finance</h3>
+          <div><p>Thirteen financings, five capital structures, one question: what breaks when rates rise 200 basis points?</p><p>Presented at Klima Tag 2026; whitepaper with University of Stuttgart in progress.</p></div>
+          <span class="mono">Research / 2026</span>
+        </a>
+        <a class="row rv" data-proj="4" href="https://github.com/priyanshu-mishra/Kodu">
+          <h3>Kodu</h3>
+          <div><p>A peer-to-peer payments app bridging bank rails and crypto rails.</p><p>Unfinished. I keep it public because the hard parts are instructive.</p></div>
+          <span class="mono">TypeScript / paused</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="side" data-world="side" data-shape="3">
+    <div class="col right">
+      <p class="mono rv">Side quests</p>
+      <h2 class="serif rv">A quarter of my time, on purpose.</h2>
+      <p class="lede rv">None of this is on my transcript. Most of it shows up in the work anyway.</p>
+      <p class="rv" style="margin:22px 0 0"><button id="play" class="btn" type="button" aria-pressed="false">Play a tone</button> <span class="mono">a generated placeholder; the rings will follow real tracks</span></p>
+      <div class="quests rv" style="margin-top:34px">
+        <div><h3>Photographs</h3><p>Framing is deciding what to leave out. Contact sheet coming.</p></div>
+        <div><h3>Music</h3><p>I write and produce. Timing matters more than notes.</p></div>
+        <div><h3>Jiu-jitsu</h3><p>Blue belt. A weekly lesson in what pressure does to a plan.</p></div>
+        <div><h3>Teaching AI safety</h3><p>I lead a 30-person cohort. Explaining it is how I find what I don’t know.</p></div>
+        <div><h3>Reading room</h3><p>A public list of what I’m reading and why.</p></div>
+        <div><h3>Interfaces</h3><p>I design what I build, including this site.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" data-world="about" data-shape="4">
+    <p class="mono rv">Contact</p>
+    <h2 class="serif rv">Say hello.</h2>
+    <p class="lede rv" style="margin:0 auto">If you’re hiring for risk, quant research or systems work, or you just think something here is wrong, write to me.</p>
+    <p class="cta rv"><a href="#">Email</a><a href="#">CV</a><a href="https://github.com/priyanshu-mishra">GitHub</a><a href="https://www.linkedin.com/in/priyanshu-mishra-/">LinkedIn</a></p>
+  </section>
+</main>
+<div id="pal" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="palbox"><input type="text" placeholder="Jump to a project, city or section" aria-label="Search"><ul role="listbox"></ul></div>
+</div>
+<p class="note mono">Prototype v2. Throwaway code: three.js and GSAP from a CDN, no framework.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+gsap.registerPlugin(ScrollTrigger);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rad = (d) => d * Math.PI / 180;
+
+/* ── one body of particles, five target shapes ── */
+const N = 22000, R = 1.55;
+const P = [0, 1, 2, 3, 4].map(() => new Float32Array(N * 3)), rnd = new Float32Array(N);
+const GA = Math.PI * (3 - Math.sqrt(5)), COLS = 176, ROWS = 125;
+for (let i = 0; i < N; i++) {
+  rnd[i] = Math.random();
+  // 0: unformed cloud
+  { const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, r = 1.25 + 0.45 * Math.pow(Math.random(), 2.2), s = Math.sqrt(1 - u * u);
+    P[0].set([r * s * Math.cos(th), r * u, r * s * Math.sin(th)], i * 3); }
+  // 1: globe (even Fibonacci lattice)
+  { const y = 1 - (i / (N - 1)) * 2, s = Math.sqrt(1 - y * y), th = i * GA;
+    P[1].set([R * s * Math.cos(th), R * y, R * s * Math.sin(th)], i * 3); }
+  // 2: risk surface
+  { const c = i % COLS, rw = Math.floor(i / COLS), x = (c / (COLS - 1) - 0.5) * 5.4, z = (rw / (ROWS - 1) - 0.5) * 3.8;
+    const h = 1.05 * Math.exp(-((x - 0.7) ** 2 + (z + 0.2) ** 2) / 0.45) + 0.55 * Math.exp(-((x + 1.3) ** 2 + (z - 0.6) ** 2) / 0.3)
+      + 0.32 * Math.exp(-((x - 1.9) ** 2 + (z - 1.0) ** 2) / 0.2) + 0.07 * Math.sin(3 * x) * Math.cos(4 * z) - 0.45;
+    P[2].set([x, h, z], i * 3); }
+  // 3: sound rings
+  { const k = i % 46, r = 0.22 + k * 0.042, th = Math.random() * 6.2832;
+    P[3].set([r * Math.cos(th), 0, r * Math.sin(th)], i * 3); }
+  // 4: a single line
+  P[4].set([(i / (N - 1) - 0.5) * 5.2, (Math.random() - 0.5) * 0.012, (Math.random() - 0.5) * 0.012], i * 3);
+}
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(P[0], 3));
+P.forEach((p, i) => geo.setAttribute('p' + i, new THREE.BufferAttribute(p, 3)));
+geo.setAttribute('aR', new THREE.BufferAttribute(rnd, 1));
+geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 6);
+
+const uni = { uP: { value: 0 }, uT: { value: 0 }, uSize: { value: 17 }, uPx: { value: 1 }, uColor: { value: new THREE.Color('#0E0E0E') }, uAlpha: { value: 0.9 }, uBeat: { value: 0 }, uAspect: { value: 1 }, uPtr: { value: new THREE.Vector2(9, 9) }, uProj: { value: [0, 0, 0, 0, 0] } };
+const mat = new THREE.ShaderMaterial({
+  uniforms: uni, transparent: true, depthWrite: false,
+  vertexShader: /* glsl */`
+    attribute vec3 p0; attribute vec3 p1; attribute vec3 p2; attribute vec3 p3; attribute vec3 p4; attribute float aR;
+    uniform float uP, uT, uSize, uPx, uBeat, uAspect; uniform vec2 uPtr; uniform float uProj[5];
+    varying float vFade;
+    vec3 pick(float i){ if(i<.5) return p0; if(i<1.5) return p1; if(i<2.5) return p2; if(i<3.5) return p3; return p4; }
+    void main(){
+      float i = floor(min(uP, 3.999)), f = min(uP, 4.) - i;
+      float t = smoothstep(0., 1., clamp((f - aR * .4) / .6, 0., 1.));      // each particle leaves at its own moment
+      vec3 a = pick(i), b = pick(i + 1.), pos = mix(a, b, t);
+      float m = sin(t * 3.14159);                                             // turbulence only mid-flight
+      pos += m * .55 * vec3(sin(aR * 40. + uT), cos(aR * 57. + uT * 1.3), sin(aR * 91. - uT));
+      float w0 = 1. - clamp(abs(uP), 0., 1.);
+      pos += w0 * .11 * normalize(a + 1e-4) * sin(uT * .8 + a.y * 3. + a.x * 2.);
+      float w2 = 1. - clamp(abs(uP - 2.), 0., 1.);
+      pos.y += w2 * .09 * sin(pos.x * 3. + uT) * cos(pos.z * 2.5 + uT * .7);
+      {                                                                       // one surface per project, blended by hover
+        float x = p2.x, z = p2.z, g = -.45;
+        float aegis = g + .75 * exp(-pow(z + .25 - .45 * sin(x * 1.1), 2.) / .05) + 1.0 * exp(-pow(x + .7, 2.) / .03) * exp(-z * z / .7);
+        float apex  = g + min(1.25, floor(abs(x) * 4.5) / 4.5 * .62) + .05 * sin(z * 9. + uT * 2.);
+        float navy  = g + .7 * exp(-pow(x - (mod(uT * 1.3, 7.) - 3.5), 2.) / .07) + .04 * sin(z * 10.);
+        float dc    = g + .85 * step(.55, sin(x * 3.6) * sin(z * 3.6)) * (.5 + .5 * sin(floor(x * 1.15) * 3.1 + 1.));
+        float kodu  = g + .75 * exp(-(pow(x + 1.5, 2.) + z * z) / .22) + .75 * exp(-(pow(x - 1.5, 2.) + z * z) / .22) + .34 * exp(-z * z / .02) * step(abs(x), 1.5);
+        pos.y += w2 * (uProj[0] * (aegis - p2.y) + uProj[1] * (apex - p2.y) + uProj[2] * (navy - p2.y) + uProj[3] * (dc - p2.y) + uProj[4] * (kodu - p2.y));
+      }
+      float w3 = 1. - clamp(abs(uP - 3.), 0., 1.);
+      pos.y += w3 * (.13 + .5 * uBeat) * sin(length(pos.xz) * 9. - uT * 2.2);
+      vec4 mv = modelViewMatrix * vec4(pos, 1.);
+      gl_Position = projectionMatrix * mv;
+      vec2 d = gl_Position.xy / gl_Position.w - uPtr; d.x *= uAspect;        // the pointer parts the particles, in screen space
+      float push = .16 * exp(-dot(d, d) * 9.);
+      gl_Position.xy += normalize(d + 1e-5) * vec2(1. / uAspect, 1.) * push * gl_Position.w;
+      gl_PointSize = uSize * uPx / -mv.z;
+      vFade = 1. - smoothstep(3.2, 9.5, -mv.z);
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 uColor; uniform float uAlpha; varying float vFade;
+    void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(uColor, uAlpha * vFade * smoothstep(.5, .32, d)); }`,
+});
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
+camera.position.set(0, 0, 6.2);
+const rig = new THREE.Group(); scene.add(rig);
+rig.add(new THREE.Points(geo, mat));
+
+/* ── globe furniture: four cities and the route between them ── */
+const CITIES = [[24.45, 54.38], [40.71, -74.0], [19.08, 72.88], [50.11, 8.68]];
+const ll = ([lat, lon], r = R) => new THREE.Vector3(r * Math.cos(rad(lat)) * Math.sin(rad(lon)), r * Math.sin(rad(lat)), r * Math.cos(rad(lat)) * Math.cos(rad(lon)));
+const globe = new THREE.Group(); rig.add(globe);
+const cityMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0 });
+const arcMat = new THREE.LineBasicMaterial({ color: '#9DB8FF', transparent: true, opacity: 0 });
+const dots = CITIES.map((c) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 16), cityMat); m.position.copy(ll(c, R * 1.005)); globe.add(m); return m; });
+const ROUTE = [];
+for (let i = 0; i < CITIES.length - 1; i++) {
+  const a = ll(CITIES[i]), b = ll(CITIES[i + 1]), pts = [];
+  for (let k = 0; k <= 64; k++) { const t = k / 64, v = a.clone().lerp(b, t).normalize(); pts.push(v.multiplyScalar(R * (1 + 0.32 * Math.sin(Math.PI * t)))); }
+  globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arcMat)); ROUTE.push(...pts);
+}
+const runner = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), cityMat); globe.add(runner);
+
+/* ── state written by scroll, read every frame (no framework re-renders involved) ── */
+const live = { p: 0, city: 0, world: 'about', px: 0, py: 0, proj: -1, beat: 0 };
+const WORLD = {
+  about: { color: '#0E0E0E', alpha: 0.9, size: 17 },
+  path: { color: '#9DB8FF', alpha: 0.95, size: 15 },
+  work: { color: '#FF6A2B', alpha: 1, size: 16 },
+  side: { color: '#2A1426', alpha: 0.9, size: 16 },
+};
+const POSE = [ // rotation and offset per shape; offsets are multiplied by 0 on narrow screens
+  { rx: 0.15, ry: 0, x: 1.55, y: 0, s: 1 }, { rx: 0, ry: 0, x: 1.6, y: 0, s: 1 }, { rx: 0.62, ry: -0.45, x: 2.0, y: -0.8, s: 1.0 },
+  { rx: 1.02, ry: 0, x: -2.15, y: 0, s: 0.95 }, { rx: 0, ry: 0, x: 0, y: -1.15, s: 1 },
+];
+const target = new THREE.Color(), lerp = (a, b, t) => a + (b - a) * t;
+let wide = true, spin = 0, last = performance.now();
+
+function resize() {
+  const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.position.z = w < 860 ? 7.6 : 6.2; camera.updateProjectionMatrix();
+  uni.uPx.value = dpr * h / 900; wide = w >= 860; uni.uAspect.value = w / h;
+}
+addEventListener('resize', resize); resize();
+addEventListener('pointermove', (e) => { live.px = e.clientX / innerWidth - 0.5; live.py = e.clientY / innerHeight - 0.5; if (e.pointerType === 'mouse') uni.uPtr.value.set(live.px * 2, -live.py * 2); });
+document.addEventListener('pointerleave', () => uni.uPtr.value.set(9, 9));
+
+function frame(now) {
+  const real = Math.min((now - last) / 1000, 0.25), dt = Math.min(real, 1 / 30); last = now;
+  if (!document.hidden) {
+    // morph progress comes straight from where each section's top edge is, then eases toward it
+    let goal = 0; const vh = innerHeight;
+    for (let s = 1; s < sections.length; s++) goal += Math.min(1, Math.max(0, (vh * 0.95 - sections[s].getBoundingClientRect().top) / (vh * 0.65)));
+    live.p += (goal - live.p) * (REDUCED ? 1 : 1 - Math.exp(-6 * real));
+    uni.uT.value += dt; uni.uP.value = live.p;
+    const i = Math.min(Math.floor(live.p), 3), f = Math.min(live.p, 4) - i, A = POSE[i], B = POSE[i + 1], k = 1 - Math.exp(-5 * real);
+    const w0 = Math.max(0, 1 - Math.abs(live.p)), w1 = Math.max(0, 1 - Math.abs(live.p - 1));
+    spin += dt * 0.12 * w0;
+    const [lat, lon] = CITIES[live.city];
+    const rx = lerp(A.rx, B.rx, f) + w1 * rad(lat) * 0.85 + live.py * 0.12;
+    const ry = lerp(A.ry, B.ry, f) + spin + w1 * -rad(lon) + live.px * 0.18;
+    // shortest way round, so New York (74° W) does not unwind the whole globe
+    let dy = ry - rig.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    rig.rotation.y += dy * k * 0.7; rig.rotation.x += (rx - rig.rotation.x) * k;
+    const off = wide ? 1 : 0;
+    rig.position.x += (lerp(A.x, B.x, f) * off - rig.position.x) * k;
+    // phones: the object sits on a stage above each section's text, then recedes as the text scrolls over it
+    const cur = sections[Math.min(4, Math.round(live.p))], stage = vh * 0.4;
+    const seen = wide ? 1 : Math.min(1, Math.max(0, (cur.getBoundingClientRect().top + stage) / stage));
+    const py = wide ? lerp(A.y, B.y, f) : (live.p > 3.5 ? -0.9 : 1.15);
+    rig.position.y += (py - rig.position.y) * k;
+    rig.scale.setScalar(lerp(A.s, B.s, f) * (wide ? 1 : 0.82));
+    const W = WORLD[live.world]; target.set(W.color); uni.uColor.value.lerp(target, k * 0.8);
+    uni.uAlpha.value += (W.alpha * (0.24 + 0.76 * seen) - uni.uAlpha.value) * k;
+    for (let j = 0; j < 5; j++) uni.uProj.value[j] += ((live.proj === j ? 1 : 0) - uni.uProj.value[j]) * k * 0.8;
+    uni.uBeat.value += (live.beat - uni.uBeat.value) * k * 2;
+    runner.position.copy(ROUTE[Math.floor(((now * 0.00009) % 1) * (ROUTE.length - 1))]);
+    uni.uSize.value += (W.size - uni.uSize.value) * k;
+    cityMat.opacity = w1 * w1; arcMat.opacity = w1 * w1 * 0.8;
+    dots.forEach((d, j) => d.scale.setScalar(lerp(d.scale.x, j === live.city ? 1.9 : 1, k)));
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+}
+const sections = [...document.querySelectorAll('main section')];
+requestAnimationFrame(frame);
+
+/* ── scroll drives everything ── */
+sections.forEach((sec, i) => {
+  ScrollTrigger.create({
+    trigger: sec, start: 'top 55%', end: 'bottom 55%',
+    onToggle: (self) => { if (!self.isActive) return;
+      document.body.dataset.world = live.world = sec.dataset.world;
+      document.querySelectorAll('.rail a').forEach((a) => a.classList.toggle('on', a.dataset.for === sec.id)); },
+  });
+  if (!REDUCED) sec.querySelectorAll('.rv').forEach((el, j) => {
+    if (i === 0) gsap.from(el, { y: 36, duration: 1.1, delay: 0.15 + j * 0.08, ease: 'expo.out' });   // hero text is never hidden: it is the first paint
+    else gsap.from(el, { y: 44, autoAlpha: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+  });
+});
+document.querySelectorAll('.stop').forEach((st) => ScrollTrigger.create({
+  trigger: st, start: 'top 60%', end: 'bottom 60%', onToggle: (self) => { if (self.isActive) live.city = +st.dataset.city; },
+}));
+document.querySelector('.rail a').classList.add('on');
+// each project re-shapes the surface: on hover or focus with a mouse, by scroll position on touch
+document.querySelectorAll('.row').forEach((row) => {
+  const on = () => { live.proj = +row.dataset.proj; }, off = () => { live.proj = -1; };
+  row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); }); row.addEventListener('pointerleave', off);
+  row.addEventListener('focus', on); row.addEventListener('blur', off);
+  ScrollTrigger.create({ trigger: row, start: 'top 62%', end: 'bottom 62%', onToggle: (self) => { if (!matchMedia('(hover: hover)').matches) { if (self.isActive) on(); else if (live.proj === +row.dataset.proj) off(); } } });
+});
+
+/* ── side quests: a generated tone drives the rings (placeholder until real tracks exist) ── */
+const playBtn = document.getElementById('play'); let ac, timer;
+playBtn.addEventListener('click', () => {
+  if (timer) { clearInterval(timer); timer = null; live.beat = 0; playBtn.textContent = 'Play a tone'; playBtn.setAttribute('aria-pressed', 'false'); return; }
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+  const notes = [220, 261.6, 329.6, 392, 440, 523.3]; let n = 0;
+  const hit = () => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = 'sine'; o.frequency.value = notes[(n * 2 + (n % 3)) % notes.length] * (n % 8 === 7 ? 0.5 : 1); n++;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.9);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1);
+    live.beat = 1; setTimeout(() => { live.beat = 0; }, 140);
+  };
+  hit(); timer = setInterval(hit, 380); playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-pressed', 'true');
+});
+
+/* ── command palette (stands in for shadcn Command) ── */
+const pal = document.getElementById('pal'), palIn = pal.querySelector('input'), palList = pal.querySelector('ul');
+const ITEMS = [['About', '#about', 'section'], ['Path: work and study', '#path', 'section'], ['Work', '#work', 'section'], ['Side quests', '#side', 'section'], ['Contact', '#contact', 'section'],
+  ['Abu Dhabi', '[data-city="0"]', 'city'], ['New York', '[data-city="1"]', 'city'], ['Mumbai', '[data-city="2"]', 'city'], ['Frankfurt', '[data-city="3"]', 'city'],
+  ['Aegis', '[data-proj="0"]', 'project'], ['Apex Arena', '[data-proj="1"]', 'project'], ['Naval telemetry', '[data-proj="2"]', 'project'], ['Data-centre finance', '[data-proj="3"]', 'project'], ['Kodu', '[data-proj="4"]', 'project']];
+let sel = 0, shown = ITEMS;
+const draw = () => { palList.innerHTML = shown.map((it, i) => `<li role="option" aria-selected="${i === sel}" data-i="${i}"><span>${it[0]}</span><span class="mono">${it[2]}</span></li>`).join('') || '<li class="mono">Nothing matches.</li>'; };
+const openPal = (o) => { pal.hidden = !o; if (o) { palIn.value = ''; shown = ITEMS; sel = 0; draw(); palIn.focus(); } };
+const goItem = (it) => { openPal(false); const el = document.querySelector(it[1]); el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: it[2] === 'section' ? 'start' : 'center' }); if (el.focus) el.focus({ preventScroll: true }); };
+palIn.addEventListener('input', () => { const q = palIn.value.toLowerCase(); shown = ITEMS.filter((it) => (it[0] + ' ' + it[2]).toLowerCase().includes(q)); sel = 0; draw(); });
+palIn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { sel = Math.min(shown.length - 1, sel + 1); draw(); e.preventDefault(); } if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); } if (e.key === 'Enter' && shown[sel]) goItem(shown[sel]); });
+palList.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) goItem(shown[+li.dataset.i]); });
+pal.addEventListener('click', (e) => { if (e.target === pal) openPal(false); });
+addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPal(pal.hidden); } if (e.key === 'Escape') openPal(false); });
+document.getElementById('palBtn').addEventListener('click', () => openPal(true));
+
+const clock = () => { document.getElementById('clock').textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }).format(new Date()); };
+clock(); setInterval(clock, 30000);
+</script>
+</body>
+</html>

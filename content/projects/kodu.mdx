@@ -1,0 +1,36 @@
+---
+title: Kodu
+order: 5
+summary: A payments app that moves money across bank rails and crypto rails from one ledger.
+caveat: "Unfinished: bank settlement is simulated and there are no tests yet. I keep it public because the hard parts are instructive."
+label: TypeScript / paused
+ribbon: "TypeScript · Supabase ledger · 4 payment rails · paused"
+thesis: Peer-to-peer payments across a euro ledger, bank accounts and crypto can share one double-entry ledger.
+code: https://github.com/priyanshu-mishra/Kodu
+threads: [realtime, interfaces]
+terrain: Two rails, one bridge.
+terrainIndex: 4
+---
+
+## Problem
+
+Kodu is a Venmo-style peer-to-peer payments app. It combines an internal EUR ledger, linked bank accounts and multi-chain crypto. The hard part is that money moving on different rails still has to add up in one place.
+
+## Approach
+
+The front end is React and TypeScript, built with Vite and styled with Tailwind. The data lives in Supabase Postgres, with a double-entry ledger<Sidenote>Double entry: every movement is written as a debit on one account and an equal credit on another, so the books always balance.</Sidenote> and PL/pgSQL remote procedure calls that do the ledger writes inside the database. Sign-in uses Thirdweb, by email one-time code or by wallet.
+
+There are four rails:
+
+- internal EUR, between Kodu accounts;
+- bank transfer;
+- on-chain, direct;
+- crypto to fiat.
+
+There is no live demo. The code is public.
+
+## What didn’t work
+
+The project is paused, and it is unfinished in ways its own docs state. Bank settlement is simulated. Adding funds, withdrawing and several account features are marked as future work. There are no tests yet. Without configuration, the app falls back to mock data.
+
+I keep it public because the hard parts, one ledger across rails that settle differently, are worth showing even before they are done.

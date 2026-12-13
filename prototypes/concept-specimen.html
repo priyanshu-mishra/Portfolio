@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three directions: specimen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@300;400;500&family=Geist:wght@400..700&family=Hanken+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400..600&family=Martian+Mono:wdth,wght@75..112.5,300..600&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap">
+<style>
+/* ───────────── page chrome: deliberately neutral, so it does not compete with the boards ───────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: #DEDEDB; color: #1b1b1b; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.top { position: sticky; top: 0; z-index: 30; background: #1b1b1b; color: #eee; display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; padding: 10px 20px; font-size: 14px; }
+.top strong { font-weight: 600; margin-right: 8px; }
+.top a { color: #eee; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #777; }
+.top a:hover { text-decoration-color: #eee; }
+.wrap { max-width: 1340px; margin: 0 auto; padding: 0 20px; }
+.intro { padding: 28px 0 6px; max-width: 78ch; }
+.intro h1 { font-size: 24px; line-height: 1.2; margin: 0 0 8px; font-weight: 650; }
+.intro p { margin: 0 0 10px; color: #3a3a3a; }
+.compare { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 8px; }
+.compare a { display: block; padding: 18px 18px 16px; text-decoration: none; border: 1px solid rgba(0,0,0,.18); min-height: 132px; }
+.compare .nm { display: block; font-size: 25px; line-height: 1.08; margin-bottom: 14px; }
+.compare .dots { display: flex; gap: 6px; margin-bottom: 10px; }
+.compare .dots i { width: 22px; height: 22px; display: block; }
+.compare small { font: 12.5px/1.3 system-ui, sans-serif; opacity: .75; }
+.board { padding: 34px 0 10px; }
+.board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 24px; margin-bottom: 12px; }
+.board-head h2 { margin: 0; font-size: 20px; font-weight: 650; }
+.board-head p { margin: 2px 0 0; color: #444; max-width: 70ch; }
+.themes { display: flex; gap: 0; }
+.themes button { font: inherit; font-size: 13.5px; padding: 6px 12px; background: #f4f4f2; color: #1b1b1b; border: 1px solid #8b8b88; cursor: pointer; }
+.themes button + button { border-left: 0; }
+.themes button[aria-pressed="true"] { background: #1b1b1b; color: #fff; border-color: #1b1b1b; }
+.caveat { font-size: 13px; color: #4a4a4a; margin: 10px 0 0; max-width: 90ch; }
+.foot { padding: 30px 0 60px; color: #444; font-size: 13.5px; max-width: 80ch; }
+button:focus-visible, a:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 2px; }
+
+/* ───────────── frame: shared structure only. Everything visual comes from tokens below ───────────── */
+.frame { position: relative; background: var(--canvas); color: var(--ink); font-family: var(--f-body); border: 1px solid rgba(0,0,0,.2); overflow: hidden; }
+.frame [data-domain="risk"] { --c: var(--risk); }
+.frame [data-domain="systems"] { --c: var(--systems); }
+.frame [data-domain="ideas"] { --c: var(--ideas); }
+.frame [data-domain="craft"] { --c: var(--craft); }
+.frame button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.frame :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.nav { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; padding: 16px 40px; border-bottom: 1px solid var(--rule); font-family: var(--f-ui); font-size: 14px; }
+.nav .mark { font-weight: 600; }
+.nav .links { display: flex; gap: 22px; }
+.nav .mode { margin-left: auto; display: flex; }
+.nav .util { display: flex; gap: 16px; align-items: center; color: var(--ink2); }
+.nav kbd { font-family: var(--f-mono); font-size: 11.5px; border: 1px solid var(--rule); padding: 1px 6px; border-radius: var(--radius); }
+
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 36px; padding: 52px 40px 44px; align-items: center; }
+.hero > * { position: relative; z-index: 1; }
+.hero canvas.ambient { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: none; }
+.strip { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink2); margin: 0 0 22px; font-variant-numeric: tabular-nums; }
+.hero h1 { font-family: var(--f-display); margin: 0 0 32px; text-wrap: pretty; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: 14px 30px; justify-content: start; margin: 0 0 28px; }
+.kpis div { min-width: 0; }
+.kpis dt { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 25px; line-height: 1.1; white-space: nowrap; }
+.kpis dd { margin: 5px 0 0; font-family: var(--f-ui); font-size: 12.5px; line-height: 1.35; color: var(--ink2); max-width: 15ch; }
+.pill { color: inherit; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.out { display: flex; flex-wrap: wrap; gap: 6px 20px; font-family: var(--f-ui); font-size: 14px; margin: 0; }
+.out span { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink2); }
+.graph { margin: 0; }
+.graph svg { width: 100%; height: auto; display: block; overflow: visible; }
+.node, .edge { transition: opacity .18s cubic-bezier(.22,.61,.36,1); }
+.focusing .node:not(.on), .focusing .edge:not(.on) { opacity: .14; }
+
+.work { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .8fr); gap: 24px; padding: 0 40px 44px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; min-width: 0; }
+.card .meta { font-family: var(--f-ui); font-size: 12.5px; color: var(--ink2); margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+.card .meta::before { content: ""; width: 7px; height: 7px; background: var(--c); flex: none; }
+.card h3 { font-family: var(--f-display); margin: 0 0 4px; }
+.card .thesis { margin: 0 0 14px; color: var(--ink2); }
+.band { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.band .ret { stroke: var(--ink2); stroke-width: 1; }
+.band .aci { stroke: var(--risk); stroke-width: 1.4; fill: none; }
+.band .rm { stroke: var(--ink); stroke-width: 1; fill: none; stroke-dasharray: 3 2.5; opacity: .7; }
+.band .zero { stroke: var(--rule); stroke-width: 1; }
+.band .breach { fill: var(--risk); }
+.band .cursor { stroke: var(--ink); stroke-width: .75; opacity: 0; }
+.band text { font-family: var(--f-mono); font-size: 8px; fill: var(--ink2); }
+.readout { font-family: var(--f-mono); font-size: 11.5px; line-height: 1.45; color: var(--ink2); margin: 10px 0 0; min-height: 3em; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-family: var(--f-ui); font-size: 12px; color: var(--ink2); margin: 8px 0 0; padding: 0; list-style: none; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--ink2); vertical-align: middle; margin-right: 6px; }
+.legend .l-aci i { border-color: var(--risk); }
+.legend .l-rm i { border-top: 1.5px dashed var(--ink); }
+.legend .l-br i { width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--risk); }
+.stats { display: grid; grid-template-columns: repeat(3, auto); gap: 12px 18px; justify-content: start; margin: 4px 0 14px; }
+.stats b { display: block; font-family: var(--f-mono); font-weight: 400; font-size: 19px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats span { font-family: var(--f-ui); font-size: 12px; color: var(--ink2); }
+.card .fine { font-family: var(--f-ui); font-size: 12.5px; color: var(--ink2); margin: 0; }
+.note { font-size: 15px; line-height: 1.5; margin: 0; min-width: 0; }
+.note b { font-weight: inherit; }
+
+.specs { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1fr); gap: 36px; padding: 40px; border-top: 1px solid var(--rule); align-items: start; }
+.specs h4 { font-family: var(--f-ui); font-size: 12.5px; font-weight: 500; color: var(--ink2); margin: 0 0 14px; }
+.display-sample { font-family: var(--f-display); margin: 0 0 18px; }
+.body-sample { margin: 0 0 20px; max-width: 62ch; }
+.figs { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.figs th, .figs td { text-align: left; padding: 6px 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+.figs th { font-family: var(--f-ui); color: var(--ink2); font-size: 12.5px; }
+.figs td.n, .figs th.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; padding-left: 14px; }
+.figs caption { caption-side: bottom; text-align: left; font-family: var(--f-ui); font-size: 12px; color: var(--ink2); padding-top: 8px; }
+.sw { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.sw li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; font-family: var(--f-ui); font-size: 13px; }
+.sw i { width: 30px; height: 22px; border: 1px solid var(--rule); display: block; }
+.sw code { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink2); white-space: nowrap; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 22px; font-family: var(--f-ui); font-size: 14px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 22px; font-family: var(--f-ui); font-size: 13px; }
+.cmd { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); font-family: var(--f-ui); font-size: 13.5px; margin: 0 0 20px; }
+.cmd .q { padding: 10px 12px; border-bottom: 1px solid var(--rule); font-family: var(--f-mono); font-size: 13px; }
+.cmd .q::after { content: ""; display: inline-block; width: 7px; height: 14px; background: var(--ink); vertical-align: -2px; margin-left: 2px; }
+.cmd ul { list-style: none; margin: 0; padding: 4px 0; }
+.cmd li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; }
+.cmd li small { font-family: var(--f-mono); font-size: 11px; color: var(--ink2); }
+.tip { display: inline-block; font-size: 12px; padding: 5px 9px; }
+
+@media (max-width: 920px) {
+  .compare { grid-template-columns: 1fr; }
+  .nav { padding: 14px 20px; } .nav .links { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 34px 20px 30px; gap: 24px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work { grid-template-columns: minmax(0, 1fr); padding: 0 20px 30px; }
+  .specs { grid-template-columns: minmax(0, 1fr); padding: 28px 20px; gap: 30px; }
+  /* on a phone the text spans the full width, so the field sits further back */
+  .frame[data-dir="1"] .hero canvas.ambient { opacity: .5; -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.35), #000 75%); mask-image: linear-gradient(to bottom, rgba(0,0,0,.35), #000 75%); }
+}
+@media (prefers-reduced-motion: reduce) { .node, .edge { transition: none; } html { scroll-behavior: auto; } }
+
+/* ═════════════ DIRECTION 1: the Contour Monograph ═════════════ */
+[data-dir="1"] { --f-display: "Newsreader", Georgia, serif; --f-body: "Newsreader", Georgia, serif; --f-ui: "Hanken Grotesk", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace; --radius: 2px;
+  --canvas: #F1F2EE; --surface: #FAFAF7; --rule: #D2D5CD; --ink: #15181A; --ink2: #5B615D; --contour: #9C6B3F;
+  --risk: #A61E22; --systems: #1C5A8C; --ideas: #2A6844; --craft: #84501C; }
+[data-dir="1"][data-theme="dark"] { --canvas: #121514; --surface: #1A1E1C; --rule: #323836; --ink: #E4E8E1; --ink2: #9AA29C; --contour: #8A6A4A;
+  --risk: #F0766E; --systems: #7DB3E3; --ideas: #7FC098; --craft: #D6A26A; }
+.frame[data-dir="1"] { font-size: 18px; line-height: 1.6; }
+[data-dir="1"] .hero canvas.ambient { display: block; -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.3), #000 58%); mask-image: linear-gradient(to right, rgba(0,0,0,.3), #000 58%); }
+[data-dir="1"] .hero h1 { font-size: clamp(29px, 3.1vw, 44px); line-height: 1.14; font-weight: 400; letter-spacing: -0.014em; font-variation-settings: "opsz" 72; }
+[data-dir="1"] .pill { border-bottom: 2px solid var(--c); }
+[data-dir="1"] .pill:hover, [data-dir="1"] .pill:focus-visible { background: color-mix(in oklch, var(--c) 14%, transparent); }
+[data-dir="1"] .nav .mode span { padding: 0 0 2px; margin-left: 14px; color: var(--ink2); }
+[data-dir="1"] .nav .mode .on { color: var(--ink); border-bottom: 1px solid var(--ink); }
+[data-dir="1"] .card h3 { font-size: 28px; font-weight: 500; line-height: 1.15; font-variation-settings: "opsz" 40; }
+[data-dir="1"] .card .thesis { font-style: italic; font-size: 17px; }
+[data-dir="1"] .g-node { fill: var(--c); }
+[data-dir="1"] .g-node.wip { fill: var(--canvas); stroke: var(--c); stroke-width: .5; }
+[data-dir="1"] .g-edge { stroke: var(--ink); stroke-width: .22; opacity: .75; }
+[data-dir="1"] .g-edge.sim { stroke-dasharray: .9 .9; opacity: .5; }
+[data-dir="1"].focusing .edge.on .g-edge { stroke: var(--fc); opacity: 1; stroke-width: .34; }
+[data-dir="1"] .g-label { font-family: "Newsreader", serif; font-style: italic; font-size: 2.75px; fill: var(--ink); paint-order: stroke; stroke: var(--canvas); stroke-width: .9px; stroke-linejoin: round; }
+[data-dir="1"] .note { border-left: 1px solid var(--ink); padding: 2px 0 2px 16px; font-style: italic; font-size: 17px; }
+[data-dir="1"] .note b { font-family: var(--f-mono); font-style: normal; font-size: 12.5px; color: var(--ink2); display: block; margin-bottom: 4px; }
+[data-dir="1"] .display-sample { font-size: clamp(32px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em; font-variation-settings: "opsz" 72; }
+[data-dir="1"] .tabs button { padding: 0 0 4px; border-bottom: 1px solid transparent; color: var(--ink2); }
+[data-dir="1"] .tabs button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+[data-dir="1"] .badges span::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--c, var(--ink2)); margin-right: 7px; vertical-align: 1px; }
+[data-dir="1"] .tip { background: var(--ink); color: var(--canvas); font-family: var(--f-mono); border-radius: 2px; }
+
+/* ═════════════ DIRECTION 2: the Night-Desk Observatory ═════════════ */
+[data-dir="2"] { --f-display: "Archivo", system-ui, sans-serif; --f-body: "Geist", system-ui, sans-serif; --f-ui: "Geist", system-ui, sans-serif; --f-mono: "Martian Mono", ui-monospace, monospace; --radius: 2px;
+  --canvas: #0D0C0A; --surface: #171511; --rule: #2C2922; --ink: #ECE5D5; --ink2: #968E7E;
+  --risk: #F2A922; --systems: #5CC2A7; --ideas: #9DB4D8; --craft: #FF7557; }
+[data-dir="2"][data-theme="light"] { --canvas: #EAE5D9; --surface: #F4F0E7; --rule: #CBC4B4; --ink: #14130F; --ink2: #5E584C;
+  --risk: #855600; --systems: #17695A; --ideas: #3B5486; --craft: #B23A1E; }
+.frame[data-dir="2"] { font-size: 16px; line-height: 1.55; font-weight: 420; }
+[data-dir="2"][data-theme="light"] { font-weight: 400; }
+[data-dir="2"] .strip, [data-dir="2"] .readout, [data-dir="2"] .sw code, [data-dir="2"] .cmd .q, [data-dir="2"] .cmd li small, [data-dir="2"] .nav kbd { font-stretch: 85%; }
+[data-dir="2"] .strip { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+[data-dir="2"] .hero h1 { font-size: clamp(25px, 2.75vw, 40px); line-height: 1.16; font-weight: 650; font-stretch: 116%; letter-spacing: -0.012em; }
+[data-dir="2"] .pill { color: var(--c); border: 1px solid color-mix(in oklch, var(--c) 50%, transparent); border-radius: 2px; padding: 0 .2em; }
+[data-dir="2"] .pill:hover, [data-dir="2"] .pill:focus-visible { background: color-mix(in oklch, var(--c) 16%, transparent); }
+[data-dir="2"] .kpis dt { font-size: 21px; font-stretch: 85%; font-weight: 500; }
+[data-dir="2"] .nav .mode { border: 1px solid var(--rule); border-radius: 2px; }
+[data-dir="2"] .nav .mode span { padding: 3px 12px; font-family: var(--f-mono); font-stretch: 85%; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink2); }
+[data-dir="2"] .nav .mode .on { color: var(--ink); background: var(--surface); }
+[data-dir="2"] .nav .mode .on::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--risk); margin-right: 7px; vertical-align: 1px; }
+[data-dir="2"] .card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .035); }
+[data-dir="2"] .card .meta { font-family: var(--f-mono); font-stretch: 85%; font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 14px; }
+[data-dir="2"] .card .meta::before { width: 6px; height: 6px; border-radius: 50%; }
+[data-dir="2"] .card h3 { font-size: 23px; font-weight: 650; font-stretch: 112%; line-height: 1.15; }
+[data-dir="2"] .stats b { font-stretch: 85%; font-size: 17px; }
+[data-dir="2"] .g-halo { fill: var(--c); opacity: .15; }
+[data-dir="2"] .g-node { fill: var(--c); }
+[data-dir="2"] .g-edge { stroke: var(--risk); stroke-width: .22; opacity: .3; }
+[data-dir="2"] .g-edge.exp { opacity: .6; }
+[data-dir="2"] .g-packet { fill: var(--ink); }
+[data-dir="2"] .g-ridge { fill: var(--canvas); stroke: var(--ink2); stroke-width: .18; opacity: .55; }
+[data-dir="2"] .g-label { font-family: "Martian Mono", monospace; font-stretch: 80%; font-size: 1.85px; letter-spacing: .12em; text-transform: uppercase; fill: var(--ink2); }
+[data-dir="2"] .g-label.major { fill: var(--ink); }
+[data-dir="2"] .g-ret line { stroke: var(--ink2); stroke-width: .15; }
+[data-dir="2"] .g-ret text { font-family: "Martian Mono", monospace; font-stretch: 80%; font-size: 1.7px; fill: var(--ink2); }
+[data-dir="2"] .note { position: relative; padding: 16px 16px 14px; font-size: 14.5px; background: var(--surface); }
+[data-dir="2"] .note::before, [data-dir="2"] .note::after { content: ""; position: absolute; width: 9px; height: 9px; border: 1px solid var(--ink2); }
+[data-dir="2"] .note::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+[data-dir="2"] .note::after { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+[data-dir="2"] .note b { display: block; font-family: var(--f-mono); font-stretch: 85%; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ideas); margin-bottom: 6px; }
+[data-dir="2"] .specs h4 { font-family: var(--f-mono); font-stretch: 85%; font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; }
+[data-dir="2"] .display-sample { font-size: clamp(28px, 3.1vw, 46px); line-height: 1.04; font-weight: 700; font-stretch: 122%; letter-spacing: -0.015em; }
+[data-dir="2"] .tabs { gap: 0; border: 1px solid var(--rule); border-radius: 2px; width: fit-content; max-width: 100%; }
+[data-dir="2"] .tabs button { padding: 5px 11px; font-family: var(--f-mono); font-stretch: 85%; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); }
+[data-dir="2"] .tabs button[aria-pressed="true"] { color: var(--ink); background: var(--surface); }
+[data-dir="2"] .badges span { font-family: var(--f-mono); font-stretch: 85%; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; border: 1px solid var(--rule); border-radius: 2px; padding: 2px 8px; color: var(--c, var(--ink2)); }
+[data-dir="2"] .tip { background: var(--ink); color: var(--canvas); font-family: var(--f-mono); font-stretch: 85%; font-size: 11px; border-radius: 2px; }
+[data-dir="2"] .cmd .q::after { background: var(--risk); }
+
+/* ═════════════ DIRECTION 3: the Daylight Atelier ═════════════ */
+[data-dir="3"] { --f-display: "Bricolage Grotesque", system-ui, sans-serif; --f-body: "Switzer", "Inter Tight", system-ui, sans-serif; --f-ui: "Switzer", "Inter Tight", system-ui, sans-serif; --f-mono: "DM Mono", ui-monospace, monospace; --radius: 0px;
+  --canvas: #F6F5F1; --surface: #FFFFFF; --rule: #DDDBD4; --ink: #1B1C1E; --ink2: #5F6368;
+  --risk: #1E3FD0; --systems: #156B58; --ideas: #7D5A14; --craft: #C6351B; }
+[data-dir="3"][data-theme="dark"] { --canvas: #101216; --surface: #181B21; --rule: #2D323B; --ink: #E9EBEF; --ink2: #9AA1AC;
+  --risk: #8098FF; --systems: #5FC4AA; --ideas: #D4AE5E; --craft: #FF8266; }
+.frame[data-dir="3"] { font-size: 17px; line-height: 1.5; }
+[data-dir="3"] .strip { font-weight: 300; }
+[data-dir="3"] .hero h1 { font-size: clamp(30px, 3.6vw, 52px); line-height: 1.03; font-weight: 700; letter-spacing: -0.035em; font-variation-settings: "opsz" 96; }
+[data-dir="3"] .pill { box-shadow: inset 0 -0.14em 0 var(--c); }
+[data-dir="3"] .pill:hover, [data-dir="3"] .pill:focus-visible { color: var(--c); }
+[data-dir="3"] .kpis dt { font-weight: 300; font-size: 27px; }
+[data-dir="3"] .nav .mode span { margin-left: 16px; padding-bottom: 3px; font-size: 16px; color: var(--ink2); }
+[data-dir="3"] .nav .mode .on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--risk); }
+[data-dir="3"] .card h3 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; margin-bottom: 8px; font-variation-settings: "opsz" 60; }
+[data-dir="3"] .card .meta { font-family: var(--f-mono); font-weight: 300; font-size: 12px; }
+[data-dir="3"] .g-grid { stroke: var(--rule); stroke-width: .14; }
+[data-dir="3"] .g-shadow { fill: var(--ink); opacity: .09; }
+[data-dir="3"] .g-top { fill: var(--surface); stroke: var(--ink2); stroke-width: .12; }
+[data-dir="3"] .major .g-top { fill: var(--c); stroke: none; }
+[data-dir="3"] .g-left { fill: color-mix(in oklch, var(--surface) 86%, var(--ink)); }
+[data-dir="3"] .g-right { fill: color-mix(in oklch, var(--surface) 70%, var(--ink)); }
+[data-dir="3"].focusing .node.on .g-top { fill: var(--c); stroke: none; }
+[data-dir="3"] .g-edge { stroke: var(--ink2); stroke-width: .14; stroke-dasharray: .7 .7; opacity: .7; }
+[data-dir="3"] .g-edge.exp { stroke: var(--risk); stroke-width: .24; stroke-dasharray: none; opacity: 1; }
+[data-dir="3"] .g-tick { fill: var(--risk); }
+[data-dir="3"] .g-dim { font-family: "DM Mono", monospace; font-weight: 300; font-size: 1.7px; fill: var(--risk); }
+[data-dir="3"] .g-label { font-family: "Switzer", "Inter Tight", sans-serif; font-size: 2.3px; fill: var(--ink2); opacity: 0; transition: opacity .18s; paint-order: stroke; stroke: var(--canvas); stroke-width: .8px; stroke-linejoin: round; }
+[data-dir="3"] .g-label.major, [data-dir="3"].focusing .node.on .g-label { opacity: 1; }
+[data-dir="3"] .g-label.major { fill: var(--ink); font-weight: 600; }
+[data-dir="3"] .note { position: relative; padding: 0 0 0 26px; font-size: 16px; }
+[data-dir="3"] .note::before { content: ""; position: absolute; left: 0; top: .72em; width: 18px; border-top: 1.5px solid var(--risk); }
+[data-dir="3"] .note b { display: block; font-family: var(--f-mono); font-weight: 300; font-size: 12px; color: var(--risk); margin-bottom: 4px; }
+[data-dir="3"] .specs h4 { font-family: var(--f-mono); font-weight: 300; font-size: 12px; }
+[data-dir="3"] .display-sample { font-size: clamp(38px, 4.6vw, 68px); line-height: .96; font-weight: 750; letter-spacing: -0.04em; font-variation-settings: "opsz" 96; }
+[data-dir="3"] .tabs { gap: 4px 22px; font-size: 18px; }
+[data-dir="3"] .tabs button { padding-bottom: 3px; color: var(--ink2); }
+[data-dir="3"] .tabs button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--risk); }
+[data-dir="3"] .badges span { font-family: var(--f-mono); font-weight: 300; font-size: 12.5px; }
+[data-dir="3"] .badges span::before { content: ""; display: inline-block; width: 9px; border-top: 1.5px solid var(--c, var(--ink2)); margin-right: 7px; vertical-align: .3em; }
+[data-dir="3"] .tip { background: var(--ink); color: var(--canvas); border-radius: 4px; }
+[data-dir="3"] .cmd .q { font-family: var(--f-display); font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+[data-dir="3"] .cmd .q::after { background: var(--risk); height: 17px; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <strong>Three directions: specimen</strong>
+  <a href="#d1">1 Contour Monograph</a>
+  <a href="#d2">2 Night-Desk Observatory</a>
+  <a href="#d3">3 Daylight Atelier</a>
+</div>
+
+<div class="wrap">
+  <div class="intro">
+    <h1>The same hero, cards and components, set three ways</h1>
+    <p>A throwaway companion to Section D of the concept deck. Every board uses the same content and the same markup; only the tokens and typefaces change. Nothing here is production code.</p>
+    <p>Try these: hover or focus the marked phrases in a headline to light their cluster in the graph, switch a board's theme, use the lens tabs, and move across the Aegis chart, which plots the study's real 2020 series.</p>
+  </div>
+  <div class="compare" id="compare"></div>
+  <main id="boards"></main>
+  <p class="foot">Figures: Aegis values are from the live study at 13 November 2026; naval telemetry values are from the brief. Typefaces load from Google Fonts and Fontshare, so this page needs a network connection. Contrast ratios in the palette lists are computed in the page from the colours actually rendered.</p>
+</div>
+
+<script>
+const AEGIS = {"dates":["2020-01-02","2020-01-03","2020-01-06","2020-01-07","2020-01-08","2020-01-09","2020-01-10","2020-01-13","2020-01-14","2020-01-15","2020-01-16","2020-01-17","2020-01-21","2020-01-22","2020-01-23","2020-01-24","2020-01-27","2020-01-28","2020-01-29","2020-01-30","2020-01-31","2020-02-03","2020-02-04","2020-02-05","2020-02-06","2020-02-07","2020-02-10","2020-02-11","2020-02-12","2020-02-13","2020-02-14","2020-02-18","2020-02-19","2020-02-20","2020-02-21","2020-02-24","2020-02-25","2020-02-26","2020-02-27","2020-02-28","2020-03-02","2020-03-03","2020-03-04","2020-03-05","2020-03-06","2020-03-09","2020-03-10","2020-03-11","2020-03-12","2020-03-13","2020-03-16","2020-03-17","2020-03-18","2020-03-19","2020-03-20","2020-03-23","2020-03-24","2020-03-25","2020-03-26","2020-03-27","2020-03-30","2020-03-31","2020-04-01","2020-04-02","2020-04-03","2020-04-06","2020-04-07","2020-04-08","2020-04-09","2020-04-13","2020-04-14","2020-04-15","2020-04-16","2020-04-17","2020-04-20","2020-04-21","2020-04-22","2020-04-23","2020-04-24","2020-04-27","2020-04-28","2020-04-29","2020-04-30","2020-05-01","2020-05-04","2020-05-05","2020-05-06","2020-05-07","2020-05-08","2020-05-11","2020-05-12","2020-05-13","2020-05-14","2020-05-15","2020-05-18","2020-05-19","2020-05-20","2020-05-21","2020-05-22","2020-05-26","2020-05-27","2020-05-28","2020-05-29","2020-06-01","2020-06-02","2020-06-03","2020-06-04","2020-06-05","2020-06-08","2020-06-09","2020-06-10","2020-06-11","2020-06-12","2020-06-15","2020-06-16","2020-06-17","2020-06-18","2020-06-19","2020-06-22","2020-06-23","2020-06-24","2020-06-25","2020-06-26","2020-06-29","2020-06-30","2020-07-01","2020-07-02","2020-07-06","2020-07-07","2020-07-08","2020-07-09","2020-07-10","2020-07-13","2020-07-14","2020-07-15","2020-07-16","2020-07-17","2020-07-20","2020-07-21","2020-07-22","2020-07-23","2020-07-24","2020-07-27","2020-07-28","2020-07-29","2020-07-30","2020-07-31"],"r":[0.0124,0.0018,-0.0015,-0.0112,-0.0022,0.0014,-0.0051,0.0023,0.0016,0.0032,-0.0001,0.0006,-0.006,-0.0024,-0.0037,-0.0056,0.0018,0.0016,-0.0009,-0.0062,-0.0081,-0.004,0.0067,0.0042,-0.0013,-0.0006,0.0002,0.0075,0.0028,0.0051,0.0043,0.0079,0.0042,0.0009,-0.0118,-0.0188,-0.0062,-0.0187,-0.013,0.0225,0.0038,0.0075,-0.003,-0.014,-0.0786,0.0222,-0.0332,-0.0479,0.0239,-0.0478,-0.0139,-0.0785,0.037,-0.0083,0.0118,0.0346,0.0048,0.0067,-0.0212,-0.0063,-0.015,0.0047,0.0518,0.0362,0.0053,-0.0217,0.0179,-0.0074,-0.0028,-0.0044,-0.0124,-0.0001,-0.0101,-0.0283,-0.0713,-0.019,0.0166,-0.0036,-0.0405,-0.0063,0.0205,0.0058,-0.0064,0.0111,0.0248,-0.0168,0.0065,0.0115,-0.007,-0.0038,-0.0047,0.0178,0.0128,0.0214,0.0021,0.0147,0.0077,-0.0062,-0.003,-0.0027,-0.0002,0.0131,0.0038,0.0076,-0.0042,0.0019,0.0119,0.0024,0.0038,0.006,-0.0301,0.0016,0.0072,0.0069,-0.0028,0.0078,0.0046,0.0098,-0.0007,-0.0175,0.0095,-0.0074,0.0113,0.0012,0.0027,0.0057,0.0061,0.001,0.0058,-0.0047,0.0061,-0.0056,0.0081,0.0049,-0.0031,0.0017,0.004,0.0088,0.0062,-0.0007,0.0008,0.0082,-0.0009,0.0064,-0.0065,0.0053,0.0031],"aci":[-0.0139,-0.0158,-0.0154,-0.015,-0.0167,-0.0163,-0.0159,-0.0159,-0.0156,-0.0152,-0.015,-0.0146,-0.0142,-0.0144,-0.014,-0.0138,-0.0138,-0.0134,-0.0131,-0.0127,-0.013,-0.0139,-0.0139,-0.0142,-0.0141,-0.0138,-0.0134,-0.013,-0.0126,-0.0124,-0.0126,-0.0126,-0.0133,-0.0132,-0.0128,-0.0142,-0.0217,-0.0216,-0.0246,-0.0254,-0.0289,-0.0281,-0.0276,-0.0268,-0.0279,-0.1674,-0.1658,-0.1718,-0.1858,-0.1833,-0.1962,-0.1933,-0.2314,-0.2319,-0.2257,-0.2203,-0.2208,-0.2152,-0.2092,-0.2068,-0.2015,-0.1977,-0.1924,-0.2048,-0.2068,-0.2004,-0.1987,-0.1956,-0.1904,-0.1855,-0.1806,-0.0719,-0.0701,-0.0686,-0.0697,-0.2098,-0.2063,-0.2028,-0.1976,-0.2047,-0.1996,-0.1973,-0.192,-0.1872,-0.1833,-0.1828,-0.1806,-0.1763,-0.1725,-0.1686,-0.1643,-0.1601,-0.1592,-0.1566,-0.1559,-0.1518,-0.1502,-0.1465,-0.1429,-0.1393,-0.1357,-0.1322,-0.1311,-0.1279,-0.1251,-0.1221,-0.1189,-0.117,-0.114,-0.1114,-0.1092,-0.1194,-0.1163,-0.114,-0.1116,-0.1088,-0.107,-0.1046,-0.1036,-0.1009,-0.1033,-0.1022,-0.1002,-0.0997,-0.0971,-0.0947,-0.0929,-0.0912,-0.0889,-0.0873,-0.0854,-0.0839,-0.0823,-0.0818,-0.0801,-0.0783,-0.0763,-0.0748,-0.0751,-0.0742,-0.0722,-0.0703,-0.0703,-0.0683,-0.0678,-0.0673,-0.0664],"rm":[-0.01,-0.0119,-0.0116,-0.0113,-0.0127,-0.0124,-0.012,-0.012,-0.0118,-0.0114,-0.0112,-0.0109,-0.0106,-0.0108,-0.0106,-0.0105,-0.0107,-0.0104,-0.0101,-0.0098,-0.0102,-0.0109,-0.0108,-0.0112,-0.0111,-0.0108,-0.0105,-0.0101,-0.0107,-0.0105,-0.0106,-0.0105,-0.0111,-0.0111,-0.0107,-0.0125,-0.0162,-0.0161,-0.019,-0.0199,-0.0231,-0.0225,-0.0222,-0.0216,-0.0227,-0.0538,-0.0535,-0.0552,-0.0603,-0.0598,-0.0649,-0.0636,-0.0769,-0.0772,-0.0751,-0.0731,-0.0734,-0.0712,-0.0691,-0.0682,-0.0662,-0.0648,-0.0629,-0.0672,-0.068,-0.066,-0.0652,-0.064,-0.0623,-0.0604,-0.0586,-0.0573,-0.0555,-0.0542,-0.0552,-0.0697,-0.0686,-0.0671,-0.0651,-0.0677,-0.0657,-0.0648,-0.0629,-0.0611,-0.0595,-0.0593,-0.0583,-0.0566,-0.0553,-0.0538,-0.0522,-0.0506,-0.0501,-0.0491,-0.0491,-0.0476,-0.0469,-0.0456,-0.0444,-0.0431,-0.0418,-0.0405,-0.04,-0.0388,-0.0379,-0.0368,-0.0357,-0.0352,-0.0342,-0.0332,-0.0324,-0.036,-0.0349,-0.0341,-0.0333,-0.0323,-0.0316,-0.0308,-0.0304,-0.0294,-0.0303,-0.0299,-0.0293,-0.0291,-0.0282,-0.0274,-0.0267,-0.0262,-0.0254,-0.0248,-0.0242,-0.0237,-0.0232,-0.023,-0.0225,-0.0219,-0.0212,-0.0207,-0.0207,-0.0203,-0.0197,-0.0191,-0.0191,-0.0186,-0.0183,-0.0182,-0.0179],"rmBreach":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"aciBreach":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
+
+const DIRS = [
+  { n: 1, id: 'd1', name: 'The Contour Monograph', def: 'light', themes: [['light', 'Light'], ['dark', 'Night chart']],
+    thesis: 'A risk monograph printed on survey-map paper, with contour lines behind it and a graph drawn like a pen plot.',
+    faces: 'Newsreader, Hanken Grotesk, IBM Plex Mono',
+    caveat: 'Specimen notes: the contour field here is drawn with Canvas 2D and follows your pointer; the site would use a shader. Node positions are placed by hand.' },
+  { n: 2, id: 'd2', name: 'The Night-Desk Observatory', def: 'dark', themes: [['dark', 'Dark'], ['light', 'Daylight calibration']],
+    thesis: 'A calibrated instrument on a dark desk: matte panel, engraved labels, warm phosphor data.',
+    faces: 'Archivo (wide), Geist, Martian Mono',
+    caveat: 'Specimen notes: the site would render this graph in true 3D with depth fog. Signal packets travel along the hand-written connections; a reticle follows your pointer in the graph.' },
+  { n: 3, id: 'd3', name: 'The Daylight Atelier', def: 'light', themes: [['light', 'Light'], ['dark', 'Blueprint night']],
+    thesis: 'An architect’s studio at ten in the morning: a white model, a graphite drawing, one cobalt pencil.',
+    faces: 'Bricolage Grotesque, Switzer, DM Mono',
+    caveat: 'Specimen notes: the massing model is drawn in SVG; the site would light real geometry. Labels for the smaller blocks appear when you light their cluster. The long opening sentence strains at this display size, which is a fair preview of how this direction prefers short headlines.' },
+];
+
+const NODES = [
+  { id: 'aegis', t: 'Aegis', d: 'risk', tier: 2, x: 33, y: 47 },
+  { id: 'apex', t: 'Apex-Arena', d: 'risk', tier: 2, x: 50, y: 27, wip: 1 },
+  { id: 'energy', t: 'Energy finance', d: 'risk', tier: 2, x: 55, y: 60 },
+  { id: 'lob', t: 'Order book', d: 'risk', tier: 1, x: 30, y: 16 },
+  { id: 'options', t: 'Options pricing', d: 'risk', tier: 1, x: 13, y: 33 },
+  { id: 'cities', t: 'CITIES contagion', d: 'risk', tier: 1, x: 14, y: 60 },
+  { id: 'navy', t: 'Naval telemetry', d: 'systems', tier: 2, x: 69, y: 41 },
+  { id: 'gan', t: 'GAN research', d: 'systems', tier: 1, x: 86, y: 23 },
+  { id: 'capstone', t: 'Robotics capstone', d: 'systems', tier: 1, x: 89, y: 50 },
+  { id: 'tcs', t: 'TCS pipelines', d: 'systems', tier: 1, x: 79, y: 66 },
+  { id: 'stuttgart', t: 'Stuttgart whitepaper', d: 'risk', tier: 1, x: 62, y: 78, wip: 1 },
+  { id: 'safety', t: 'AI-safety cohort', d: 'ideas', tier: 1, x: 39, y: 75 },
+  { id: 'veritas', t: 'Veritas', d: 'ideas', tier: 0, x: 23, y: 86 },
+  { id: 'startad', t: 'StartAD', d: 'ideas', tier: 0, x: 9, y: 77 },
+  { id: 'ui', t: 'Interface design', d: 'craft', tier: 1, x: 36, y: 94 },
+  { id: 'photo', t: 'Photographs', d: 'craft', tier: 1, x: 70, y: 93 },
+  { id: 'music', t: 'Music', d: 'craft', tier: 1, x: 90, y: 84 },
+];
+const EDGES = [
+  ['navy', 'aegis', 1], ['cities', 'aegis', 1], ['energy', 'stuttgart', 1], ['navy', 'apex', 1], ['apex', 'safety', 1], ['aegis', 'ui', 1],
+  ['aegis', 'options', 0], ['lob', 'apex', 0], ['options', 'lob', 0], ['energy', 'aegis', 0], ['cities', 'startad', 0], ['navy', 'tcs', 0],
+  ['gan', 'capstone', 0], ['capstone', 'navy', 0], ['gan', 'navy', 0], ['tcs', 'energy', 0], ['safety', 'veritas', 0], ['veritas', 'startad', 0],
+  ['ui', 'photo', 0], ['photo', 'music', 0], ['ui', 'safety', 0], ['stuttgart', 'tcs', 0],
+];
+const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
+const NS = 'http://www.w3.org/2000/svg';
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svgEl = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+
+/* ───────── board markup: identical for all three directions ───────── */
+function frameHTML(d) {
+  return `
+  <div class="frame" data-dir="${d.n}" data-theme="${d.def}">
+    <div class="nav">
+      <span class="mark">PM</span>
+      <span class="links"><span>Work</span><span>Research</span><span>Writing</span><span>Garden</span></span>
+      <span class="mode"><span class="on">Read</span><span>Map</span></span>
+      <span class="util"><kbd>Cmd K</kbd><span>CV</span></span>
+    </div>
+    <section class="hero">
+      <canvas class="ambient" aria-hidden="true"></canvas>
+      <div>
+        <p class="strip">Frankfurt, 50.1109° N 8.6821° E / <span class="clock"></span> / MSc FinTech, year 2</p>
+        <h1>I’m Priyanshu. I study <a href="#" role="button" class="pill" data-domain="risk">risk</a> at Frankfurt School, after building <a href="#" role="button" class="pill" data-domain="systems">telemetry</a> for the Indian Navy and facilitating an <a href="#" role="button" class="pill" data-domain="ideas">AI-safety</a> cohort. The rest of the time I make <a href="#" role="button" class="pill" data-domain="craft">interfaces, photographs and sound</a>.</h1>
+        <dl class="kpis">
+          <div><dt>0.93%</dt><dd>99% VaR breaches, target 1%</dd></div>
+          <div><dt>98.8%</dt><dd>days in the Basel green zone</dd></div>
+          <div><dt>−13.6%</dt><dd>worst fall, down from −30.2%</dd></div>
+          <div><dt>~200k</dt><dd>naval sensor events a day</dd></div>
+        </dl>
+        <p class="out"><span>CV</span><span>GitHub</span><span>LinkedIn</span><span>Email</span></p>
+      </div>
+      <figure class="graph"><svg viewBox="0 0 100 ${d.n === 3 ? 74 : 100}" role="img" aria-label="Map of projects and how they connect"></svg></figure>
+    </section>
+    <section class="work">
+      <article class="card" data-domain="risk">
+        <p class="meta">Risk &amp; Markets / 2026 / Frankfurt</p>
+        <h3>Aegis</h3>
+        <p class="thesis">Honest error bars for portfolio risk.</p>
+        <svg class="band" viewBox="0 0 320 124" role="img" aria-label="Daily portfolio return against two 99% loss limits, January to July 2020"></svg>
+        <ul class="legend">
+          <li><i></i>daily return</li><li class="l-aci"><i></i>99% limit, adaptive conformal</li>
+          <li class="l-rm"><i></i>99% limit, RiskMetrics</li><li class="l-br"><i></i>RiskMetrics limit broken</li>
+        </ul>
+        <p class="readout" aria-live="polite"></p>
+      </article>
+      <article class="card" data-domain="systems">
+        <p class="meta">Systems &amp; AI / 2025 / Mumbai</p>
+        <h3>Naval telemetry</h3>
+        <p class="thesis">An anomaly detector whose real job was to stop crying wolf.</p>
+        <div class="stats">
+          <div><b>92%</b><span>precision</span></div><div><b>−25%</b><span>false alarms</span></div><div><b>−30%</b><span>alert latency</span></div>
+        </div>
+        <p class="fine">Client work for the Indian Navy. No public code.</p>
+      </article>
+      <aside class="note" data-domain="ideas"><b>Belief 2</b>The interface is part of the system. If the person on watch can’t read it at 3 a.m., it isn’t finished.</aside>
+    </section>
+    <section class="specs">
+      <div>
+        <h4>Type: ${d.faces}</h4>
+        <p class="display-sample">Megawatts before spreadsheets.</p>
+        <p class="body-sample">In 2024 I simulated how a loss at one institution travels to others, and learned to ask how <em>connected</em> something is before asking how big it is. In 2025 I met the same logic in steel: fifteen naval systems, 200,000 events a day, where the dangerous reading was the one that looked almost normal.</p>
+        <table class="figs">
+          <caption>Aegis, 99% one-day VaR over 1,722 unseen days.</caption>
+          <thead><tr><th>Model</th><th class="n">Breaches</th><th class="n">Basel green</th></tr></thead>
+          <tbody>
+            <tr><td>Adaptive conformal</td><td class="n">0.93%</td><td class="n">98.8%</td></tr>
+            <tr><td>Filtered historical simulation</td><td class="n">1.05%</td><td class="n">96.9%</td></tr>
+            <tr><td>RiskMetrics</td><td class="n">1.92%</td><td class="n">56.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h4>Palette, with contrast against the canvas</h4>
+        <ul class="sw"></ul>
+      </div>
+      <div>
+        <h4>Components</h4>
+        <div class="tabs" role="group" aria-label="Lens">
+          <button type="button" aria-pressed="true" data-lens="">All</button>
+          <button type="button" aria-pressed="false" data-lens="risk">Risk</button>
+          <button type="button" aria-pressed="false" data-lens="systems">Systems</button>
+          <button type="button" aria-pressed="false" data-lens="ideas">Ideas</button>
+          <button type="button" aria-pressed="false" data-lens="craft">Craft</button>
+        </div>
+        <div class="badges"><span data-domain="risk">Risk &amp; Markets</span><span data-domain="craft">Craft</span><span>Shipped</span><span>In progress</span></div>
+        <div class="cmd"><div class="q">aegis</div><ul>
+          <li><span>Aegis</span><small>project</small></li>
+          <li><span>Aegis model card</span><small>research</small></li>
+          <li><span>Open the map</span><small>M</small></li>
+        </ul></div>
+        <span class="tip">Copy email</span>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ───────── focus: which cluster is lit ───────── */
+function setFocus(frame, domain) {
+  frame.classList.toggle('focusing', !!domain);
+  frame.style.setProperty('--fc', domain ? `var(--${domain})` : 'var(--ink)');
+  frame.querySelectorAll('.node').forEach((n) => n.classList.toggle('on', n.dataset.domain === domain));
+  frame.querySelectorAll('.edge').forEach((e) => e.classList.toggle('on', e.dataset.a === domain || e.dataset.b === domain));
+}
+
+/* ───────── graph 1: plotter graph ───────── */
+function graph1(svg) {
+  const R = [1.25, 1.75, 2.5];
+  for (const [a, b, ex] of EDGES) {
+    const A = byId[a], B = byId[b];
+    const g = svgEl('g', { class: 'edge', 'data-a': A.d, 'data-b': B.d }, svg);
+    const mx = (A.x + B.x) / 2 + (B.y - A.y) * 0.06, my = (A.y + B.y) / 2 - (B.x - A.x) * 0.06;
+    svgEl('path', { class: 'g-edge' + (ex ? '' : ' sim'), fill: 'none', d: `M${A.x} ${A.y} Q${mx} ${my} ${B.x} ${B.y}` }, g);
+  }
+  for (const n of NODES) {
+    const g = svgEl('g', { class: 'node', 'data-domain': n.d }, svg);
+    svgEl('circle', { class: 'g-node' + (n.wip ? ' wip' : ''), cx: n.x, cy: n.y, r: R[n.tier] }, g);
+    const left = n.x > 74;
+    const t = svgEl('text', { class: 'g-label', x: n.x + (left ? -1 : 1) * (R[n.tier] + 1.1), y: n.y + 0.95, 'text-anchor': left ? 'end' : 'start' }, g);
+    t.textContent = n.t;
+  }
+}
+
+/* ───────── graph 2: phosphor constellation ───────── */
+function graph2(svg) {
+  const R = [0.9, 1.3, 2.0];
+  const ridge = svgEl('g', { 'aria-hidden': 'true' }, svg);
+  for (let i = 0; i < 9; i++) {
+    const y0 = 70 + i * 3.2; let d = `M-2 ${y0 + 6} L-2 ${y0}`;
+    for (let x = -2; x <= 102; x += 2) {
+      const bump = 5.5 * Math.exp(-((x - 30 - i * 5) ** 2) / 260) + 3.2 * Math.exp(-((x - 74 + i * 3) ** 2) / 120);
+      const wob = 0.5 * Math.sin(x * 0.55 + i * 1.7) + 0.3 * Math.sin(x * 1.3 + i);
+      d += ` L${x} ${(y0 - bump - wob).toFixed(2)}`;
+    }
+    svgEl('path', { class: 'g-ridge', d: d + ` L102 ${y0 + 6} Z` }, ridge);
+  }
+  let k = 0;
+  for (const [a, b, ex] of EDGES) {
+    const A = byId[a], B = byId[b];
+    const g = svgEl('g', { class: 'edge', 'data-a': A.d, 'data-b': B.d }, svg);
+    svgEl('line', { class: 'g-edge' + (ex ? ' exp' : ''), x1: A.x, y1: A.y, x2: B.x, y2: B.y }, g);
+    if (ex && !REDUCED) {
+      const c = svgEl('circle', { class: 'g-packet', r: 0.55 }, g);
+      svgEl('animateMotion', { dur: '3.2s', begin: `${(k++ * 0.55).toFixed(2)}s`, repeatCount: 'indefinite', path: `M${A.x} ${A.y} L${B.x} ${B.y}` }, c);
+    }
+  }
+  for (const n of NODES) {
+    const g = svgEl('g', { class: 'node', 'data-domain': n.d }, svg);
+    svgEl('circle', { class: 'g-halo', cx: n.x, cy: n.y, r: R[n.tier] * 3.1 }, g);
+    svgEl('circle', { class: 'g-node', cx: n.x, cy: n.y, r: R[n.tier] }, g);
+    const left = n.x > 74;
+    const t = svgEl('text', { class: 'g-label' + (n.tier === 2 ? ' major' : ''), x: n.x + (left ? -1 : 1) * (R[n.tier] + 1.6), y: n.y + 0.65, 'text-anchor': left ? 'end' : 'start' }, g);
+    t.textContent = n.t;
+  }
+  const ret = svgEl('g', { class: 'g-ret', 'aria-hidden': 'true', visibility: 'hidden' }, svg);
+  const h = svgEl('line', { x1: 0, x2: 100 }, ret), v = svgEl('line', { y1: 0, y2: 100 }, ret), rt = svgEl('text', {}, ret);
+  svg.addEventListener('pointermove', (ev) => {
+    const r = svg.getBoundingClientRect();
+    const x = ((ev.clientX - r.left) / r.width) * 100, y = ((ev.clientY - r.top) / r.height) * 100;
+    ret.setAttribute('visibility', 'visible');
+    h.setAttribute('y1', y); h.setAttribute('y2', y); v.setAttribute('x1', x); v.setAttribute('x2', x);
+    rt.setAttribute('x', Math.min(x + 1.2, 80)); rt.setAttribute('y', Math.max(y - 1.2, 3));
+    rt.textContent = `X ${(x / 100).toFixed(2)}  Y ${(y / 100).toFixed(2)}`;
+  });
+  svg.addEventListener('pointerleave', () => ret.setAttribute('visibility', 'hidden'));
+}
+
+/* ───────── graph 3: massing model on a site plan (isometric) ───────── */
+function graph3(svg) {
+  const P = (x, y) => [49 + (x - y) * 0.62, 5 + (x + y) * 0.36];
+  const W = 3.7, Hh = W * 0.36 / 0.62, HT = [2.8, 5.8, 11];
+  for (let g = 0; g <= 100; g += 12.5) {
+    const [a, b] = [P(g, 0), P(g, 100)], [c, d] = [P(0, g), P(100, g)];
+    svgEl('line', { class: 'g-grid', x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, svg);
+    svgEl('line', { class: 'g-grid', x1: c[0], y1: c[1], x2: d[0], y2: d[1] }, svg);
+  }
+  for (const [a, b, ex] of EDGES) {
+    const A = byId[a], B = byId[b], [ax, ay] = P(A.x, A.y), [bx, by] = P(B.x, B.y);
+    const g = svgEl('g', { class: 'edge', 'data-a': A.d, 'data-b': B.d }, svg);
+    svgEl('line', { class: 'g-edge' + (ex ? ' exp' : ''), x1: ax, y1: ay, x2: bx, y2: by }, g);
+    if (ex) {
+      svgEl('circle', { class: 'g-tick', cx: ax, cy: ay, r: 0.5 }, g); svgEl('circle', { class: 'g-tick', cx: bx, cy: by, r: 0.5 }, g);
+      const t = svgEl('text', { class: 'g-dim', x: (ax + bx) / 2 + 0.8, y: (ay + by) / 2 - 0.7 }, g); t.textContent = 'w 1.00';
+    }
+  }
+  const pts = (arr) => arr.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' ');
+  for (const n of [...NODES].sort((p, q) => p.x + p.y - (q.x + q.y))) {
+    const [sx, sy] = P(n.x, n.y), H = HT[n.tier];
+    const g = svgEl('g', { class: 'node' + (n.tier === 2 ? ' major' : ''), 'data-domain': n.d }, svg);
+    svgEl('ellipse', { class: 'g-shadow', cx: sx + 1.6, cy: sy + 0.9, rx: W * 1.25, ry: Hh * 1.2 }, g);
+    svgEl('polygon', { class: 'g-left', points: pts([[sx - W, sy - H], [sx, sy - H + Hh], [sx, sy + Hh], [sx - W, sy]]) }, g);
+    svgEl('polygon', { class: 'g-right', points: pts([[sx, sy - H + Hh], [sx + W, sy - H], [sx + W, sy], [sx, sy + Hh]]) }, g);
+    svgEl('polygon', { class: 'g-top', points: pts([[sx, sy - H - Hh], [sx + W, sy - H], [sx, sy - H + Hh], [sx - W, sy - H]]) }, g);
+    const t = svgEl('text', { class: 'g-label' + (n.tier === 2 ? ' major' : ''), x: sx, y: sy - H - Hh - 1, 'text-anchor': 'middle' }, g);
+    t.textContent = n.t;
+  }
+}
+
+/* ───────── the Aegis band: real series, scrubbable ───────── */
+function band(svg, readout) {
+  if (!AEGIS) { readout.textContent = 'Series not embedded.'; return; }
+  const { dates, r, aci, rm, rmBreach } = AEGIS, n = dates.length, W = 320, H = 124, T = 6, B = 16;
+  const lo = Math.min(...aci, ...rm) * 1.04, hi = Math.max(...r) * 1.2;
+  const X = (i) => (i / (n - 1)) * W, Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B);
+  svgEl('line', { class: 'zero', x1: 0, x2: W, y1: Y(0), y2: Y(0) }, svg);
+  svgEl('path', { class: 'ret', d: r.map((v, i) => `M${X(i).toFixed(1)} ${Y(0).toFixed(1)}V${Y(v).toFixed(1)}`).join('') }, svg);
+  const line = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+  svgEl('path', { class: 'rm', d: line(rm) }, svg);
+  svgEl('path', { class: 'aci', d: line(aci) }, svg);
+  rmBreach.forEach((b, i) => { if (b) svgEl('circle', { class: 'breach', cx: X(i), cy: Y(r[i]), r: 2.4 }, svg); });
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  let last = '';
+  dates.forEach((d, i) => { const m = d.slice(5, 7); if (m !== last) { last = m; const t = svgEl('text', { x: X(i) + 1, y: H - 4 }, svg); t.textContent = months[+m - 1]; } });
+  const cur = svgEl('line', { class: 'cursor', y1: T, y2: H - B }, svg);
+  const pct = (v) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + '%';
+  const idle = `Move across the chart to read a day. Daily, ${+dates[0].slice(8)} ${months[+dates[0].slice(5, 7) - 1]} to ${+dates[n - 1].slice(8)} ${months[+dates[n - 1].slice(5, 7) - 1]} 2020.`;
+  readout.textContent = idle;
+  const show = (ev) => {
+    const rect = svg.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.round(((ev.clientX - rect.left) / rect.width) * (n - 1))));
+    cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); cur.style.opacity = 1;
+    const d = dates[i];
+    readout.textContent = `${+d.slice(8)} ${months[+d.slice(5, 7) - 1]} 2020: return ${pct(r[i])}, adaptive limit ${pct(aci[i])}, RiskMetrics limit ${pct(rm[i])}` + (rmBreach[i] ? '. RiskMetrics limit broken.' : '.');
+  };
+  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show);
+  svg.addEventListener('pointerleave', () => { cur.style.opacity = 0; readout.textContent = idle; });
+}
+
+/* ───────── palette list, with contrast computed from the rendered colours ───────── */
+function lum(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function palette(frame) {
+  const cs = getComputedStyle(frame), get = (v) => cs.getPropertyValue(v).trim().toUpperCase();
+  const canvas = get('--canvas'), ul = frame.querySelector('.sw');
+  const rows = [['Canvas', '--canvas'], ['Surface', '--surface'], ['Hairline', '--rule'], ['Ink', '--ink', 1], ['Metadata', '--ink2', 1],
+    ['Risk & Markets', '--risk', 1], ['Systems & AI', '--systems', 1], ['Ideas & Society', '--ideas', 1], ['Craft', '--craft', 1]];
+  ul.innerHTML = rows.map(([name, v, text]) => {
+    const hex = get(v); let cr = '';
+    if (text) { const a = lum(hex), b = lum(canvas); cr = ` ${((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(1)}:1`; }
+    return `<li><i style="background:${hex}"></i><span>${name.replace('&', '&amp;')}</span><code>${hex}${cr}</code></li>`;
+  }).join('');
+}
+
+/* ───────── direction 1 ambient: iso-lines of a slow scalar field (marching squares) ───────── */
+function contourField(canvas, frame) {
+  const ctx = canvas.getContext('2d'), NX = 84; let t = 0, pu = -9, pv = -9, visible = true, lastDraw = 0;
+  const g = (dx, dy, s) => Math.exp(-(dx * dx + dy * dy) / (2 * s * s));
+  function draw() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const asp = h / w, NY = Math.max(12, Math.round(NX * asp)), f = new Float32Array(NX * NY);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const u = i / (NX - 1), v = (j / (NY - 1)) * asp;
+      f[j * NX + i] = g(u - 0.76, v - 0.40 * asp, 0.19) + 0.72 * g(u - 0.93, v - 0.80 * asp, 0.13) + 0.6 * g(u - 0.52, v - 0.86 * asp, 0.15)
+        + 0.5 * g(u - 0.26, v - 0.12 * asp, 0.2) + 0.11 * Math.sin(5 * u + 5.2 * v + t * 0.13) + 0.07 * Math.sin(9 * v - 3 * u + t * 0.09)
+        + 0.3 * g(u - pu, v - pv, 0.07);
+    }
+    ctx.strokeStyle = getComputedStyle(frame).getPropertyValue('--contour').trim();
+    const cw = w / (NX - 1), ch = h / (NY - 1);
+    for (let li = 0; li < 17; li++) {
+      const L = 0.06 + li * 0.075, index = li % 5 === 0;
+      ctx.lineWidth = index ? 1.25 : 0.7; ctx.globalAlpha = index ? 0.5 : 0.34; ctx.beginPath();
+      for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+        const a = f[j * NX + i], b = f[j * NX + i + 1], c = f[(j + 1) * NX + i + 1], d = f[(j + 1) * NX + i];
+        const idx = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (c > L ? 2 : 0) | (d > L ? 1 : 0);
+        if (idx === 0 || idx === 15) continue;
+        const x = i * cw, y = j * ch;
+        const tx = x + cw * (L - a) / (b - a), ry = y + ch * (L - b) / (c - b), bx = x + cw * (L - d) / (c - d), ly = y + ch * (L - a) / (d - a);
+        const seg = (x1, y1, x2, y2) => { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); };
+        switch (idx) {
+          case 1: case 14: seg(x, ly, bx, y + ch); break;
+          case 2: case 13: seg(bx, y + ch, x + cw, ry); break;
+          case 3: case 12: seg(x, ly, x + cw, ry); break;
+          case 4: case 11: seg(tx, y, x + cw, ry); break;
+          case 6: case 9: seg(tx, y, bx, y + ch); break;
+          case 7: case 8: seg(x, ly, tx, y); break;
+          case 5: seg(x, ly, tx, y); seg(bx, y + ch, x + cw, ry); break;
+          case 10: seg(x, ly, bx, y + ch); seg(tx, y, x + cw, ry); break;
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  const hero = canvas.parentElement;
+  hero.addEventListener('pointermove', (ev) => {
+    const r = canvas.getBoundingClientRect(); pu = (ev.clientX - r.left) / r.width; pv = ((ev.clientY - r.top) / r.height) * (r.height / r.width);
+    if (REDUCED) draw();
+  });
+  hero.addEventListener('pointerleave', () => { pu = pv = -9; if (REDUCED) draw(); });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+  new ResizeObserver(draw).observe(canvas);
+  function loop(now) {
+    if (visible && !document.hidden && now - lastDraw > 66) { t += 0.066 * 6; lastDraw = now; draw(); }
+    requestAnimationFrame(loop);
+  }
+  draw();
+  if (!REDUCED) requestAnimationFrame(loop);
+  return draw;
+}
+
+/* ───────── assemble ───────── */
+const boards = document.getElementById('boards'), compare = document.getElementById('compare');
+const clock = () => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin', timeZoneName: 'short' }).format(new Date());
+
+for (const d of DIRS) {
+  const sec = document.createElement('section');
+  sec.className = 'board'; sec.id = d.id;
+  sec.innerHTML = `
+    <div class="board-head">
+      <div><h2>Direction ${d.n}: ${d.name}</h2><p>${d.thesis}</p></div>
+      <div class="themes" role="group" aria-label="Theme for direction ${d.n}">${d.themes.map(([v, label]) => `<button type="button" data-theme-set="${v}" aria-pressed="${v === d.def}">${label}</button>`).join('')}</div>
+    </div>${frameHTML(d)}<p class="caveat">${d.caveat}</p>`;
+  boards.appendChild(sec);
+  const frame = sec.querySelector('.frame'), svg = frame.querySelector('.graph svg');
+  [graph1, graph2, graph3][d.n - 1](svg);
+  band(frame.querySelector('.band'), frame.querySelector('.readout'));
+  palette(frame);
+  const redraw = d.n === 1 ? contourField(frame.querySelector('canvas.ambient'), frame) : null;
+  frame.querySelector('.clock').textContent = clock();
+
+  let lens = '';
+  frame.querySelectorAll('.pill').forEach((p) => {
+    const on = () => setFocus(frame, p.dataset.domain), off = () => setFocus(frame, lens || null);
+    p.addEventListener('pointerenter', on); p.addEventListener('focus', on);
+    p.addEventListener('pointerleave', off); p.addEventListener('blur', off);
+    p.addEventListener('keydown', (ev) => { if (ev.key === ' ') { ev.preventDefault(); p.click(); } });
+    p.addEventListener('click', (ev) => { ev.preventDefault(); const tab = frame.querySelector(`.tabs [data-lens="${p.dataset.domain}"]`); tab && tab.click(); });
+  });
+  frame.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+    lens = b.dataset.lens;
+    frame.querySelectorAll('.tabs button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    setFocus(frame, lens || null);
+  }));
+  sec.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
+    frame.dataset.theme = b.dataset.themeSet;
+    sec.querySelectorAll('[data-theme-set]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    palette(frame); if (redraw) redraw();
+  }));
+
+  const cs = getComputedStyle(frame), v = (k) => cs.getPropertyValue(k).trim();
+  const a = document.createElement('a');
+  a.href = '#' + d.id;
+  a.style.cssText = `background:${v('--canvas')};color:${v('--ink')}`;
+  a.innerHTML = `<span class="nm">${d.name.replace('The ', '')}</span>
+    <span class="dots">${['--risk', '--systems', '--ideas', '--craft'].map((k) => `<i style="background:${v(k)}"></i>`).join('')}</span>
+    <small>${d.faces}. Default theme: ${d.def}.</small>`;
+  // set through the style object: the font stack contains quotes, which would break an inline attribute
+  const nm = a.querySelector('.nm');
+  nm.style.fontFamily = v('--f-display');
+  Object.assign(nm.style, [{ fontWeight: '400', letterSpacing: '-.015em' }, { fontWeight: '700', fontStretch: '118%' }, { fontWeight: '750', letterSpacing: '-.035em' }][d.n - 1]);
+  compare.appendChild(a);
+}
+setInterval(() => document.querySelectorAll('.clock').forEach((c) => { c.textContent = clock(); }), 30000);
+</script>
+</body>
+</html>

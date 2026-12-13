@@ -1,0 +1,32 @@
+---
+title: Naval telemetry
+order: 3
+summary: An anomaly detector whose real job was to stop crying wolf. 92% precision on live ship data.
+caveat: Client work for the Indian Navy; no public code.
+label: Python / shipped
+ribbon: "~200k events/day · 92% precision · -30% latency"
+thesis: An alert is only useful if people still believe it on the hundredth time it fires.
+threads: [realtime, interfaces]
+terrain: A pulse crossing the sensor field.
+terrainIndex: 2
+---
+
+## Problem
+
+I worked at Edge 2 Systems in Mumbai from January to August 2025, on a project for the Indian Navy. The job was to watch about 200,000 IoT events a day across more than 15 naval systems in real time, and to raise an alert when something looked wrong.
+
+A monitor that raises too many false alarms gets ignored. So the measure that mattered most was precision: of the alerts raised, how many were real.
+
+## Approach
+
+I built asynchronous telemetry pipelines in Python, using asyncio and MQTT, to take the event streams in as they arrived. On top of them I built time-series anomaly detection with scikit-learn and SciPy.
+
+The detector ran at 92% precision.<Sidenote>92% precision means that, of every hundred alerts, about eight were false.</Sidenote> False alarms fell by 25% and alert latency fell by 30%.
+
+I also designed and launched the company’s website.
+
+The systems, data, models, thresholds and architecture are the client’s and are not public. That is why this room has no demo, no code and no figure.
+
+## What didn’t work
+
+What failed along the way is part of the same client work and is not public.
