@@ -18,7 +18,7 @@ uniform float uBeat, uBass, uMid, uHigh;
 uniform float uFocus, uDof;
 uniform float uRipX, uRipAge;
 uniform vec2 uPtr; uniform vec3 uSun;
-uniform float uProj[5];
+uniform float uProj[6];
 varying float vFade; varying float vTone; varying float vH; varying vec2 vShape;
 
 vec3 safeNormalize(vec3 v) { return v / max(length(v), 1e-4); }
@@ -68,7 +68,12 @@ void main() {
     float navy  = g + .75 * exp(-pow(x - (mod(uT * 1.3, 8.) - 4.), 2.) / .07) + .04 * sin(z * 10.);
     float dc    = g + .9 * smoothstep(.45, .6, sin(x * 3.6) * sin(z * 3.6)) * (.5 + .5 * sin(floor(x * 1.15) * 3.1 + 1.));
     float kodu  = g + .8 * exp(-(pow(x + 1.6, 2.) + z * z) / .22) + .8 * exp(-(pow(x - 1.6, 2.) + z * z) / .22) + .34 * exp(-z * z / .02) * step(abs(x), 1.6);
-    pos.y += w2 * (uProj[0] * (aegis - p2.y) + uProj[1] * (apex - p2.y) + uProj[2] * (navy - p2.y) + uProj[3] * (dc - p2.y) + uProj[4] * (kodu - p2.y));
+    // Aegis credit: an as-of wall on the left, nine verifier gates, and a memo pulse running through them
+    float gx = (x + 1.4) / .4, gk = gx - floor(gx + .5);
+    float gates = .55 * exp(-gk * gk / .006) * step(-.2, gx) * step(gx, 8.2) * (1. - smoothstep(.35, .7, abs(z)));
+    float memo = .35 * exp(-pow(x - (mod(uT * .8, 4.4) - 2.2), 2.) / .05) * exp(-z * z / .05);
+    float credit = g + .95 * exp(-pow(x + 1.95, 2.) / .008) + gates + memo;
+    pos.y += w2 * (uProj[0] * (aegis - p2.y) + uProj[1] * (apex - p2.y) + uProj[2] * (navy - p2.y) + uProj[3] * (dc - p2.y) + uProj[4] * (kodu - p2.y) + uProj[5] * (credit - p2.y));
   }
 
   // Side quests: bass drives the inner rings, mids and highs the outer rings

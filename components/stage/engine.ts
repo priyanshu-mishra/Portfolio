@@ -244,7 +244,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     U.uSize.value += (W.size - U.uSize.value) * k;
     const blend = W.add ? THREE.AdditiveBlending : THREE.NormalBlending;
     if (S.material.blending !== blend) { S.material.blending = blend; S.material.needsUpdate = true; }
-    for (let j = 0; j < 5; j++) U.uProj.value[j] += ((live.proj === j ? 1 : 0) - U.uProj.value[j]) * k * 0.8;
+    for (let j = 0; j < 6; j++) U.uProj.value[j] += ((live.proj === j ? 1 : 0) - U.uProj.value[j]) * k * 0.8;
     const kb = reduced ? 1 : k * 2;
     U.uBeat.value += (live.beat - U.uBeat.value) * kb;
     U.uBass.value += (live.bass - U.uBass.value) * kb;

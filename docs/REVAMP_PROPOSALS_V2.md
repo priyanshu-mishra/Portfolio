@@ -229,7 +229,7 @@ A multi-agent system that writes an institutional **credit memo without inventin
 
 This fits the site's voice exactly. The project's thesis *is* the site's thesis.
 
-### 4.2 Naming collision: decide before it ships
+### 4.2 Naming collision (decided 14 Dec 2026: one family, "Aegis: risk" and "Aegis: credit")
 
 The repo calls itself **"Aegis"**, and the site already has a project called **Aegis** (the VaR risk engine). Two projects with one name on the same page will confuse a reader. Options:
 
@@ -270,10 +270,10 @@ This is a district in the Work landscape. The camera takes a tracking shot along
 - **Rate and spread shock.** The 12-bond synthetic book (labelled) as a ring of particles. Drag the shock and see the DV01 and CS01 P&L flow.
 - **Point in time.** Scrubbing the as-of date moves the plane through the archive; ratios recompute and missing values read `n/a`, never zero.
 
-### 4.4 Draft entry (for `content/projects/`, once naming is settled)
+### 4.4 Draft entry (now shipped as `content/projects/aegis-credit.mdx`, with a sixth Work terrain)
 
 ```yaml
-title: "Aegis: credit"          # pending the naming decision in §4.2
+title: "Aegis: credit"
 order: 2
 summary: Agents write a credit memo; Python does the arithmetic. Every number traces to a filing line, or it doesn't ship.
 caveat: "Benchmarks are placeholder simulations until live paired runs are wired; the stress book is synthetic. Both are labelled in the app."

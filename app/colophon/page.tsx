@@ -56,7 +56,7 @@ export default function Colophon() {
 
         <h2>Credits</h2>
         <p>
-          Coastlines: Natural Earth, public domain. The Aegis chart uses the study’s own published series, MIT licence.
+          Coastlines: Natural Earth, public domain. The Aegis: risk chart uses the study’s own published series, MIT licence.
           Built with Next.js, React, three.js, GSAP and cmdk.
         </p>
       </div></article>
