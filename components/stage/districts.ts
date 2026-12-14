@@ -245,7 +245,7 @@ export function createWorkDistricts(
   const CANYON_ROWS = 5;
   const CANYON_TOTAL = CANYON_COLS * CANYON_ROWS * 2;
   const blockGeo = track(new THREE.BoxGeometry(0.19, 1, 0.32));
-  const blockMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const blockMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.NormalBlending }));
   const canyonInst = new THREE.InstancedMesh(blockGeo, blockMat, CANYON_TOTAL);
   canyonInst.frustumCulled = false;
   d1Group.add(canyonInst);
@@ -333,7 +333,7 @@ export function createWorkDistricts(
     return { x, z, noi, debt, eqShare: 0.22 + (i % 3) * 0.06, mezShare: 0.18 + ((i + 1) % 3) * 0.04 };
   });
   const towerGeo = track(new THREE.BoxGeometry(0.18, 1, 0.18));
-  const dcMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const dcMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: true, depthWrite: true, blending: THREE.NormalBlending }));
   const dcInst = new THREE.InstancedMesh(towerGeo, dcMat, DC_COUNT * 3); // 3 strata per tower
   dcInst.frustumCulled = false;
   d3Group.add(dcInst);
@@ -397,8 +397,8 @@ export function createWorkDistricts(
   root.add(d5Group);
 
   // 8 Filing Archive Monoliths
-  const slabGeo = track(new THREE.BoxGeometry(0.06, 0.58, 1.35));
-  const slabMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const slabGeo = track(new THREE.BoxGeometry(0.055, 0.56, 1.32));
+  const slabMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.NormalBlending }));
   const slabInst = new THREE.InstancedMesh(slabGeo, slabMat, 8);
   d5Group.add(slabInst);
 
@@ -407,7 +407,7 @@ export function createWorkDistricts(
   wallGeo.scale(1, 1, 1);
   const asOfPlaneGeo = track(new THREE.PlaneGeometry(1.55, 0.78));
   asOfPlaneGeo.rotateY(Math.PI / 2);
-  const asOfMat = track(new THREE.MeshBasicMaterial({ color: '#FFC857', transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  const asOfMat = track(new THREE.MeshBasicMaterial({ color: '#FFC857', transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending }));
   const asOfWall = new THREE.Mesh(asOfPlaneGeo, asOfMat);
   asOfWall.position.set(-1.1, 0.02, 0);
   d5Group.add(asOfWall);
@@ -554,7 +554,7 @@ export function createWorkDistricts(
       burst = Math.max(burst, crashDepth, flash * 0.8);
       apexMidX = crashing ? -0.28 * crashDepth : 0.04 * Math.sin((reduced || room > 0.5 ? 0 : t) * 0.9 + apexSeed);
 
-      blockMat.opacity = wD1 * 0.78;
+      blockMat.opacity = wD1 * 0.58;
       laserMat.opacity = wD1 * (0.55 + 0.45 * flash);
       midLaser.position.x = apexMidX;
 
@@ -742,8 +742,8 @@ export function createWorkDistricts(
       const asOf = Math.max(1, Math.min(8, live.workCtrl.creditAsOf));
       const wallX = -2.14 + asOf * 0.125;
       asOfWall.position.x = wallX;
-      asOfMat.opacity = wD5 * 0.28;
-      slabMat.opacity = wD5 * 0.75;
+      asOfMat.opacity = wD5 * 0.24;
+      slabMat.opacity = wD5 * 0.24;
       trackMat.color.set(pal.c);
       trackMat.opacity = wD5 * 0.42;
       kernelMat.opacity = wD5 * 0.85;

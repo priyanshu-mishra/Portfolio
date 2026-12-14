@@ -150,8 +150,8 @@ export function sampleDepth(
         lum = (0.2126 * color[o] + 0.7152 * color[o + 1] + 0.0722 * color[o + 2]) / 255;
       }
       const w = d >= minDepth
-        ? 0.12 + 0.78 * d + 1.35 * edge + 0.18 * lum
-        : d > 0.04 ? 0.02 + 0.9 * edge + 0.08 * lum : 0.004;
+        ? 0.08 + 0.42 * d + 2.2 * edge + 0.18 * lum
+        : d > 0.04 ? 0.015 + 1.4 * edge + 0.08 * lum : 0.002;
       sum += w;
       cdf[idx] = sum;
     }

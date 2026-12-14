@@ -76,7 +76,7 @@ export function HubController() {
     const setProj = (n: number) => {
       live.proj = n;
       rows.forEach((r) => r.classList.toggle('live', Number(r.dataset.proj) === n));
-      renderHud();
+      emit('hud');
     };
 
     // worlds
