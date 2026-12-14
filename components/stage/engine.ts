@@ -15,6 +15,9 @@ import { createConstellation } from './constellation';
 import { createCameraRig, introPose, INTRO_DIST } from './camera';
 import { sampleHero, sampleName, type NameSamples } from './intro';
 import { prefetchDepthAsset } from './depth';
+import { createLinks } from './links';
+import { createSwarm } from './swarm';
+import { createWorkDistricts } from './districts';
 import { worldLook, type WorkPalette } from './worlds';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
 
@@ -41,9 +44,12 @@ function buildScene(labelHost: HTMLElement | null, renderer: THREE.WebGLRenderer
   rig.add(body.points);
   const globe = createGlobe(rig);
   const constellation = createConstellation(rig, body.shell, labelHost);
+  const links = createLinks(rig);
+  const swarm = createSwarm(rig);
+  const districts = createWorkDistricts(rig, swarm, links);
   const cam = createCameraRig(camera, rig);
-  const dispose = () => { body.dispose(); globe.dispose(); constellation.dispose(); };
-  return { scene, camera, rig, body, geo, material, uniforms, globe, constellation, cam, dispose };
+  const dispose = () => { body.dispose(); globe.dispose(); constellation.dispose(); districts.dispose(); swarm.dispose(); links.dispose(); };
+  return { scene, camera, rig, body, geo, material, uniforms, globe, constellation, districts, swarm, links, cam, dispose };
 }
 
 export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | null, opts: StageOptions = {}) {
@@ -297,6 +303,10 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
 
     S.globe.update(w[1], real, t, S.camera, width, height, reduced, U.uSun.value);
     S.constellation.update(w[0] * (1 - nameVis), t, S.camera, width, height, aspect);
+    S.districts.update({
+      dt, real, t, w2: w[2] * (1 - nameVis), room, px: live.px,
+      pxScale: U.uPx.value, reduced, enabled: live.shotsMode !== 'legacy', palette: live.palette,
+    });
     // while the overlay waits for the name to be sampled, draw nothing: the SVG name is the picture
     S.body.step(renderer, { dt, real, t, reduced, introRunning: introRunning(live.intro.phase), additive: W.add });
     if (live.intro.phase !== 'wait') renderer.render(S.scene, viewCam ?? S.camera);
