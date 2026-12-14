@@ -9,18 +9,20 @@ import { live } from './bridge';
 import { loadDepthAsset, proceduralRelief, sampleDepth } from './depth';
 import { GLOBE_R, onSphere } from './organism';
 
-const D_COUNT = 2600;
-const D_SCALE_XY = 0.24;
-const D_HEIGHT = 0.22;
+const D_COUNT = 4500;
+const D_SCALE_XY = 0.28;
+const D_HEIGHT = 0.26;
 
 const dioramaVert = /* glsl */ `
 attribute float aLuma;
+attribute vec3 aColor;
 uniform vec3 uCenter;
 uniform float uR;
 uniform float uRise;
 uniform float uPx;
 varying float vA;
 varying float vLuma;
+varying vec3 vColor;
 
 float hemisphere(vec3 mvPos) {
   vec3 rel = mvPos - uCenter;
@@ -37,8 +39,9 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(local, 1.);
   vA = hemisphere(mv.xyz) * uRise;
   vLuma = aLuma;
+  vColor = aColor;
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = clamp((2.1 + 1.8 * aLuma) * uPx / max(-mv.z * 0.22, 0.5), 1.0, 5.5);
+  gl_PointSize = clamp((2.0 + 2.0 * aLuma) * uPx / max(-mv.z * 0.22, 0.5), 1.0, 5.8);
 }
 `;
 
@@ -46,13 +49,15 @@ const dioramaFrag = /* glsl */ `
 uniform float uOpacity;
 varying float vA;
 varying float vLuma;
+varying vec3 vColor;
 
 void main() {
   float d = length(gl_PointCoord - .5);
   float mask = 1. - smoothstep(.28, .5, d);
-  float alpha = uOpacity * vA * mask * (.45 + .55 * vLuma);
+  float alpha = uOpacity * vA * mask * (.48 + .52 * vLuma);
   if (alpha < .01) discard;
-  vec3 col = mix(vec3(.62, .72, 1.), vec3(1., .96, .88), vLuma);
+  vec3 tint = mix(vec3(.62, .75, 1.), vec3(1., .96, .88), vLuma);
+  vec3 col = mix(vColor * 1.15, tint, .28);
   gl_FragColor = vec4(col, alpha);
 }
 `;
@@ -64,8 +69,10 @@ export function createDiorama(parent: THREE.Object3D) {
   const geo = new THREE.BufferGeometry();
   const posAttr = new THREE.BufferAttribute(new Float32Array(D_COUNT * 3), 3);
   const lumaAttr = new THREE.BufferAttribute(new Float32Array(D_COUNT), 1);
+  const colAttr = new THREE.BufferAttribute(new Float32Array(D_COUNT * 3), 3);
   geo.setAttribute('position', posAttr);
   geo.setAttribute('aLuma', lumaAttr);
+  geo.setAttribute('aColor', colAttr);
 
   const uniforms = {
     uCenter: { value: new THREE.Vector3() },
@@ -87,38 +94,58 @@ export function createDiorama(parent: THREE.Object3D) {
   pts.frustumCulled = false;
   group.add(pts);
 
-  const cache = new Map<string, { positions: Float32Array; luma: Float32Array }>();
+  const cache = new Map<string, { positions: Float32Array; luma: Float32Array; colors: Float32Array }>();
   const zAxis = new THREE.Vector3(0, 0, 1);
   const normal = new THREE.Vector3();
   let lastCity = -1;
   let rise = 0;
   let disposed = false;
 
+  function fallbackColors(luma: Float32Array) {
+    const out = new Float32Array(luma.length * 3);
+    for (let i = 0; i < luma.length; i++) {
+      const l = luma[i];
+      out[i * 3] = 0.62 + 0.38 * l;
+      out[i * 3 + 1] = 0.72 + 0.24 * l;
+      out[i * 3 + 2] = 1.0 - 0.12 * l;
+    }
+    return out;
+  }
+
   function applySample(id: string) {
     let sample = cache.get(id);
     if (!sample) {
       const rel = proceduralRelief('city', id, 84, 84);
-      sample = sampleDepth(null, rel.depth, rel.width, rel.height, D_COUNT, {
+      const base = sampleDepth(null, rel.depth, rel.width, rel.height, D_COUNT, {
         scaleX: D_SCALE_XY, scaleY: D_SCALE_XY, depthScale: D_HEIGHT, jitter: 0.7, seed: `diorama:${id}`,
       });
       // Shift z so base sits at 0 and towers rise outward along +Z
-      for (let i = 0; i < D_COUNT; i++) sample.positions[i * 3 + 2] += D_HEIGHT * 0.5;
+      for (let i = 0; i < D_COUNT; i++) base.positions[i * 3 + 2] += D_HEIGHT * 0.5;
+      sample = { positions: base.positions, luma: base.luma, colors: fallbackColors(base.luma) };
       cache.set(id, sample);
       loadDepthAsset(`city-${id}`).then((asset) => {
         if (!asset || disposed) return;
         const real = sampleDepth(asset.color, asset.depth, asset.width, asset.height, D_COUNT, {
-          scaleX: D_SCALE_XY, scaleY: D_SCALE_XY, depthScale: D_HEIGHT, jitter: 0.6, seed: `diorama-real:${id}`,
+          scaleX: D_SCALE_XY, scaleY: D_SCALE_XY, depthScale: D_HEIGHT, jitter: 0.55,
+          minDepth: 0.14, depthPower: 1.25, preserveAspect: true, seed: `diorama-real:${id}`,
         });
         for (let i = 0; i < D_COUNT; i++) real.positions[i * 3 + 2] += D_HEIGHT * 0.5;
-        cache.set(id, real);
+        const entry = {
+          positions: real.positions,
+          luma: real.luma,
+          colors: real.colors ?? fallbackColors(real.luma),
+        };
+        cache.set(id, entry);
         if (PLACES[lastCity]?.id === id) {
-          posAttr.copyArray(real.positions).needsUpdate = true;
-          lumaAttr.copyArray(real.luma).needsUpdate = true;
+          posAttr.copyArray(entry.positions).needsUpdate = true;
+          lumaAttr.copyArray(entry.luma).needsUpdate = true;
+          colAttr.copyArray(entry.colors).needsUpdate = true;
         }
       });
     }
     posAttr.copyArray(sample.positions).needsUpdate = true;
     lumaAttr.copyArray(sample.luma).needsUpdate = true;
+    colAttr.copyArray(sample.colors).needsUpdate = true;
   }
 
   function update(w1: number, dt: number, centerView: THREE.Vector3, radius: number, px: number, reduced: boolean, enabled: boolean) {

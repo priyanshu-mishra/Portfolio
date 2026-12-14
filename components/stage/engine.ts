@@ -14,6 +14,7 @@ import { createGlobe, subsolar } from './globe';
 import { createConstellation } from './constellation';
 import { createCameraRig, introPose, INTRO_DIST } from './camera';
 import { sampleHero, sampleName, type NameSamples } from './intro';
+import { prefetchDepthAsset } from './depth';
 import { worldLook, type WorkPalette } from './worlds';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
 
@@ -48,6 +49,7 @@ function buildScene(labelHost: HTMLElement | null, renderer: THREE.WebGLRenderer
 export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | null, opts: StageOptions = {}) {
   if (opts.palette) live.palette = opts.palette;
   live.shotsMode = readShotsMode();
+  if (live.shotsMode !== 'legacy') prefetchDepthAsset('portrait', false, 128);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   let S = buildScene(labelHost, renderer);
@@ -213,9 +215,9 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     else if (introRunning(ip)) {
       it += real;
       U.uGather.value = inOut(clamp01(it / GATHER));
-      if (ip === 'gather' && it >= GATHER) setIntroPhase('hold');
       const t1 = GATHER + hold, t2 = t1 + FLY, t3 = t2 + (heroOk ? LAND : 0), t4 = t3 + (heroOk ? SETTLE : 0.5);
-      if ((ip === 'gather' || ip === 'hold') && it >= t1) { prepareHero(); setIntroPhase('fly'); }
+      if (ip === 'gather' && it >= GATHER) setIntroPhase('hold');
+      else if (ip === 'hold' && it >= t1) { prepareHero(); setIntroPhase('fly'); }
       const f = clamp01((it - t1) / FLY);
       if (live.intro.phase === 'fly' && it >= t2) setIntroPhase(heroOk ? 'land' : 'settle');
       if (live.intro.phase === 'land' && it >= t3) setIntroPhase('settle');

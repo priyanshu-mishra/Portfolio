@@ -5,7 +5,7 @@
  */
 import { N } from './organism';
 import { live } from './bridge';
-import { proceduralRelief, sampleDepth } from './depth';
+import { loadDepthAsset, peekDepthAsset, proceduralRelief, sampleDepth } from './depth';
 
 export interface IntroPoseLike { pos: readonly [number, number, number]; look: readonly [number, number, number]; fov: number }
 export interface NameSamples {
@@ -66,12 +66,30 @@ export async function sampleName(width: number, height: number, pose: IntroPoseL
 
   const name = new Float32Array(count * 3), from = new Float32Array(count * 3), uv = new Float32Array(count * 2);
   const useRelief = live.shotsMode !== 'legacy';
-  const relief = useRelief ? proceduralRelief('portrait', 'shot0', 96, 96) : null;
-  const sampled = relief
-    ? sampleDepth(null, relief.depth, relief.width, relief.height, count, {
-      scaleX: 1.08, scaleY: 1.18, depthScale: 0.75, jitter: 0.8, seed: 'shot0-portrait',
-    })
-    : null;
+  let sampled: ReturnType<typeof sampleDepth> | null = null;
+  if (useRelief) {
+    let real = peekDepthAsset('portrait', false, 128) ?? null;
+    if (!real) {
+      const waitMs = Math.max(0, Math.min(200, 1950 - performance.now()));
+      real = waitMs > 0
+        ? await Promise.race([
+          loadDepthAsset('portrait', false, 128),
+          new Promise<null>((res) => setTimeout(() => res(null), waitMs)),
+        ])
+        : null;
+    }
+    if (real) {
+      sampled = sampleDepth(null, real.depth, real.width, real.height, count, {
+        scaleX: 1.16, scaleY: 1.24, depthScale: 0.92, jitter: 0.65,
+        minDepth: 0.28, depthPower: 1.75, preserveAspect: true, seed: 'shot0-portrait-real',
+      });
+    } else {
+      const relief = proceduralRelief('portrait', 'shot0', 96, 96);
+      sampled = sampleDepth(null, relief.depth, relief.width, relief.height, count, {
+        scaleX: 1.08, scaleY: 1.18, depthScale: 0.75, jitter: 0.8, seed: 'shot0-portrait',
+      });
+    }
+  }
   for (let i = 0; i < count; i++) {
     const k = ink[(Math.random() * ink.length) | 0];
     const jx = (k % bw) + Math.random(), jy = Math.floor(k / bw) + Math.random();

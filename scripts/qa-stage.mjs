@@ -112,6 +112,7 @@ async function checkIntro({ browser, mode, check, info, data }) {
   // run 1: untouched, for timing and the double-name probe. run 2: grab the hold frame (screenshots perturb timing).
   await (await introOnce(browser, mode)).page.context().close(); // warm-up: dev compile and caches
   const r = await introOnce(browser, mode);
+  await r.page.context().close();
   let r2 = await introOnce(browser, mode, { shot: true });
   for (let k = 0; k < 2 && r2.iou == null; k++) { await r2.page.context().close(); r2 = await introOnce(browser, mode, { shot: true }); } // hold is ~100-400 ms; a frame can miss it
   r.iou = r2.iou; r.firstPhase = r2.firstPhase; r.holdError = r2.holdError;
@@ -127,7 +128,6 @@ async function checkIntro({ browser, mode, check, info, data }) {
   check(r.dbl && r.dbl.viol === 0, `double name: ${r.dbl && r.dbl.viol} of ${r.dbl && r.dbl.samples} frames had both names > 0.1 opacity ${JSON.stringify(r.dbl && r.dbl.at)}`);
   if (r.iou == null) check(false, `never captured the hold frame (${r.firstPhase} ${r.holdError || ''})`);
   else check(r.iou >= T.iou, `hold name IoU ${r.iou.toFixed(3)} < ${T.iou}`);
-  await r.page.context().close();
 }
 
 // ── aim ──
