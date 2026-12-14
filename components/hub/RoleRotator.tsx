@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
+import { live, verb } from '@/components/stage/bridge';
 import { ROLES } from './roles';
 
 
@@ -136,6 +137,9 @@ export function RoleRotator() {
       idx = (idx + 1) % ROLES.length;
       const to: string = ROLES[idx];
       el.dataset.role = String(idx);
+      if (live.mode === 'hub' && live.shotsMode !== 'legacy') {
+        verb('splash', { strength: 0.42, duration: 0.75 });
+      }
       const anims = roll(from, to);
       try { await Promise.all(anims.map((a) => a.finished)); } catch { /* cancelled */ }
       if (!alive) return;

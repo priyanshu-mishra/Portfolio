@@ -204,15 +204,20 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
       const want = Math.ceil(fadeT < 1 ? hi : nTo);
       if (want !== shown) { shown = want; geo.setDrawRange(0, shown); }
 
-      // the pass itself
+      // the pass itself (includes Shot 6 dive melt when transitioning globe -> Work)
       const dt = f.reduced ? 0 : f.dt;
+      const pNow = U.uP.value as number;
+      const diveMelt = !f.reduced && live.mode === 'hub' && live.shotsMode !== 'legacy' && pNow > 1.15 && pNow < 1.85
+        ? 0.45 * Math.pow(Math.sin(Math.PI * ((pNow - 1.15) / 0.7)), 2)
+        : 0;
+      const meltEff = Math.min(1, levels.melt + diveMelt);
       const wMax = gatherOn ? 55 : 22;
       const sub = Math.min(4, Math.max(1, Math.ceil((dt * wMax) / 0.5)));
       timer.begin(0);
       compute.step({
         rows: Math.ceil(shown / side), dt, sub, snapFrom: f.reduced ? 0 : snapFrom,
-        uP: U.uP.value as number, uT: U.uT.value as number,
-        drift: f.reduced ? 0 : levels.drift, melt: f.reduced ? 0 : levels.melt, ev: evA, evT: evB,
+        uP: pNow, uT: U.uT.value as number,
+        drift: f.reduced ? 0 : levels.drift, melt: f.reduced ? 0 : meltEff, ev: evA, evT: evB,
       });
       timer.end();
       snapFrom = 1e9;

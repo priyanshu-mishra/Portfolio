@@ -17,9 +17,13 @@ function ok(cond, msg) { if (cond) { passed++; console.log('ok   ' + msg); } els
 
 const shots = parseShots(JSON.parse(readFileSync(new URL('../components/stage/shots.json', import.meta.url), 'utf8')));
 const ps = shots.knots.map((k) => k.p);
+const intKnots = shots.knots.filter((k) => Number.isInteger(k.p));
+const intPs = intKnots.map((k) => k.p);
 const mk = (key, mode) => makeCurve(shots.knots.map((k) => k[key]), ps, mode ?? shots.interp, shots.alpha, shots.tension);
-const cam = mk('cam'), look = mk('look'), camLin = mk('cam', 'linear');
+const cam = mk('cam'), look = mk('look');
+const camLin = makeCurve(intKnots.map((k) => k.cam), intPs, 'linear', shots.alpha, shots.tension);
 const rigVals = shots.knots.map((k) => [...k.rig]), lensVals = shots.knots.map((k) => [k.lens.fov, k.lens.roll, k.lens.dof, k.lens.focusBias]);
+const intRigVals = intKnots.map((k) => [...k.rig]);
 
 // 1. knots reproduce KEY at integer p
 {
@@ -42,7 +46,7 @@ const rigVals = shots.knots.map((k) => [...k.rig]), lensVals = shots.knots.map((
   const o = [0, 0, 0], r = [0, 0, 0, 0];
   for (let j = 0; j <= 400; j++) {
     const p = j / 100, i = Math.min(Math.floor(p), 3), f = Math.min(p, 4) - i, A = KEY[i], B = KEY[i + 1];
-    camLin.at(p, o); trackAt(ps, rigVals, p, r);
+    camLin.at(p, o); trackAt(intPs, intRigVals, p, r);
     for (let a = 0; a < 3; a++) worst = Math.max(worst, Math.abs(o[a] - (A.cam[a] + (B.cam[a] - A.cam[a]) * f)));
     for (let a = 0; a < 4; a++) worst = Math.max(worst, Math.abs(r[a] - (A.rig[a] + (B.rig[a] - A.rig[a]) * f)));
   }
@@ -53,14 +57,15 @@ const rigVals = shots.knots.map((k) => [...k.rig]), lensVals = shots.knots.map((
 for (const [name, c] of [['cam', cam], ['look', look]]) {
   const N = 400, a = [0, 0, 0], b = [0, 0, 0];
   let mono = true, worstDev = 0;
-  for (let s = 0; s < 4; s++) {
+  for (let s = 0; s < ps.length - 1; s++) {
     const L = c.lengths[s];
     if (!(L > 0)) { mono = false; continue; }
+    const p0 = ps[s], span = ps[s + 1] - p0;
     // cumulative travelled distance along the path as p advances: must grow, evenly
-    c.at(s, a);
+    c.at(p0, a);
     let cum = 0; const steps = [];
     for (let j = 1; j <= N; j++) {
-      c.at(s + j / N, b);
+      c.at(p0 + (j / N) * span, b);
       const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
       if (d < 0) mono = false;
       steps.push(d); cum += d;
@@ -118,12 +123,14 @@ for (const dt of [1 / 60, 1 / 30, 1 / 144]) {
 // 7. validator
 {
   let msg = '';
-  try { parseShots({ ...shots, knots: shots.knots.slice(0, 3) }); } catch (e) { msg = String(e.message); }
+  try { parseShots({ ...shots, knots: shots.knots.filter((k) => k.p !== 3) }); } catch (e) { msg = String(e.message); }
   ok(/p=3/.test(msg), `parseShots rejects missing integer knot with a path message (${msg})`);
   msg = '';
   try { const bad = JSON.parse(JSON.stringify(shots)); bad.knots[2].cam[1] = 'x'; parseShots(bad); } catch (e) { msg = String(e.message); }
   ok(/knots\[2\]\.cam\[1\]/.test(msg), `parseShots names the bad field (${msg})`);
-  ok(parseShots(JSON.parse(JSON.stringify(shots))).knots.length === 5, 'parseShots round-trips');
+  ok(parseShots(JSON.parse(JSON.stringify(shots))).knots.length === shots.knots.length, 'parseShots round-trips');
+  const withDetour = parseShots({ ...shots, detours: [{ id: 'd1', fromP: 1, cam: [0, 0, 4], look: [0, 0, 0] }] });
+  ok(withDetour.detours?.length === 1, 'parseShots accepts valid detours');
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
