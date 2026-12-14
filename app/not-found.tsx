@@ -24,7 +24,7 @@ const GLOBE: { x: number; y: number; o: number }[] = (() => {
 export default function NotFound() {
   const rooms = projectsInOrder();
   return (
-    <main className="room nf" data-world="path">
+    <main id="main-content" tabIndex={-1} className="room nf" data-world="path">
       <RoomIntent world="path" shape={4} />
       <article className="tufte"><div className="flow">
         <header className="room-head">

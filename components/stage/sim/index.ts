@@ -85,6 +85,7 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
       uDensity: { value: CLASSIC_N / TIER_N[startTier] }, uDensPow: { value: 0.2 }, uSizePow: { value: 0.5 }, uBoost: { value: 0.3 }, uNameK: { value: 1 }, uDpr: { value: 1 }, uSide: { value: side },
       uFadeLo: { value: 0 }, uFadeHi: { value: 0 }, uFadeK: { value: 1 },
       uEv: { value: evs() }, uEvT: { value: evT() }, uEvAx: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1, 0, 0)) },
+      uCamVel: { value: new THREE.Vector2() },
     });
     const material = new THREE.ShaderMaterial({
       uniforms, vertexShader: renderVert, fragmentShader: renderFrag,

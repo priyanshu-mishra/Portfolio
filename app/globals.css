@@ -35,11 +35,14 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-event
   background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 96px 96px;
   -webkit-mask-image: radial-gradient(ellipse at 70% 55%, #000 0, transparent 72%); mask-image: radial-gradient(ellipse at 70% 55%, #000 0, transparent 72%); }
 /* film grain, dark worlds only */
-.grain { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: var(--grain); transition: opacity .9s;
+.grain { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: calc(var(--grain) + var(--grain-boost, 0)); transition: opacity .9s;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip { position: fixed; left: -9999px; top: 12px; z-index: 90; padding: 8px 14px; background: var(--bg); color: var(--fg); border: 1px solid var(--fg); border-radius: 3px; font: 500 13px/1.2 var(--mono); text-decoration: none; }
+.skip:focus-visible { left: 16px; outline: 2px solid var(--acc); outline-offset: 2px; }
+main:focus { outline: none; }
 
 /* the persistent canvas */
 .stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease), clip-path .9s var(--ease); clip-path: inset(0 0 0 0); }

@@ -36,7 +36,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, '\\u003c') }}
       />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <About />
         <Path />
         <Work />

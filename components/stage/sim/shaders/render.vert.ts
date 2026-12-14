@@ -23,7 +23,8 @@ uniform float uRipX, uRipAge;
 uniform vec2 uPtr; uniform vec3 uSun;
 uniform float uDensity, uDensPow, uSizePow, uBoost, uNameK, uDpr, uSide, uFadeLo, uFadeHi, uFadeK;
 uniform vec4 uEv[4]; uniform vec4 uEvT[4]; uniform vec3 uEvAx[4];
-varying float vFade; varying float vTone; varying float vH; varying vec2 vShape;
+uniform vec2 uCamVel;
+varying float vFade; varying float vTone; varying float vH; varying vec2 vShape; varying vec2 vVel; varying float vEvent;
 ${CHUNK_NORM}
 ${CHUNK_CURL}
 void main() {
@@ -46,8 +47,8 @@ ${CHUNK_SIDE}
 ${CHUNK_CONTACT}
 ${CHUNK_TONE}
 ${CHUNK_DAY}
-  // scan (grammar): a plane sweeps along the axis; particles inside the band take a tone boost
-  float scanB = 0.;
+  // scan & splash (grammar): sweep along the axis, plus event-only bloom energy (never ambient)
+  float scanB = 0., splashB = 0.;
   for (int e = 0; e < 4; e++) {
     if (uEvT[e].z > 1.5 && uEvT[e].z < 2.5) {
       float u = uEvT[e].x / max(uEvT[e].y, 1e-3);
@@ -55,9 +56,16 @@ ${CHUNK_DAY}
         float q = (dot(pos, uEvAx[e]) - mix(-3.4, 3.4, u)) / .3;
         scanB += exp(-q * q) * sin(3.14159 * u) * uEv[e].w;
       }
+    } else if (uEvT[e].z > -.5 && uEvT[e].z < .5) {
+      float age = uEvT[e].x, dur = max(uEvT[e].y, 1e-3);
+      if (age >= 0. && age <= dur) {
+        vec3 dd = pos - uEv[e].xyz;
+        splashB += exp(-age * 3.2) * exp(-dot(dd, dd) * 1.1) * clamp(uEv[e].w, 0., 1.5);
+      }
     }
   }
   scanB = min(scanB, 1.);
+  splashB = min(splashB, 1.);
   vTone += 1.2 * scanB;
 ${CHUNK_INTRO}
   gl_Position = projectionMatrix * mv;
@@ -67,8 +75,11 @@ ${CHUNK_DOF}
   // density compensation: more, smaller, slightly fainter dots; the intro name keeps its own sizing, scaled for the particles actually drawn (the engine sized it for the capacity)
   float fi = floor(uv.y * uSide) * uSide + floor(uv.x * uSide);
   float cf = (fi >= uFadeLo && fi < uFadeHi) ? uFadeK : 1.;
+  vVel = uCamVel * (1. - ki) * (1. - w4);
+  vEvent = clamp(scanB * .9 + splashB * .75, 0., 1.) * (1. - ki);
+  float speedStretch = 1. + min(.75, length(vVel) * .75);
   float sz = uSize * uPx / -mv.z * (1. - .45 * grid) * (1. + .35 * blur) * mix(1., uNameSize, ki) * (1. + .5 * scanB);
-  float ps = mix(max(sz * pow(uDensity, uSizePow * (1. - w4)), uDpr * min(1., 12. * (1. - uDensity))), sz * uNameK, ki);
+  float ps = mix(max(sz * pow(uDensity, uSizePow * (1. - w4)), uDpr * min(1., 12. * (1. - uDensity))) * speedStretch, sz * uNameK, ki);
   gl_PointSize = ps;
   vFade = introFade * (1. - smoothstep(3., 11., -mv.z)) * (1. - .62 * grid) * (1. - .8 * back) * (1. - .45 * night) / (1. + .55 * blur);
   // round sprites under about 2 px lose coverage to rasterisation; made up in alpha, never at classic density.

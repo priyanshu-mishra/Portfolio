@@ -38,7 +38,7 @@ export default async function Room({ params }: PageProps<'/work/[slug]'>) {
   const places = relatedPlaces(p);
 
   return (
-    <main className="room" data-world="work">
+    <main id="main-content" tabIndex={-1} className="room" data-world="work">
       <RoomIntent world="work" shape={2} proj={p.terrainIndex} />
       <article className="tufte"><MarginStacker /><div className="flow">
         <header className="room-head">

@@ -27,7 +27,7 @@ const marks = LOG.filter((e) => e.date.length === 10).map((e) => ({
 
 export default function Now() {
   return (
-    <main className="room" data-world="about">
+    <main id="main-content" tabIndex={-1} className="room" data-world="about">
       <RoomIntent world="about" shape={4} />
       <article className="tufte"><div className="flow">
         <header className="room-head">

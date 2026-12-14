@@ -59,7 +59,8 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   pinLabel.className = 'pinlabel mono'; pinLabel.hidden = true; pinLabel.setAttribute('aria-hidden', 'true');
   document.body.appendChild(pinLabel);
   let ripX = 0, lastRipple = -9, t = 0, lastSplash = 0;
-  const tmpC = new THREE.Color();
+  const tmpC = new THREE.Color(), prevCamPos = new THREE.Vector3(), camDelta = new THREE.Vector3(), camVelTmp = new THREE.Vector2();
+  let hasPrevCam = false;
   // the OS setting, unless the palette has overridden it for this session
   const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
   live.reduced = reducedMotion();
@@ -245,6 +246,27 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     if (room > 0) S.camera.setViewOffset(width, height, 0, room * 0.36 * height, width, height);
     else if (S.camera.view?.enabled) S.camera.clearViewOffset();
 
+    // camera velocity for shutter blur & speed-linked grain (disabled on intro, reduced motion, or legacy shots)
+    if (hasPrevCam && real > 1e-4 && !reduced && !introRunning(live.intro.phase) && live.shotsMode !== 'legacy') {
+      camDelta.copy(S.camera.position).sub(prevCamPos);
+      const speed = Math.min(1.5, camDelta.length() / real * 0.14);
+      live.camSpeed += (speed - live.camSpeed) * (1 - Math.exp(-8 * real));
+      const uCamVel = (U as Record<string, THREE.IUniform>).uCamVel;
+      if (uCamVel) {
+        const vx = Math.max(-1, Math.min(1, camDelta.x / real * 0.12));
+        const vy = Math.max(-1, Math.min(1, camDelta.y / real * 0.12));
+        (uCamVel.value as THREE.Vector2).lerp(camVelTmp.set(vx, -vy), 1 - Math.exp(-10 * real));
+      }
+      document.documentElement.style.setProperty('--grain-boost', (0.04 * Math.min(1, live.camSpeed)).toFixed(4));
+    } else {
+      live.camSpeed = 0;
+      const uCamVel = (U as Record<string, THREE.IUniform>).uCamVel;
+      if (uCamVel) (uCamVel.value as THREE.Vector2).set(0, 0);
+      document.documentElement.style.removeProperty('--grain-boost');
+    }
+    prevCamPos.copy(S.camera.position);
+    hasPrevCam = true;
+
     const W = worldLook(live.world, live.palette);
     U.uColor.value.lerp(tmpC.set(W.c), k * 0.8);
     U.uColor2.value.lerp(tmpC.set(W.c2), k * 0.8);
@@ -344,6 +366,8 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     reducedMq.removeEventListener('change', onReduced);
     window.removeEventListener(MOTION_CHANGE, onReduced);
     document.body.classList.remove('pin-hover', 'dragging');
+    document.documentElement.style.removeProperty('--grain-boost');
+    live.camSpeed = 0;
     S.dispose();
     renderer.dispose();
   }

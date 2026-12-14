@@ -34,7 +34,7 @@ export default async function Note({ params }: PageProps<'/writing/[slug]'>) {
   const n = getNote((await params).slug);
   if (!n) notFound();
   return (
-    <main className="room" data-world="about">
+    <main id="main-content" tabIndex={-1} className="room" data-world="about">
       <RoomIntent world="about" shape={4} />
       <article className="tufte"><MarginStacker /><div className="flow">
         <header className="room-head">

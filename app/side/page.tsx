@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function Side() {
   return (
-    <main className="room side-room" data-world="side">
+    <main id="main-content" tabIndex={-1} className="room side-room" data-world="side">
       <RoomIntent world="side" shape={3} />
       <article className="tufte"><div className="flow">
         <header className="room-head">

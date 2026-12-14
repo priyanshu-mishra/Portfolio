@@ -40,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body data-world="about">
         <Intro />
         <Stage />
+        <a className="skip" href="#main-content">Skip to text</a>
         <Header />
         <Hud />
         {children}

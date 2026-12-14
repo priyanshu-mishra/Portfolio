@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function Writing() {
   const notes = publishedNotes();
   return (
-    <main className="room" data-world="about">
+    <main id="main-content" tabIndex={-1} className="room" data-world="about">
       <RoomIntent world="about" shape={4} />
       <article className="tufte"><div className="flow">
         <header className="room-head">
