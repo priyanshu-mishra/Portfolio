@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { gsap } from 'gsap';
-import { emit, introRunning, live, on, setIntroPhase } from './bridge';
+import { emit, introRunning, live, on, setIntroPhase, splash } from './bridge';
 import { PLACES } from '@/content/path';
 import { buildGeometry, buildMaterial, LINE_HALF, onSphere } from './organism';
 import { createGlobe, subsolar } from './globe';
@@ -47,7 +47,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   const pinLabel = document.createElement('div');
   pinLabel.className = 'pinlabel mono'; pinLabel.hidden = true; pinLabel.setAttribute('aria-hidden', 'true');
   document.body.appendChild(pinLabel);
-  let ripX = 0, lastRipple = -9, t = 0;
+  let ripX = 0, lastRipple = -9, t = 0, lastSplash = 0;
   const tmpC = new THREE.Color();
   // the OS setting, unless the palette has overridden it for this session
   const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -193,6 +193,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     U.uT.value = t; U.uP.value = live.p;
     live.transit = reduced ? 0 : live.transit * Math.exp(-1.5 * real);
     U.uRipAge.value += dt;
+    if (splash.seq !== lastSplash) { lastSplash = splash.seq; U.uRipX.value = (splash.x * 2 - 1) * LINE_HALF; U.uRipAge.value = 0; }
 
     // opening sequence timeline, on the same clock
     const ip = live.intro.phase;
