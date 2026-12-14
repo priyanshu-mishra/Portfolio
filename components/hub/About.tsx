@@ -4,6 +4,7 @@ import { RoleRotator } from './RoleRotator';
 import { ROLES } from './roles';
 import { HeroThreads } from './HeroThreads';
 import { ScrollBadge } from './ScrollBadge';
+import { TrailerButton } from '@/components/chrome/TrailerButton';
 
 const frankfurt = PLACES[placeIndex('frankfurt')];
 const roleList = ROLES.map((r) => r.replace(/\.$/, ''));
@@ -41,6 +42,7 @@ export function About() {
           <a href={site.github}>GitHub</a>
           <a href={site.linkedin}>LinkedIn</a>
         </p>
+        <TrailerButton variant="reduced-banner" />
       </div>
     </section>
   );

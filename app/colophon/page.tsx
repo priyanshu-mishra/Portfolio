@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { RoomIntent } from '@/components/room/RoomIntent';
 import { Sidenote } from '@/components/mdx/Sidenote';
+import { TrailerButton } from '@/components/chrome/TrailerButton';
 import { site } from '@/content/site';
 
 /** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
@@ -62,7 +63,7 @@ export default function Colophon() {
           Depth maps for the opening silhouette and globe city dioramas are pre-computed locally with Depth Anything V2 Small; no depth model ships to visitors.
           Press <code>R</code> to toggle the provenance receipts layer linking visible metrics back to their stage sets, or <code>Shift+S</code> to trigger the 3D stress test.
           The Web Audio soundscape stays off until you switch it on in the header or palette; Android devices use the Vibration API on key triggers, while iOS Safari exposes no web haptics.
-          An agent-readable summary of all sourced facts and caveats lives at <a href="/llms.txt">/llms.txt</a>.
+          An agent-readable summary of all sourced facts and caveats lives at <a href="/llms.txt">/llms.txt</a>, and an auto-generated 30 s capture of the WebGL stage sits at <a href="/trailer.mp4">/trailer.mp4</a> (<TrailerButton variant="cta" label="watch the 30 s film" />).
         </p>
 
         <h2>Credits</h2>

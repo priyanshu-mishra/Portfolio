@@ -1,6 +1,7 @@
 import { hasCv, site } from '@/content/site';
 import { EmailAction } from './EmailAction';
 import { StressButton } from './StressButton';
+import { TrailerButton } from '@/components/chrome/TrailerButton';
 
 export function Contact() {
   return (
@@ -13,6 +14,7 @@ export function Contact() {
         {hasCv && <a href={site.cvPath} download>CV</a>}
         <a href={site.github}>GitHub</a>
         <a href={site.linkedin}>LinkedIn</a>
+        <TrailerButton variant="cta" label="30 s film" />
         <StressButton />
       </p>
     </section>

@@ -55,3 +55,4 @@
 - **Writing**: `/writing` and `/writing/what-a-99-var-promises`
 - **Now log**: `/now`
 - **Colophon**: `/colophon`
+- **Stage trailer**: `/trailer.mp4` (30 s silent build-time capture of the live WebGL stage via Playwright and ffmpeg)

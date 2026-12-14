@@ -6,6 +6,7 @@ import { Hud } from '@/components/chrome/Hud';
 import { Palette } from '@/components/chrome/Palette';
 import { DebugPill } from '@/components/chrome/DebugPill';
 import { StageControls } from '@/components/chrome/StageControls';
+import { TrailerModal } from '@/components/chrome/TrailerModal';
 import { Cursor } from '@/components/chrome/Cursor';
 import { Intro } from '@/components/chrome/Intro';
 import { projectsInOrder, publishedNotes } from '@/lib/content';
@@ -27,7 +28,14 @@ export const metadata: Metadata = {
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
   keywords: ['Priyanshu Mishra', 'risk engineering', 'FinTech', 'Frankfurt School', 'market simulation', 'telemetry'],
-  openGraph: { type: 'website', siteName: site.name, locale: 'en_GB', title: site.name, description: homeDescription },
+  openGraph: {
+    type: 'website',
+    siteName: site.name,
+    locale: 'en_GB',
+    title: site.name,
+    description: homeDescription,
+    videos: [{ url: '/trailer.mp4', width: 1280, height: 720, type: 'video/mp4' }],
+  },
   twitter: { card: 'summary_large_image', title: site.name, description: homeDescription },
 };
 
@@ -48,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <div className="grain" aria-hidden="true" />
         <Palette projects={projects} notes={notes} />
         <StageControls />
+        <TrailerModal />
         <DebugPill />
         <Cursor />
       </body>

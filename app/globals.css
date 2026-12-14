@@ -363,11 +363,11 @@ body[data-receipts="1"] :is(.ribbon, .readout, .wd-readout, .leg .mono) {
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) body, :root:not([data-motion="full"]) .mono, :root:not([data-motion="full"]) body::before, :root:not([data-motion="full"]) .grain,
   :root:not([data-motion="full"]) .stage, :root:not([data-motion="full"]) header.bar, :root:not([data-motion="full"]) .rail a::after,
-  :root:not([data-motion="full"]) .tab::after, :root:not([data-motion="full"]) .thread::after, :root:not([data-motion="full"]) .row h3 { transition: none; }
+  :root:not([data-motion="full"]) .tab::after, :root:not([data-motion="full"]) .thread::after, :root:not([data-motion="full"]) .row h3, :root:not([data-motion="full"]) .pinflag { transition: none; }
 }
 :root[data-motion="reduce"] body, :root[data-motion="reduce"] .mono, :root[data-motion="reduce"] body::before, :root[data-motion="reduce"] .grain,
 :root[data-motion="reduce"] .stage, :root[data-motion="reduce"] header.bar, :root[data-motion="reduce"] .rail a::after,
-:root[data-motion="reduce"] .tab::after, :root[data-motion="reduce"] .thread::after, :root[data-motion="reduce"] .row h3 { transition: none; }
+:root[data-motion="reduce"] .tab::after, :root[data-motion="reduce"] .thread::after, :root[data-motion="reduce"] .row h3, :root[data-motion="reduce"] .pinflag { transition: none; }
 /* SVG text scales with the chart; keep tick labels legible when the column is phone-narrow */
 @container tufte (max-width: 520px) { .chart .tick { font-size: 17px; } }
 
@@ -375,3 +375,24 @@ body[data-receipts="1"] :is(.ribbon, .readout, .wd-readout, .leg .mono) {
 .pinlabel { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; padding: 4px 7px; font-size: 11px; white-space: nowrap;
   color: var(--fg); background: var(--bg); border: 1px solid var(--line); }
 .pinlabel[hidden] { display: none; }
+.pinflag { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; display: inline-flex; align-items: center; padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); background: color-mix(in srgb, var(--bg) 52%, transparent);
+  transition: opacity .3s ease; will-change: transform, opacity; }
+.pinflag[hidden] { display: none; }
+.pinflag svg { display: block; width: 16px; height: 11px; opacity: 0.78; filter: saturate(0.82); }
+
+/* ── 30 s auto-generated site film: reduced-motion banner & dialog ── */
+.reduced-film { display: none; margin: 16px 0 0; font-size: 12px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .reduced-film { display: block; } }
+:root[data-motion="reduce"] .reduced-film { display: block; }
+.film-link { font: inherit; color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+dialog.trailer-dialog { margin: 10vh auto 0; padding: 0; width: min(94vw, 900px); max-height: none;
+  background: var(--bg); color: var(--fg); border: 1px solid var(--fg); }
+dialog.trailer-dialog::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.trailer-head, .trailer-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 8px 16px; padding: 11px 16px; font-size: 11.5px; color: var(--dim); }
+.trailer-head { border-bottom: 1px solid var(--line); }
+.trailer-foot { border-top: 1px solid var(--line); }
+.trailer-foot a { color: var(--fg); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+dialog.trailer-dialog video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }

@@ -17,6 +17,7 @@
     "check:var": "node scripts/check-var.mjs",
     "qa:stage": "node scripts/qa-stage.mjs",
     "perf:stage": "node scripts/perf-stage.mjs",
+    "record:trailer": "node scripts/record-trailer.mjs",
     "check:camera": "node --experimental-strip-types scripts/check-camera.mjs"
   },
   "dependencies": {

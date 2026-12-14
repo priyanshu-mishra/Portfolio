@@ -51,6 +51,7 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
   const snd = () => { const s = toggleSound(); setSound(s); setStatus(s ? 'Soundscape on for this session.' : 'Soundscape muted.'); };
   const stress = () => { close(); window.dispatchEvent(new Event('stage:stress')); };
   const receipts = () => { close(); window.dispatchEvent(new Event('stage:receipts')); };
+  const trailer = () => { close(); window.dispatchEvent(new Event('stage:trailer')); };
 
   return (
     <Command label="Search" loop shouldFilter={!debugAsked}>
@@ -130,6 +131,9 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
               </Command.Item>
               <Command.Item value="receipts layer provenance links" onSelect={receipts}>
                 <span>Toggle 3D receipts layer</span><span className="mono">R</span>
+              </Command.Item>
+              <Command.Item value="watch 30s site film trailer video" onSelect={trailer}>
+                <span>Watch 30 s site film</span><span className="mono">video · 720p</span>
               </Command.Item>
               <Command.Item value="switch work palette apex ember colours" onSelect={swap}>
                 <span>Switch work palette</span><span className="mono">{palette === 'apex' ? 'Apex → Ember' : 'Ember → Apex'}</span>
