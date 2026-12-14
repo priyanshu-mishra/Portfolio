@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { gsap } from 'gsap';
-import { emit, introRunning, live, on, setIntroPhase, splash } from './bridge';
+import { emit, introRunning, live, on, readShotsMode, setIntroPhase, splash } from './bridge';
 import { chooseEngine, createClassicBody, type Body } from './body';
 import { createSimBody } from './sim';
 import { exposeQa } from './qa';
@@ -47,6 +47,7 @@ function buildScene(labelHost: HTMLElement | null, renderer: THREE.WebGLRenderer
 
 export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | null, opts: StageOptions = {}) {
   if (opts.palette) live.palette = opts.palette;
+  live.shotsMode = readShotsMode();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   let S = buildScene(labelHost, renderer);
@@ -270,7 +271,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     U.uNameSize.value = (dot * dpr * INTRO_DIST) / Math.max(1e-3, U.uSize.value * U.uPx.value);
     U.uPtr.value.set(live.ndcX, live.ndcY);
 
-    S.globe.update(w[1], real, t, S.camera, width, height, reduced);
+    S.globe.update(w[1], real, t, S.camera, width, height, reduced, U.uSun.value);
     S.constellation.update(w[0] * (1 - nameVis), t, S.camera, width, height, aspect);
     // while the overlay waits for the name to be sampled, draw nothing: the SVG name is the picture
     S.body.step(renderer, { dt, real, t, reduced, introRunning: introRunning(live.intro.phase), additive: W.add });

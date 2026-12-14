@@ -6,6 +6,7 @@ import { live } from './bridge';
 import { createDiorama } from './diorama';
 import { createAtmosphere } from './atmosphere';
 import { createCityLights } from './city-lights';
+import { createTrails } from './trails';
 
 const v3 = (lat: number, lon: number, r = GLOBE_R) => new THREE.Vector3(...onSphere(lat, lon, r));
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -108,6 +109,7 @@ export function createGlobe(parent: THREE.Object3D) {
   const diorama = track(createDiorama(group));
   const atmosphere = track(createAtmosphere(group));
   const cityLights = track(createCityLights(group));
+  const trails = track(createTrails(group));
 
   const tmp = new THREE.Vector3(), center = new THREE.Vector3(), camPos = new THREE.Vector3(), worldScale = new THREE.Vector3();
   const sunVec = new THREE.Vector3(1, 0, 0);
@@ -122,6 +124,7 @@ export function createGlobe(parent: THREE.Object3D) {
       diorama.update(0, dt, center, GLOBE_R, 1, reduced, false);
       atmosphere.update(0, sunVec, false);
       cityLights.update(0, sunVec, center, GLOBE_R, 1, t, reduced, false);
+      trails.update(0, center, GLOBE_R, 1, t, reduced, false);
       return;
     }
     const vis = w1 * w1;
@@ -183,6 +186,7 @@ export function createGlobe(parent: THREE.Object3D) {
     atmosphere.update(w1, sunVec, cine);
     cityLights.update(w1, sunVec, centerView, R, px, t, reduced, cine);
     diorama.update(w1, dt, centerView, R, px, reduced, cine);
+    trails.update(w1, centerView, R, px, t, reduced, cine);
   }
 
   /** Screen-space picking: nearest front-facing pin within `radius` px. */
