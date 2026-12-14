@@ -5,6 +5,7 @@ import { Header } from '@/components/chrome/Header';
 import { Hud } from '@/components/chrome/Hud';
 import { Palette } from '@/components/chrome/Palette';
 import { DebugPill } from '@/components/chrome/DebugPill';
+import { StageControls } from '@/components/chrome/StageControls';
 import { Cursor } from '@/components/chrome/Cursor';
 import { Intro } from '@/components/chrome/Intro';
 import { projectsInOrder, publishedNotes } from '@/lib/content';
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {children}
         <div className="grain" aria-hidden="true" />
         <Palette projects={projects} notes={notes} />
+        <StageControls />
         <DebugPill />
         <Cursor />
       </body>

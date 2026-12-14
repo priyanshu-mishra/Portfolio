@@ -20,6 +20,9 @@
   --serif: var(--font-instrument-serif), Georgia, serif; --sans: var(--font-geist), system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, monospace; --wide: var(--font-archivo), sans-serif;
   --ease: cubic-bezier(.22,.61,.36,1); }
+:root[data-time="dawn"] { --bg: #EFEAE2; }
+:root[data-time="dusk"] { --bg: #ECE6DD; }
+:root[data-time="night"] { --bg: #E7E5DF; }
 body[data-world="path"], body:has(> main[data-world="path"]) { --bg: #050914; --fg: #E9EEFF; --dim: #8791B4; --acc: #9DB8FF; --line: rgba(233,238,255,.15); --grid: .55; --grain: .025; }
 /* Work accent: the approved apex palette (mint to vermilion); ember kept for a later palette toggle */
 body[data-world="work"], body:has(> main[data-world="work"]) { --bg: #060504; --fg: #F3F0EA; --dim: #8E8A82; --acc: #45E0BC; --acc2: #FF5A45; --line: rgba(243,240,234,.15); --grid: .7; --grain: .025; }
@@ -331,6 +334,20 @@ main[data-world="side"] .tufte h2 { font-style: italic; }
 .wd-hold { font: 400 12px/1 var(--mono); padding: 7px 14px; }
 .wd-readout { margin: 10px 0 0; font-size: 12px; color: var(--dim); line-height: 1.45; }
 .wd-readout b, .wd-readout code { color: var(--fg); font-weight: 500; overflow-wrap: anywhere; }
+
+/* Stress-test aberration + receipts provenance layer (Phase 5 P1) */
+body[data-stress="1"] h1, body[data-stress="1"] h2, body[data-stress="1"] .thesis, body[data-stress="1"] .lede {
+  text-shadow: -2px 0 color-mix(in srgb, #FF412D 45%, transparent), 2px 0 color-mix(in srgb, #45E0BC 45%, transparent); }
+body[data-stress="1"] :is(.ribbon, .readout, .wd-readout, .leg .mono),
+body[data-receipts="1"] :is(.ribbon, .readout, .wd-readout, .leg .mono) {
+  color: var(--fg); outline: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); outline-offset: 3px; }
+.receipts-svg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+.receipts-svg line { stroke: var(--acc); stroke-opacity: .38; stroke-width: 1; stroke-dasharray: 3 3; }
+.receipts-svg circle { fill: var(--acc); fill-opacity: .75; }
+.receipts-svg circle.anchor { fill: var(--acc2); fill-opacity: .9; }
+.receipts-pill { position: fixed; z-index: 8; left: clamp(12px, 2vw, 20px); bottom: 14px; max-width: calc(100vw - 24px); padding: 6px 10px;
+  font-size: 11px; color: var(--fg); background: var(--bg); border: 1px solid var(--fg); white-space: normal; }
+.receipts-pill kbd { font: inherit; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
 
 /* Connected, writing index, side rooms */
 .connected ul { list-style: none; padding: 0; margin: 12px 0 0; border-top: 1px solid var(--line); }

@@ -49,6 +49,8 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
   const motion = () => { const r = toggleReducedMotion(); setReduced(r); setStatus(r ? 'Reduced motion on for this session.' : 'Full motion on for this session.'); };
   const swap = () => { const next = palette === 'apex' ? 'ember' : 'apex'; setWorkPalette(next); setPalette(next); setStatus(`Work palette: ${next === 'apex' ? 'Apex' : 'Ember'}.`); };
   const snd = () => { const s = toggleSound(); setSound(s); setStatus(s ? 'Soundscape on for this session.' : 'Soundscape muted.'); };
+  const stress = () => { close(); window.dispatchEvent(new Event('stage:stress')); };
+  const receipts = () => { close(); window.dispatchEvent(new Event('stage:receipts')); };
 
   return (
     <Command label="Search" loop shouldFilter={!debugAsked}>
@@ -122,6 +124,12 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
               </Command.Item>
               <Command.Item value="toggle sound effects audio" onSelect={snd}>
                 <span>Toggle stage soundscape</span><span className="mono">{sound ? 'on' : 'off'}</span>
+              </Command.Item>
+              <Command.Item value="stress test this page melt recovery" onSelect={stress}>
+                <span>Stress-test this page</span><span className="mono">Shift+S</span>
+              </Command.Item>
+              <Command.Item value="receipts layer provenance links" onSelect={receipts}>
+                <span>Toggle 3D receipts layer</span><span className="mono">R</span>
               </Command.Item>
               <Command.Item value="switch work palette apex ember colours" onSelect={swap}>
                 <span>Switch work palette</span><span className="mono">{palette === 'apex' ? 'Apex → Ember' : 'Ember → Apex'}</span>

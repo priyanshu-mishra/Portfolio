@@ -168,6 +168,14 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     goalPos.x += w0 * live.px * 0.5 * cine;
     goalPos.y -= w0 * live.py * 0.35 * cine;
 
+    // Stress-test tremor (disabled under reduced motion)
+    if (!reduced && live.stress > 0.01) {
+      const st = live.stress;
+      goalPos.x += Math.sin(t * 29) * 0.08 * st;
+      goalPos.y += Math.cos(t * 23) * 0.06 * st;
+      rollGoal += Math.sin(t * 34) * 0.04 * st;
+    }
+
     if (!wide) { goalPos.x = 0; goalLook.x = 0; goalLook.y *= 0.4; goalPos.z = Math.max(goalPos.z, 5.2) + 1.6; goalPos.y *= 0.6; }
     goalPos.lerp(home.set(0, 0, wide ? 6.2 : 7.6), 1 - cine);
     goalLook.multiplyScalar(cine);
