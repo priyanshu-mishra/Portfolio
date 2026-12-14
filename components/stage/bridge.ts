@@ -66,6 +66,23 @@ export const live = {
   ndcY: 9,
   /** Selected project terrain, -1 for none. */
   proj: -1,
+  /** Interactive Phase 4 Work District controls (read at 60 fps by districts/swarm/links). */
+  workCtrl: {
+    varConf: 99 as 95 | 99,
+    varMethod: 'aci' as 'aci' | 'dtaci' | 'gaussian' | 'hist' | 'garch',
+    apexSeq: 0,
+    apexAction: 'none' as 'none' | 'order' | 'crash' | 'replay',
+    apexHash: '0x7c3e91a4',
+    navalThreshold: 0.52,
+    dcShockBp: 0,
+    koduSeq: 0,
+    koduPairs: 12,
+    creditAsOf: 8,
+    creditHold: 0,
+    creditStale: false,
+    creditState: 'idle' as 'idle' | 'verifying' | 'repair' | 'approved' | 'stale409',
+    creditRunSeq: 0,
+  },
   /** Side quests: overall beat and FFT bands, 0..1. */
   beat: 0,
   bass: 0,
@@ -129,11 +146,16 @@ export function verb(v: EventVerb, o: { at?: [number, number, number]; x01?: num
   grammar.events.push(ev);
   if (grammar.events.length > 4) grammar.events.shift();
 }
-/** Set a level verb, 0..1. No-op under reduced motion or with no WebGL. swarm/links are accepted but not yet implemented. */
+/** Set a level verb, 0..1. No-op under reduced motion or with no WebGL. */
 export function setVerb(v: LevelVerb, level01: number) {
   if (live.reduced || !live.running) return;
   grammar.level[v] = Math.max(0, Math.min(1, level01));
-  if (process.env.NODE_ENV !== 'production' && (v === 'swarm' || v === 'links')) console.debug(`[stage] verb "${v}" is not implemented yet`);
+}
+
+/** Merge interactive Phase 4 district state and notify HUD listeners. */
+export function setWorkCtrl(patch: Partial<typeof live.workCtrl>) {
+  Object.assign(live.workCtrl, patch);
+  emit('hud');
 }
 
 type Events = {
