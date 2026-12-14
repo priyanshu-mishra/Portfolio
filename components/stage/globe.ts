@@ -185,5 +185,8 @@ export function createGlobe(parent: THREE.Object3D) {
   function setHover(i: number) { hovered = i; }
   function pinScreen(i: number) { return { x: pins[i]?.sx ?? 0, y: pins[i]?.sy ?? 0 }; }
 
-  return { group, update, pick, screenDisc, setHover, pinScreen, dispose };
+  /** World position of pin i, written into `out`. */
+  function pinWorld(i: number, out: THREE.Vector3) { return pins[i].mesh.getWorldPosition(out); }
+
+  return { group, update, pick, screenDisc, setHover, pinScreen, pinWorld, dispose };
 }

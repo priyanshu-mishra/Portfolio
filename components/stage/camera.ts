@@ -172,7 +172,8 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     if (Math.abs(camera.fov - fovOut) > 0.001) { camera.fov = fovOut; camera.updateProjectionMatrix(); }
 
     rig.getWorldPosition(rigWorld);
-    return { subject: outPos.distanceTo(rigWorld) };
+    // P2 owns lens keyframes; today's lens is constant
+    return { subject: outPos.distanceTo(rigWorld), dof: reduced ? 0.3 : 0.6, focusBias: 0 };
   }
 
   return {

@@ -5,42 +5,52 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { emit, introRunning, live, on, setIntroPhase, splash } from './bridge';
+import { chooseEngine, createClassicBody, type Body } from './body';
+import { createSimBody } from './sim';
+import { exposeQa } from './qa';
 import { PLACES } from '@/content/path';
-import { buildGeometry, buildMaterial, LINE_HALF, onSphere } from './organism';
+import { LINE_HALF, onSphere } from './organism';
 import { createGlobe, subsolar } from './globe';
 import { createConstellation } from './constellation';
 import { createCameraRig, introPose, INTRO_DIST } from './camera';
 import { sampleHero, sampleName, type NameSamples } from './intro';
 import { worldLook, type WorkPalette } from './worlds';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
-import { N } from './organism';
 
 const NON_DRAG = 'a, button, input, textarea, select, summary, label, [role="tab"], [role="dialog"], table, header, .col, .wide, .hud';
 
 export interface StageOptions { palette?: WorkPalette; onFallback?: () => void }
 
-function buildScene(labelHost: HTMLElement | null) {
+function pickBody(renderer: THREE.WebGLRenderer): Body {
+  let body: Body | null = null;
+  if (chooseEngine(renderer) === 'sim') { try { body = createSimBody(renderer); } catch { body = null; } }
+  body ??= createClassicBody();
+  live.engine = body.kind; live.tier = body.tier;
+  live.debug.engine = body.kind; live.debug.tier = body.tier; live.debug.particles = body.count;
+  return body;
+}
+
+function buildScene(labelHost: HTMLElement | null, renderer: THREE.WebGLRenderer) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
   const rig = new THREE.Group();
   scene.add(rig);
-  const { geo, shell } = buildGeometry();
-  const { material, uniforms } = buildMaterial();
-  const points = new THREE.Points(geo, material);
-  points.frustumCulled = false;
-  rig.add(points);
+  const body = pickBody(renderer);
+  const { geo, material, uniforms } = body;
+  rig.add(body.points);
   const globe = createGlobe(rig);
-  const constellation = createConstellation(rig, shell, labelHost);
+  const constellation = createConstellation(rig, body.shell, labelHost);
   const cam = createCameraRig(camera, rig);
-  const dispose = () => { geo.dispose(); material.dispose(); globe.dispose(); constellation.dispose(); };
-  return { scene, camera, rig, geo, material, uniforms, globe, constellation, cam, dispose };
+  const dispose = () => { body.dispose(); globe.dispose(); constellation.dispose(); };
+  return { scene, camera, rig, body, geo, material, uniforms, globe, constellation, cam, dispose };
 }
 
 export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | null, opts: StageOptions = {}) {
   if (opts.palette) live.palette = opts.palette;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
-  let S = buildScene(labelHost);
+  let S = buildScene(labelHost, renderer);
+  let viewCam: THREE.Camera | null = null, offDirector: (() => void) | null = null, offQa: (() => void) | null = null;
   let width = 1, height = 1, aspect = 1, paused = false, losses = 0, dead = false;
   let lastScrollY = window.scrollY, sv = 0, w1Now = 0, hoverPin = -1;
   // names the pin under the pointer; aria-hidden because every place is also a real button in Path
@@ -69,7 +79,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   function prepareIntro() {
     if (preparing) return;
     preparing = true;
-    sampleName(width, height, introPose(live.wide)).then((r) => {
+    sampleName(width, height, introPose(live.wide), S.body.capacity).then((r) => {
       preparing = false;
       if (dead || live.intro.phase !== 'wait') return;
       if (!r) { setIntroPhase('fallback'); return; }
@@ -89,7 +99,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   function prepareHero() {
     heroOk = false;
     if (!samples) return;
-    const h = sampleHero(width, height, samples.uv);
+    const h = sampleHero(width, height, samples.uv); // samples.uv has body.capacity entries
     if (!h) return;
     (S.geo.getAttribute('aHero') as THREE.BufferAttribute).copyArray(h.ndc).needsUpdate = true;
     heroDot = dotFor(h.inkPerParticle);
@@ -229,7 +239,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     const w: [number, number, number, number, number] = [0, 1, 2, 3, 4].map((n) => Math.max(0, 1 - Math.abs(p - n))) as [number, number, number, number, number];
     w1Now = w[1];
 
-    const { subject } = S.cam.update({ dt, real, t, p, w, sv, reduced, room });
+    const { subject, dof, focusBias } = S.cam.update({ dt, real, t, p, w, sv, reduced, room });
     // shift the view so the subject sits in the middle of the top 28vh strip
     if (room > 0) S.camera.setViewOffset(width, height, 0, room * 0.36 * height, width, height);
     else if (S.camera.view?.enabled) S.camera.clearViewOffset();
@@ -251,9 +261,9 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     U.uBass.value += (live.bass - U.uBass.value) * kb;
     U.uMid.value += (live.mid - U.uMid.value) * kb;
     U.uHigh.value += (live.high - U.uHigh.value) * kb;
-    const focusGoal = subject - (live.proj >= 0 ? 0.6 * w[2] : 0);
+    const focusGoal = subject + focusBias - (live.proj >= 0 ? 0.6 * w[2] : 0);
     U.uFocus.value += (focusGoal - U.uFocus.value) * k;
-    U.uDof.value = reduced ? 0.3 : 0.6;
+    U.uDof.value = dof;
     U.uRepel.value = reduced ? 0 : 1 - room;
     U.uNameZ.value = INTRO_DIST;
     const dot = nameDot + (heroDot - nameDot) * U.uLand.value;
@@ -263,14 +273,15 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     S.globe.update(w[1], real, t, S.camera, width, height, reduced);
     S.constellation.update(w[0] * (1 - nameVis), t, S.camera, width, height, aspect);
     // while the overlay waits for the name to be sampled, draw nothing: the SVG name is the picture
-    if (live.intro.phase !== 'wait') renderer.render(S.scene, S.camera);
+    S.body.step(renderer, { dt, real, t, reduced, introRunning: introRunning(live.intro.phase), additive: W.add });
+    if (live.intro.phase !== 'wait') renderer.render(S.scene, viewCam ?? S.camera);
     else renderer.clear();
 
     const D = live.debug;
     if (D.on) {
       fpsAcc += real; fpsN++;
       if (fpsAcc >= 0.5) { D.fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
-      D.focus = U.uFocus.value; D.particles = N;
+      D.focus = U.uFocus.value; D.particles = S.body.count; D.engine = S.body.kind; D.tier = S.body.tier;
       D.cx = S.camera.position.x; D.cy = S.camera.position.y; D.cz = S.camera.position.z;
     }
   }
@@ -284,7 +295,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   function onRestored() {
     if (dead) return;
     S.dispose();
-    S = buildScene(labelHost);
+    S = buildScene(labelHost, renderer);
     resize(); setSun();
     paused = false;
     // the rebuilt body has no name samples: finish the opening sequence instead of replaying it
@@ -304,11 +315,19 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   canvas.addEventListener('webglcontextrestored', onRestored);
   gsap.ticker.add(tick);
   live.running = true;
+  offQa = exposeQa({ engine: () => S.body.kind, tier: () => S.body.tier, count: () => S.body.count, globe: () => S.globe, camera: () => S.camera });
+  // director mode: dev only; the branch (and the chunk behind it) is removed from production builds
+  if (process.env.NODE_ENV !== 'production' && new URLSearchParams(location.search).has('director')) {
+    import('./director').then((m) => {
+      if (dead) return;
+      offDirector = m.mountDirector({ scene: S.scene, camera: S.camera, renderer, canvas, cam: S.cam, setViewCamera: (c) => { viewCam = c; } });
+    });
+  }
 
   function stop() {
     if (dead) return;
     dead = true; live.running = false;
-    offIntro();
+    offIntro(); offQa?.(); offDirector?.(); viewCam = null;
     if (live.intro.phase === 'wait' || introRunning(live.intro.phase)) setIntroPhase('done');
     gsap.ticker.remove(tick);
     window.clearInterval(sunTimer);

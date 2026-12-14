@@ -18,7 +18,7 @@ export interface HeroSamples { /** Screen position of each particle on the headi
 /** Baseline offset below the vertical centre, in em. Must match `dy` on the SVG text. */
 export const NAME_DY = 0.32;
 
-export async function sampleName(width: number, height: number, pose: IntroPoseLike): Promise<NameSamples | null> {
+export async function sampleName(width: number, height: number, pose: IntroPoseLike, count = N): Promise<NameSamples | null> {
   const text = document.getElementById('intro-name');
   const svg = text?.closest('svg');
   if (!(text instanceof SVGTextElement) || !svg) return null;
@@ -62,8 +62,8 @@ export async function sampleName(width: number, height: number, pose: IntroPoseL
   const th = Math.tan((pose.fov * Math.PI) / 360), aspect = width / height;
   const ox = cx - bw / 2, oy = base - top;
 
-  const name = new Float32Array(N * 3), from = new Float32Array(N * 3), uv = new Float32Array(N * 2);
-  for (let i = 0; i < N; i++) {
+  const name = new Float32Array(count * 3), from = new Float32Array(count * 3), uv = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
     const k = ink[(Math.random() * ink.length) | 0];
     const jx = (k % bw) + Math.random(), jy = Math.floor(k / bw) + Math.random();
     uv[i * 2] = (jx - ix0) / iw; uv[i * 2 + 1] = (jy - iy0) / ih;
@@ -78,7 +78,7 @@ export async function sampleName(width: number, height: number, pose: IntroPoseL
     from[i * 3 + 1] = Y + r * u * 0.7;
     from[i * 3 + 2] = Z + Math.max(-1.2, Math.min(0.9, r * s * Math.sin(t)));
   }
-  return { name, from, uv, inkPerParticle: ink.length / N };
+  return { name, from, uv, inkPerParticle: ink.length / count };
 }
 
 /**
@@ -145,8 +145,9 @@ export function sampleHero(width: number, height: number, uv: Float32Array): Her
   if (count < 50) return null;
   const iw = ix1 - ix0 + 1, ih = iy1 - iy0 + 1;
 
-  const ndc = new Float32Array(N * 2);
-  for (let i = 0; i < N; i++) {
+  const np = uv.length / 2;
+  const ndc = new Float32Array(np * 2);
+  for (let i = 0; i < np; i++) {
     const tx = Math.round(ix0 + uv[i * 2] * iw - 0.5), ty = Math.round(iy0 + uv[i * 2 + 1] * ih - 0.5);
     let hit = -1;
     // nearest ink pixel to the matching spot, searched in growing square rings
@@ -164,5 +165,5 @@ export function sampleHero(width: number, height: number, uv: Float32Array): Her
     ndc[i * 2] = (sx / width) * 2 - 1;
     ndc[i * 2 + 1] = 1 - (sy / height) * 2;
   }
-  return { ndc, inkPerParticle: count / N };
+  return { ndc, inkPerParticle: count / np };
 }
