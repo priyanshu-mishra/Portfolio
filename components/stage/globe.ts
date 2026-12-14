@@ -4,6 +4,8 @@ import { GLOBE_R, onSphere } from './organism';
 import { dashedFrag, lineFrag, orbitVert, routeVert } from './shaders/globe-lines';
 import { live } from './bridge';
 import { createDiorama } from './diorama';
+import { createAtmosphere } from './atmosphere';
+import { createCityLights } from './city-lights';
 
 const v3 = (lat: number, lon: number, r = GLOBE_R) => new THREE.Vector3(...onSphere(lat, lon, r));
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -104,14 +106,24 @@ export function createGlobe(parent: THREE.Object3D) {
   const runner = new THREE.Mesh(track(new THREE.SphereGeometry(0.022, 12, 12)), runnerMat);
   group.add(runner);
   const diorama = track(createDiorama(group));
+  const atmosphere = track(createAtmosphere(group));
+  const cityLights = track(createCityLights(group));
 
   const tmp = new THREE.Vector3(), center = new THREE.Vector3(), camPos = new THREE.Vector3(), worldScale = new THREE.Vector3();
+  const sunVec = new THREE.Vector3(1, 0, 0);
+  let sunUpdatedAt = -1;
   let draw = 0;
 
   /** Per frame. w1 is the globe's world weight; dt in seconds; t is scene time. */
-  function update(w1: number, dt: number, t: number, camera: THREE.PerspectiveCamera, width: number, height: number, reduced: boolean) {
+  function update(w1: number, dt: number, t: number, camera: THREE.PerspectiveCamera, width: number, height: number, reduced: boolean, sun?: THREE.Vector3) {
     group.visible = w1 > 0.002;
-    if (!group.visible) { draw = 0; diorama.update(0, dt, center, GLOBE_R, 1, reduced, false); return; }
+    if (!group.visible) {
+      draw = 0;
+      diorama.update(0, dt, center, GLOBE_R, 1, reduced, false);
+      atmosphere.update(0, sunVec, false);
+      cityLights.update(0, sunVec, center, GLOBE_R, 1, t, reduced, false);
+      return;
+    }
     const vis = w1 * w1;
     group.updateWorldMatrix(true, false);
     group.getWorldPosition(center);
@@ -161,7 +173,16 @@ export function createGlobe(parent: THREE.Object3D) {
     } else runnerMat.opacity = 0;
 
     const px = (Math.min(window.devicePixelRatio || 1, 2) * height) / 900;
-    diorama.update(w1, dt, centerView, R, px, reduced, live.shotsMode !== 'legacy');
+    const cine = live.shotsMode !== 'legacy';
+    if (sun) sunVec.copy(sun);
+    else if (sunUpdatedAt < 0 || t - sunUpdatedAt > 60) {
+      sunUpdatedAt = t;
+      const [sLat, sLon] = subsolar(new Date());
+      sunVec.set(...onSphere(sLat, sLon, 1));
+    }
+    atmosphere.update(w1, sunVec, cine);
+    cityLights.update(w1, sunVec, centerView, R, px, t, reduced, cine);
+    diorama.update(w1, dt, centerView, R, px, reduced, cine);
   }
 
   /** Screen-space picking: nearest front-facing pin within `radius` px. */

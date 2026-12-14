@@ -60,6 +60,7 @@ function roomPose(shape: number, proj: number, t: number, hubYaw: number, reduce
 
 /** Critically damped follow rate of the camera position and look-at (per second). */
 const SPRING_OMEGA = 7;
+const FRANKFURT_IDX = PLACES.findIndex((p) => p.id === 'frankfurt');
 
 export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Group) {
   // ?camera=linear: straight-line interpolation and the old first-order lerp (today's behaviour exactly)
@@ -89,7 +90,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
   const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3(), home = new THREE.Vector3(), off = new THREE.Vector3(), rigWorld = new THREE.Vector3();
   const toCam = new THREE.Vector3(), outPos = new THREE.Vector3(), outLook = new THREE.Vector3();
   let fovNow = camera.fov;
-  let spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, dragging = false, lastCity = live.city;
+  let spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, dragging = false, lastCity = live.city, frankfurtIdle = 0;
 
   function update({ dt, real, t, p: pIn, w, sv, reduced, room }: FrameInput) {
     const [w0, w1, w2, w3] = w;
@@ -102,8 +103,15 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     const wide = live.wide;
     // idle spin belongs to About and Side only; wrapped so it can never wind up between visits
     if (!reduced) spin = wrap(spin + dt * 0.12 * w0 + dt * 0.05 * w3);
-    if (live.city !== lastCity) { lastCity = live.city; dragYaw = 0; dragPitch = 0; }
+    if (live.city !== lastCity) { lastCity = live.city; dragYaw = 0; dragPitch = 0; frankfurtIdle = 0; }
     if (!dragging) { const d = Math.exp(-0.45 * real); dragYaw *= d; dragPitch *= d; }
+    // Shot 5: gentle bounded orbit after settling on Frankfurt (bounded <= 0.016 rad so aimError stays well within 0.03 rad)
+    if (!reduced && !dragging && w1 > 0.7 && live.city === FRANKFURT_IDX && live.transit < 0.02 && live.shotsMode !== 'legacy') {
+      frankfurtIdle += dt;
+    } else {
+      frankfurtIdle = 0;
+    }
+    const frankfurtOrbit = frankfurtIdle > 4 ? Math.min(1, (frankfurtIdle - 4) / 3) * 0.016 * Math.sin((frankfurtIdle - 4) * 0.35) : 0;
 
     // Path: turn the globe so the chosen place faces the camera exactly. The camera sees the
     // globe off-axis, so aim at the direction from the globe's centre to the camera.
@@ -122,7 +130,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     const parallax = 1 - 0.75 * w1; // keep the pointer from sliding the pin away from the city
     let rx = rg2 + w1 * cityRx + w1 * dragPitch
       + w3 * cine * lerp(0.5, -0.18, live.sideT) + live.py * 0.1 * parallax;
-    let ry = rg3 + spin * (1 - w1) + w1 * cityRy + w1 * dragYaw
+    let ry = rg3 + spin * (1 - w1) + w1 * (cityRy + frankfurtOrbit) + w1 * dragYaw
       + w2 * cine * (proj >= 0 ? PROJ_YAW[proj] + 0.35 : Math.sin(t * 0.12) * 0.09) + live.px * 0.16 * parallax;
     let rigX = wide ? rg0 : 0;
     let rigY = wide ? rg1 : p > 3.5 ? -0.9 : 1.15;
