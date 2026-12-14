@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import type { EngineKind } from './bridge';
 import { buildGeometry, buildMaterial, N } from './organism';
 
-/** Stage C: flip this one line to 'sim' once QA and perf pass on both engines. */
-export const DEFAULT_ENGINE: EngineKind = 'classic';
+/** Stage C: sim is default; ?engine=classic or software/unsupported GL falls back automatically. */
+export const DEFAULT_ENGINE: EngineKind = 'sim';
 
 export interface FrameStep { dt: number; real: number; t: number; reduced: boolean; introRunning: boolean; additive: boolean }
 

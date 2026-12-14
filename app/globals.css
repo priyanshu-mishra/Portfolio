@@ -275,7 +275,7 @@ main[data-world="side"] .room-head h1.d { font-style: italic; }
 main[data-world="side"] .tufte h2 { font-style: italic; }
 .tufte p, .tufte li { margin: 0 0 1em; }
 .tufte ul { padding-left: 1.2em; }
-.tufte code { font-family: var(--mono); font-size: .86em; }
+.tufte code { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
 .tufte a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .empty { font-family: var(--serif); font-size: clamp(24px, 2.4vw, 32px); color: var(--dim); }
 
