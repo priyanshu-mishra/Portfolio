@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { setWorkCtrl, verb } from '@/components/stage/bridge';
 import data from '@/content/data/aegis-var-2020.json';
 
 /** Aegis's own published 99% VaR series for 2020 (MIT): next-day portfolio return against each method's limit. */
@@ -43,7 +44,8 @@ export function VarWidget() {
     <div className="widget">
       <div className="threads seg" role="group" aria-label="VaR method">
         {METHODS.map((m) => (
-          <button key={m.id} type="button" className="thread" aria-pressed={method === m.id} onClick={() => setMethod(m.id)}>
+          <button key={m.id} type="button" className="thread" aria-pressed={method === m.id}
+            onClick={() => { setMethod(m.id); setWorkCtrl({ varMethod: m.id, varConf: 99 }); verb('splash', { x01: 0.45 }); }}>
             {m.label}
           </button>
         ))}

@@ -152,6 +152,12 @@ export function setVerb(v: LevelVerb, level01: number) {
   grammar.level[v] = Math.max(0, Math.min(1, level01));
 }
 
+/** Set active Work district (`0..5`, or `-1` for none) and notify HUD listeners. */
+export function setProj(k: number) {
+  live.proj = live.proj === k ? -1 : k;
+  emit('hud');
+}
+
 /** Merge interactive Phase 4 district state and notify HUD listeners. */
 export function setWorkCtrl(patch: Partial<typeof live.workCtrl>) {
   Object.assign(live.workCtrl, patch);

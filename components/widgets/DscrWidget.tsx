@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { setWorkCtrl } from '@/components/stage/bridge';
 
 /**
  * Illustrative only, not the study's data: one interest-only loan under a parallel rate shock.
@@ -29,7 +30,8 @@ export function DscrWidget() {
       <p className="mono flag">Illustrative numbers, not the study’s data.</p>
       <label className="mono slider" htmlFor={`${id}-r`}>
         Rate shock <b>+{bp}bp</b>
-        <input id={`${id}-r`} type="range" min={0} max={200} step={5} value={bp} onChange={(e) => setBp(Number(e.target.value))}
+        <input id={`${id}-r`} type="range" min={0} max={200} step={5} value={bp}
+          onChange={(e) => { const next = Number(e.target.value); setBp(next); setWorkCtrl({ dcShockBp: next }); }}
           aria-valuetext={`plus ${bp} basis points, DSCR ${v.toFixed(2)}`} />
       </label>
       <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-labelledby={`${id}-t`}>

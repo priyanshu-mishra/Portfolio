@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { projectsInOrder } from '@/lib/content';
 import { threadAttr } from '@/lib/threads';
+import { WorkDeck } from '@/components/stage/WorkDeck';
 import { WritingPreview } from './WritingPreview';
 
 export function Work() {
@@ -28,6 +29,7 @@ export function Work() {
             </Link>
           ))}
         </div>
+        <WorkDeck compact />
         <WritingPreview />
       </div>
     </section>

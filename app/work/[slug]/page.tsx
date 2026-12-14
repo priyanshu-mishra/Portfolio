@@ -7,6 +7,7 @@ import { getProject, relatedPlaces, relatedRooms, threadLabel } from '@/lib/cont
 import { mdxComponents } from '@/components/mdx/components';
 import { MarginStacker } from '@/components/mdx/MarginStacker';
 import { RoomIntent } from '@/components/room/RoomIntent';
+import { WorkDeck } from '@/components/stage/WorkDeck';
 import { site } from '@/content/site';
 
 /** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
@@ -52,6 +53,8 @@ export default async function Room({ params }: PageProps<'/work/[slug]'>) {
             {!p.live && !p.code && <span>No public demo or code.</span>}
           </p>
         </header>
+
+        <WorkDeck proj={p.terrainIndex} />
 
         <MDXContent code={p.mdx} components={mdxComponents} />
 
