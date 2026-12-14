@@ -48,3 +48,4 @@ next-env.d.ts
 /.remember/
 /graphify-out/
 /.claude/settings.local.json
+/.venv/

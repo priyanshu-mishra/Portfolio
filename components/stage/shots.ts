@@ -4,6 +4,14 @@ export type V3 = [number, number, number];
 /** fov in degrees; roll in radians (added to the scroll roll); dof/focusBias feed the depth-of-field uniforms. */
 export interface Lens { fov: number; roll: number; dof: number; focusBias: number }
 export interface Knot { p: number; cam: V3; look: V3; rig: [number, number, number, number]; lens: Lens }
+export interface Detour {
+  id: string;
+  fromP: number;
+  toP?: number;
+  cam: V3;
+  look: V3;
+  lens?: Partial<Lens>;
+}
 export interface Shots {
   version: 1;
   interp: 'catmull' | 'linear';
@@ -11,8 +19,8 @@ export interface Shots {
   tension: number;
   /** Sorted by p; must include p = 0, 1, 2, 3, 4. */
   knots: Knot[];
-  /** Reserved for Phase 3. */
-  detours?: unknown[];
+  /** Optional side-path camera detours (Phase 3+). */
+  detours?: Detour[];
 }
 
 function fail(path: string, msg: string): never { throw new Error(`shots${path}: ${msg}`); }
@@ -61,7 +69,30 @@ export function parseShots(x: unknown): Shots {
   const out: Shots = { version: 1, interp: o.interp, alpha, tension, knots };
   if (o.detours !== undefined) {
     if (!Array.isArray(o.detours)) fail('.detours', 'expected an array');
-    out.detours = o.detours;
+    out.detours = o.detours.map((d: unknown, i: number) => {
+      const dp = `.detours[${i}]`;
+      if (!d || typeof d !== 'object') fail(dp, 'expected an object');
+      const dr = d as Record<string, unknown>;
+      if (typeof dr.id !== 'string' || !dr.id) fail(`${dp}.id`, 'expected a non-empty string');
+      const det: Detour = {
+        id: dr.id,
+        fromP: num(dr.fromP, `${dp}.fromP`),
+        cam: vec(dr.cam, 3, `${dp}.cam`) as V3,
+        look: vec(dr.look, 3, `${dp}.look`) as V3,
+      };
+      if (dr.toP !== undefined) det.toP = num(dr.toP, `${dp}.toP`);
+      if (dr.lens !== undefined) {
+        if (!dr.lens || typeof dr.lens !== 'object') fail(`${dp}.lens`, 'expected an object');
+        const dl = dr.lens as Record<string, unknown>;
+        const lens: Partial<Lens> = {};
+        if (dl.fov !== undefined) lens.fov = num(dl.fov, `${dp}.lens.fov`);
+        if (dl.roll !== undefined) lens.roll = num(dl.roll, `${dp}.lens.roll`);
+        if (dl.dof !== undefined) lens.dof = num(dl.dof, `${dp}.lens.dof`);
+        if (dl.focusBias !== undefined) lens.focusBias = num(dl.focusBias, `${dp}.lens.focusBias`);
+        det.lens = lens;
+      }
+      return det;
+    });
   }
   return out;
 }

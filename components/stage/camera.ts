@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PLACES } from '@/content/path';
 import { live } from './bridge';
 import { makeCurve, springV3, trackAt, type Curve, type V3 } from './spline';
-import { parseShots, type Shots } from './shots';
+import { parseShots, type Detour, type Shots } from './shots';
 import shotsJson from './shots.json';
 
 const rad = THREE.MathUtils.degToRad;
@@ -65,6 +65,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
   // ?camera=linear: straight-line interpolation and the old first-order lerp (today's behaviour exactly)
   const legacy = typeof location !== 'undefined' && new URLSearchParams(location.search).get('camera') === 'linear';
   let shots: Shots = BUILT_IN;
+  let detour: Detour | null = null;
   let ps: number[] = [], rigVals: number[][] = [], lensVals: number[][] = [];
   let camCurve!: Curve, lookCurve!: Curve;
   const scrub: { p: number | null } = { p: null };
@@ -72,12 +73,13 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
   const camVel = new THREE.Vector3(), lookVel = new THREE.Vector3();
   function setShots(s: Shots) {
     shots = s;
-    ps = s.knots.map((k) => k.p);
-    rigVals = s.knots.map((k) => [...k.rig]);
-    lensVals = s.knots.map((k) => [k.lens.fov, k.lens.roll, k.lens.dof, k.lens.focusBias]);
+    const ks = legacy ? s.knots.filter((k) => Number.isInteger(k.p)) : s.knots;
+    ps = ks.map((k) => k.p);
+    rigVals = ks.map((k) => [...k.rig]);
+    lensVals = ks.map((k) => [k.lens.fov, k.lens.roll, k.lens.dof, k.lens.focusBias]);
     const mode = legacy ? 'linear' : s.interp;
-    camCurve = makeCurve(s.knots.map((k) => k.cam), ps, mode, s.alpha, s.tension);
-    lookCurve = makeCurve(s.knots.map((k) => k.look), ps, mode, s.alpha, s.tension);
+    camCurve = makeCurve(ks.map((k) => k.cam), ps, mode, s.alpha, s.tension);
+    lookCurve = makeCurve(ks.map((k) => k.look), ps, mode, s.alpha, s.tension);
   }
   /** The one place the rig pose is read: feeds both the rig rotation/position and the exact city solve. */
   const rigAt = (p: number) => trackAt(ps, rigVals, p, rigNow);
@@ -220,6 +222,8 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     dragEnd() { dragging = false; },
     resetDrag() { dragYaw = 0; dragPitch = 0; },
     shots: { get: () => shots, set: setShots },
+    setDetour(d: Detour | null) { detour = d; },
+    getDetour() { return detour; },
     /** Director: a number overrides the scroll position the camera follows; null hands control back. */
     scrub,
     /** n camera positions (xyz triples) sampled evenly in p over the whole path, before lifts, sway and the spring. */

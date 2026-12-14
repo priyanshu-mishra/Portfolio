@@ -11,6 +11,7 @@
     "lint": "eslint",
     "snapshot:activity": "node scripts/snapshot-activity.mjs",
     "snapshot:var": "node scripts/snapshot-var.mjs",
+    "snapshot:cities": "node scripts/snapshot-cities.mjs",
     "snapshot": "npm run snapshot:activity && npm run snapshot:var",
     "check:now": "node scripts/check-now.mjs",
     "check:var": "node scripts/check-var.mjs",

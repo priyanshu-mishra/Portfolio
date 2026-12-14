@@ -26,6 +26,16 @@ export const introRunning = (p: IntroPhase) => p === 'gather' || p === 'hold' ||
 
 /** Which particle body is running: the original vertex-shader path, or the GPU simulation. */
 export type EngineKind = 'classic' | 'sim';
+/** Phase 3 shot/overlay mode: cinematic (default) or legacy (?shots=legacy fallback). */
+export type ShotsMode = 'cinematic' | 'legacy';
+
+export function readShotsMode(): ShotsMode {
+  try {
+    return new URLSearchParams(location.search).get('shots') === 'legacy' ? 'legacy' : 'cinematic';
+  } catch {
+    return 'cinematic';
+  }
+}
 
 export const live = {
   mode: 'hub' as Mode,
@@ -36,6 +46,12 @@ export const live = {
   p: 0,
   /** Index into PLACES of the place the globe looks at. */
   city: 0,
+  /** Previous PLACES index before the most recent flyTo(), for great-circle flight trails. */
+  cityFrom: 0,
+  /** Smoothed screen-space camera speed (used for speed-linked grain & shutter optics). */
+  camSpeed: 0,
+  /** Phase 3 cinematic overlays toggle (?shots=legacy disables them cleanly). */
+  shotsMode: 'cinematic' as ShotsMode,
   /** 1 on departure, decays to 0 on arrival. */
   transit: 0,
   /** 0..1, how long-haul the current flight is; scales lift and bank. */
@@ -113,11 +129,11 @@ export function verb(v: EventVerb, o: { at?: [number, number, number]; x01?: num
   grammar.events.push(ev);
   if (grammar.events.length > 4) grammar.events.shift();
 }
-/** Set a level verb, 0..1. No-op under reduced motion or with no WebGL. swarm/trails/links are accepted but not yet implemented. */
+/** Set a level verb, 0..1. No-op under reduced motion or with no WebGL. swarm/links are accepted but not yet implemented. */
 export function setVerb(v: LevelVerb, level01: number) {
   if (live.reduced || !live.running) return;
   grammar.level[v] = Math.max(0, Math.min(1, level01));
-  if (process.env.NODE_ENV !== 'production' && (v === 'swarm' || v === 'trails' || v === 'links')) console.debug(`[stage] verb "${v}" is not implemented yet`);
+  if (process.env.NODE_ENV !== 'production' && (v === 'swarm' || v === 'links')) console.debug(`[stage] verb "${v}" is not implemented yet`);
 }
 
 type Events = {
@@ -178,6 +194,7 @@ export function flyTo(index: number, source: 'pick' | 'scroll' = 'pick') {
   live.haul = Math.min(1, greatCircleKm(from, to) / 9000);
   let dLon = to.lon - from.lon; dLon = ((dLon + 540) % 360) - 180;
   live.bank = dLon >= 0 ? 1 : -1;
+  live.cityFrom = live.city;
   live.city = index;
   live.transit = 1;
   emit('city', index);
