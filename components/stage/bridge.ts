@@ -73,6 +73,18 @@ export const live = {
   intro: { phase: 'off' as IntroPhase, cam: 0 },
 };
 
+/**
+ * "Splash" in the particle grammar: an event (a breach, a burst of commits) sends a ripple along the
+ * quiet strip held on inner routes. x01 is 0..1 across the strip. No-op on the hub, under reduced
+ * motion, or with no WebGL. One ripple runs at a time; callers space splashes at least 600 ms apart.
+ */
+export const splash = { seq: 0, x: 0.5 };
+export function splashAt(x01: number) {
+  if (live.reduced || live.mode !== 'room' || !live.running) return;
+  splash.x = Math.max(0, Math.min(1, x01));
+  splash.seq++;
+}
+
 type Events = {
   /** The globe should fly to PLACES[index]. */
   city: number;

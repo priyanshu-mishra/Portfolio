@@ -15,28 +15,26 @@ terrainIndex: 5
 
 ## Problem
 
-A credit analyst reads a company’s audited filings and asks one question: can this borrower comfortably service its debt? The answer rests on ratios such as gross leverage and interest coverage. Language models are good at the prose around those ratios and bad at the ratios themselves. They round, they invent, they mix reporting dates, and they ignore the differences between US-GAAP and IFRS. Worst of all, an auditor cannot trace their numbers back to a filing.
+A credit analyst reads a company’s audited filings and asks whether the borrower can service its debt. The answer rests on ratios such as gross leverage and interest coverage. A language model writes the prose around those ratios well, but it rounds, mixes reporting dates and glosses over the gap between US-GAAP and IFRS. An auditor also cannot trace its numbers back to a filing. I wanted a system where the model never produces a number at all.
 
 ## Approach
 
-Aegis: credit splits the work into two layers that never mix.
+I split the work into two layers that never mix.
 
-The first is a deterministic kernel. Raw SEC EDGAR and ESEF XBRL filings are archived as they are and filtered by the time each filing was accepted, so a run dated in the past cannot see the future. Every ratio is computed in Python `Decimal` and stamped with a SHA-256 `calculation_id` that links to its evidence in the filing.<Sidenote>Missing data stays empty and reads “n/a”. It is never quietly turned into zero.</Sidenote>
+The first is a deterministic kernel. Raw SEC EDGAR and ESEF filings are stored as served, in XBRL,<Sidenote>XBRL is the tagged format companies file their accounts in. Each figure carries a concept name, such as the one for depreciation and amortisation (D&A), so software can read it.</Sidenote> and filtered by the date each filing was accepted, so a run dated in the past cannot see the future. Every ratio is computed in Python `Decimal` and stamped with a SHA-256 `calculation_id` that links to its evidence. Missing data stays `null` and reads “n/a”. It is never turned into zero.
 
-The second is a five-stage LangGraph runtime on Gemini models:
+The second is a LangGraph runtime on Gemini models. A planner sets the peer group and the cut-off date. One analyst per issuer runs in parallel, with a short list of allowed tools and at most four tool calls a turn. A synthesizer writes the memo, citing a `calculation_id` for every number. A verifier runs nine checks, with up to two repair cycles. Then the memo waits for a person, and approval is bound to the SHA-256 hash of that exact revision. Approving a stale one returns a conflict.
 
-- a planner sets the peer group and the cut-off date;
-- one analyst per issuer runs in parallel, each in its own lane, with a short list of allowed tools and at most four tool calls a turn;
-- a synthesizer writes the memo, and every number in it must cite a `calculation_id`;
-- a verifier recomputes every claim independently and runs nine checks, with at most two repair attempts before the run stops;
-- the memo then waits for a human, bound to the exact SHA-256 hash of that revision. Approving a stale revision fails with a conflict instead of going through.
+I wrote four decisions down as ADRs and accepted them on 8 December 2026. Two of them shaped most of the rest. The first was to keep one Python package, an API process and a worker on a single PostgreSQL database. The reason was plain: it is a one-person project with no measured scale requirement, so no Redis, Kafka or Kubernetes until a new ADR records a need. The second was to put facts and calculations in Postgres before Parquet. I wanted exact `NUMERIC` values, and row triggers forbid updates and deletes on every table except `issuer`, so a correction is a new row. At a few tens of thousands of facts, Parquet can wait until a measurement says otherwise.
 
-Runs stream live to a Next.js workbench, where each node can be opened to see its tool calls. Recorded runs can be replayed offline with no API key. Around the core sit a bond stress engine (DV01, duration, CS01, rate and spread shocks), a three-agent document studio and a live SEC issuer search.
-
-For UPS, Vodafone and Comcast, the kernel has complete point-in-time coverage for all eight periods. The test suite has 305 unit tests and 59 PostgreSQL integration tests, and all 10 end-to-end browser tests pass.
+The first commit is dated 8 December 2026 and the last 9 December, 38 commits in all. The progress log records which parts were written with AI coding agents.
 
 ## What didn’t work, yet
 
-The project’s own status page lists these, and so do I. Verizon and FedEx are in the fact store but have no complete periods, because some of their XBRL concepts are not mapped yet. The single-agent against multi-agent benchmark runs on placeholder simulations until live paired runs are wired. The stress engine runs on a labelled synthetic book of 12 bonds, and the document studio on three synthetic sample notes held in memory. There is one reviewer and no access control, and model costs are marked unknown until they are checked against the provider’s prices.
+The best bug came from the known-answer fixtures. For UPS, the XBRL concept `DepreciationDepletionAndAmortization` holds a flat 2,300m, which is not the D&A line on the cash-flow statement (2,930m and 2,774m). I added an issuer override, and UPS’s gross leverage<Sidenote>Gross leverage compares a company’s debt with its earnings before interest, tax, depreciation and amortisation. LTM means the last twelve months.</Sidenote> for Q3 FY2026 moved from 2.74x to 2.50x. Synthetic tests could not have caught this.
 
-It shares a name with Aegis: risk because it asks the same question of a different number. That project asks whether a loss limit holds as often as it claims; this one asks whether a credit memo’s figures come from anywhere at all.
+I then had a reviewer with no shared context go through the kernel. It found no temporal leakage: 60 cutoffs on real UPS and Vodafone data gave identical outputs with all facts and with pre-filtered facts. It also confirmed seven other problems, and I fixed each with a regression test. In one, an ambiguous fact silently fell back to a nearby one within a seven-day tolerance. In another, an LTM figure could mix a recast prior-year comparative with an unrecast prior full year. Both now block instead of guessing.
+
+Much is not done. The acceptance file has 62 items and 24 are true. Verizon and FedEx are in the fact store with no complete periods, because some of their XBRL concepts are unmapped. The single-agent against multi-agent benchmark runs on labelled placeholder simulations. The stress engine uses a synthetic book of 12 bonds, and the document studio uses three synthetic notes held in memory. Killing a worker mid-run and resuming from its checkpoint is not yet passing. There is one reviewer and no access control. The README reports 364 pytest cases and 10 of 10 Playwright tests passing.
+
+It shares a name with Aegis: risk because both ask whether a number can be trusted. That project asks whether a loss limit holds as often as it claims. This one asks whether a credit memo’s figures come from a filing at all.
