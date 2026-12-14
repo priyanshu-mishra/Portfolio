@@ -6,7 +6,7 @@ import { PLACES } from '@/content/path';
 import { SIDE_ROOMS } from '@/content/side';
 import { hasCv, site } from '@/content/site';
 import { live } from '@/components/stage/bridge';
-import { reducedMotion, setWorkPalette, toggleDebug, toggleReducedMotion } from '@/lib/prefs';
+import { SOUND_CHANGE, reducedMotion, setWorkPalette, soundEnabled, toggleDebug, toggleReducedMotion, toggleSound } from '@/lib/prefs';
 import type { PaletteNote, PaletteProject } from './Palette';
 
 const SECTIONS = [
@@ -32,7 +32,9 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
   const [status, setStatus] = useState('');
   const [reduced, setReduced] = useState(reducedMotion);
   const [palette, setPalette] = useState(live.palette);
+  const [sound, setSound] = useState(soundEnabled);
   const debugAsked = /debug|shader/i.test(query);
+  void SOUND_CHANGE;
 
   const copyEmail = async () => {
     if (!site.email) return;
@@ -46,6 +48,7 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
   };
   const motion = () => { const r = toggleReducedMotion(); setReduced(r); setStatus(r ? 'Reduced motion on for this session.' : 'Full motion on for this session.'); };
   const swap = () => { const next = palette === 'apex' ? 'ember' : 'apex'; setWorkPalette(next); setPalette(next); setStatus(`Work palette: ${next === 'apex' ? 'Apex' : 'Ember'}.`); };
+  const snd = () => { const s = toggleSound(); setSound(s); setStatus(s ? 'Soundscape on for this session.' : 'Soundscape muted.'); };
 
   return (
     <Command label="Search" loop shouldFilter={!debugAsked}>
@@ -116,6 +119,9 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
               )}
               <Command.Item value="toggle reduced motion animation" onSelect={motion}>
                 <span>Toggle reduced motion</span><span className="mono">{reduced ? 'on' : 'off'}</span>
+              </Command.Item>
+              <Command.Item value="toggle sound effects audio" onSelect={snd}>
+                <span>Toggle stage soundscape</span><span className="mono">{sound ? 'on' : 'off'}</span>
               </Command.Item>
               <Command.Item value="switch work palette apex ember colours" onSelect={swap}>
                 <span>Switch work palette</span><span className="mono">{palette === 'apex' ? 'Apex → Ember' : 'Ember → Apex'}</span>

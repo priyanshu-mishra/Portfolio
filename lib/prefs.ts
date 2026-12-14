@@ -7,6 +7,7 @@ import { live, type WorkPaletteId } from '@/components/stage/bridge';
 
 export const MOTION_CHANGE = 'motion:change';
 export const DEBUG_TOGGLE = 'debug:toggle';
+export const SOUND_CHANGE = 'sound:change';
 const MQ = '(prefers-reduced-motion: reduce)';
 
 const store = {
@@ -20,6 +21,19 @@ export function reducedMotion(): boolean {
   if (o === 'reduce') return true;
   if (o === 'full') return false;
   return window.matchMedia(MQ).matches;
+}
+
+export function soundEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  return live.soundEnabled || store.get('sound') === 'on';
+}
+
+export function toggleSound(): boolean {
+  const next = !soundEnabled();
+  live.soundEnabled = next;
+  store.set('sound', next ? 'on' : 'off');
+  window.dispatchEvent(new Event(SOUND_CHANGE));
+  return next;
 }
 
 export function toggleReducedMotion() {
@@ -46,4 +60,6 @@ export function applyStoredPrefs() {
   live.reduced = reducedMotion();
   const p = store.get('palette');
   if (p === 'ember') setWorkPalette('ember');
+  const s = store.get('sound');
+  live.soundEnabled = s === 'on';
 }

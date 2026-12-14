@@ -5,6 +5,7 @@ import { NowLine } from './NowLine';
 import { SinceLastVisit } from './SinceLastVisit';
 import { commitDays, labChanges } from '@/lib/lab';
 import { SearchButton } from './SearchButton';
+import { SoundToggle } from './SoundToggle';
 import { BackToHub } from './BackToHub';
 
 export const RAIL = [
@@ -28,7 +29,7 @@ export function Header() {
         ))}
       </nav>
       <div className="mono clockwrap">
-        <span><SearchButton /> Frankfurt <Clock /></span>
+        <span><SoundToggle /><SearchButton /> Frankfurt <Clock /></span>
         <NowLine />
         <SinceLastVisit changes={labChanges()} commitDays={commitDays()} />
       </div>

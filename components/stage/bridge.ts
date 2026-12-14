@@ -103,6 +103,11 @@ export const live = {
   roomK: 0,
   /** Work world colours; switched from the palette. */
   palette: 'apex' as WorkPaletteId,
+  /** Stage stress-test envelope (0..1) and Side focus selector (Phase 5). */
+  stress: 0,
+  sideFocus: 'all' as 'all' | 'music' | 'bjj' | 'teaching' | 'photography',
+  /** Opt-in event soundscape state (default off until user enables). */
+  soundEnabled: false,
   /** Telemetry for the debug pill; written by the frame loop only while `on`. */
   debug: { on: false, fps: 0, focus: 0, cx: 0, cy: 0, cz: 0, particles: 0, engine: 'classic' as EngineKind, tier: 0, gpuMs: 0 },
   /** Decided once at startup by chooseEngine(); written by the engine. */
@@ -145,11 +150,14 @@ export function verb(v: EventVerb, o: { at?: [number, number, number]; x01?: num
   };
   grammar.events.push(ev);
   if (grammar.events.length > 4) grammar.events.shift();
+  emit('verb', ev);
 }
 /** Set a level verb, 0..1. No-op under reduced motion or with no WebGL. */
 export function setVerb(v: LevelVerb, level01: number) {
   if (live.reduced || !live.running) return;
-  grammar.level[v] = Math.max(0, Math.min(1, level01));
+  const clamped = Math.max(0, Math.min(1, level01));
+  grammar.level[v] = clamped;
+  if (v === 'melt') emit('melt', clamped);
 }
 
 /** Set active Work district (`0..5`, or `-1` for none) and notify HUD listeners. */
@@ -175,6 +183,10 @@ type Events = {
   hud: void;
   /** The opening sequence moved to a new phase. */
   intro: IntroPhase;
+  /** A discrete stage grammar event fired. */
+  verb: VerbEvent;
+  /** Melt level changed. */
+  melt: number;
 };
 
 type Handler<T> = (payload: T) => void;
