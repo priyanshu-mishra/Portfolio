@@ -1,0 +1,115 @@
+/* VaR essay widgets (components/widgets/var). Builds on .widget / .chart / .threads in globals.css. */
+.vw { --vw-g: #3F7D5C; --vw-y: #C0902C; --vw-r: var(--acc2); min-width: 0; }
+.vw sub { font-size: .78em; line-height: 0; }
+
+/* controls: label column, two method families, level and window on one row */
+.vw-ctl { display: grid; gap: 8px; margin: 6px 0 18px; }
+.vw-row { display: grid; grid-template-columns: 8ch minmax(0, 1fr); column-gap: 12px; align-items: start; }
+.vw-row2 { display: flex; flex-wrap: wrap; gap: 8px 40px; }
+.vw-pair { display: grid; grid-template-columns: 8ch auto; column-gap: 12px; align-items: start; }
+.vw-k { padding-top: 10px; font-size: 11.5px; color: var(--fg); }
+.vw-fams { display: grid; gap: 8px; min-width: 0; }
+.vw-fam { display: flex; flex-wrap: wrap; column-gap: 14px; align-items: start; min-width: 0; }
+.vw-f { padding-top: 10px; font-size: 11px; width: 9ch; flex: none; opacity: .75; }
+.vw .vw-ctl .threads.seg { margin: 0; gap: 8px 16px; min-width: 0; }
+.vw .vw-ctl .thread { white-space: nowrap; }
+
+/* chart and readouts */
+.vw-chart, .vw-pmf, .vw-ribbon, .vw-basel { touch-action: pan-y; }
+.vw-readout { min-height: 3.1em; overflow-wrap: anywhere; }
+.vw-empty .tick { opacity: .8; }
+.vw-limit { transition: d .6s var(--ease); }
+.vw-cross line { stroke: var(--fg); stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.chart .vw-tag { fill: var(--fg); }
+.vw-hit { fill: transparent; }
+.vw-b, .vw-link { cursor: pointer; outline: none; }
+.vw-b .breach { transform-box: fill-box; transform-origin: center; transition: transform .35s cubic-bezier(.16,1,.3,1); }
+.vw-b[aria-selected="true"] .breach { transform: scale(1.7); }
+.vw-b:focus-visible .vw-hit { fill: color-mix(in srgb, var(--acc) 7%, transparent); stroke: var(--acc); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.vw-breaches .breach, .vw-links .vw-arc { animation: vw-in .6s var(--ease) both; animation-delay: calc(min(var(--k, 0), 40) * 16ms); }
+@keyframes vw-in { from { opacity: 0; } }
+
+/* Kupiec: binomial pmf */
+.chart .vw-band { fill: var(--acc); fill-opacity: .06; }
+.chart .vw-bandlabel { fill: var(--dim); }
+.chart .vw-bar { fill: var(--fg); fill-opacity: .32; transition: fill-opacity .3s; }
+.chart .vw-out { fill-opacity: .14; }
+.chart .vw-obs { fill: var(--fg); }
+.chart .vw-obs-bad { fill: var(--acc2); }
+.chart .vw-exp { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.chart .vw-xlabel { fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.vw-legend { margin: 10px 0 0; font-size: 11.5px; line-height: 1.9; }
+.vw-sw { display: inline-block; width: 10px; height: 10px; margin: 0 6px 0 14px; vertical-align: -1px; }
+.vw-sw:first-child { margin-left: 0; }
+.vw-sw-band { background: color-mix(in srgb, var(--acc) 12%, transparent); border: 1px solid var(--line); }
+.vw-sw-exp { width: 12px; height: 0; border-top: 1px dashed var(--fg); vertical-align: 3px; }
+.vw-sw-obs { background: var(--fg); }
+.vw-sw-bad { background: var(--acc2); }
+.vw-sw-n11 { width: 14px; height: 0; border-top: 1.5px solid var(--acc2); vertical-align: 3px; }
+.vw-sw-link { width: 14px; height: 0; border-top: 1px dashed var(--dim); vertical-align: 3px; }
+.vw-bad { color: var(--acc2); }
+.vw-ok { color: var(--fg); }
+.vw-formula { margin: 14px 0 0; padding: 2px 0 2px 12px; border-left: 1px solid var(--line); font-size: 11.5px; line-height: 1.75; overflow-wrap: anywhere; }
+.vw-formula b, .vw-fk { color: var(--fg); font-weight: 500; }
+
+/* Christoffersen: ribbon, links, 2x2 */
+.chart .vw-tick { stroke: var(--acc2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.vw-hitline { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; }
+.vw-arc { fill: none; stroke: var(--fg); stroke-opacity: .42; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; transition: stroke-opacity .3s, stroke-width .3s; }
+.vw-n11 .vw-arc { stroke: var(--acc2); stroke-opacity: 1; stroke-width: 1.6; stroke-dasharray: none; }
+.vw-on .vw-arc { stroke-opacity: 1; stroke-width: 2.2; }
+.vw-link:focus-visible .vw-hitline { stroke: color-mix(in srgb, var(--acc) 12%, transparent); }
+.vw-end { fill: var(--bg); stroke: var(--acc2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.vw-ind { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
+.vw-2x2 { border-collapse: collapse; margin: 10px 0 0; width: 100%; max-width: 560px; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.vw-2x2 caption, .vw-mult caption { caption-side: top; text-align: left; padding: 0 0 8px; font-size: 11.5px; }
+.vw-2x2 th, .vw-2x2 td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: bottom; font-weight: 400; }
+.vw-2x2 th { font-size: 11px; line-height: 1.35; }
+.vw-2x2 td:not(.mono) { font: 400 26px/1 var(--serif); color: var(--fg); }
+.vw-2x2 td.mono { font-size: 11.5px; }
+.vw-2x2 .vw-hot { color: var(--acc2); }
+
+/* Basel */
+.vw-basel { cursor: crosshair; outline: none; }
+.vw-basel:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; }
+.chart .vw-zg { fill: var(--vw-g); fill-opacity: .11; }
+.chart .vw-zy { fill: var(--vw-y); fill-opacity: .13; }
+.chart .vw-zr { fill: var(--vw-r); fill-opacity: .10; }
+.chart .vw-pre { fill: var(--bg); fill-opacity: .72; }
+.chart .vw-pretext, .chart .vw-offtext { fill: var(--fg); }
+.vw-step { transition: d .6s var(--ease); }
+.vw-dot { stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.vw-dot-green { fill: var(--vw-g); } .vw-dot-yellow { fill: var(--vw-y); } .vw-dot-red { fill: var(--vw-r); }
+.vw-off .chart { opacity: .4; }
+.vw-shares { margin-top: 14px; }
+.vw-sbar { display: flex; gap: 2px; height: 6px; }
+.vw-sbar span { min-width: 0; flex-basis: 0; }
+.vw-sbar .vw-zg { background: var(--vw-g); } .vw-sbar .vw-zy { background: var(--vw-y); } .vw-sbar .vw-zr { background: var(--vw-r); }
+.vw-shares p { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.vw-shares b { color: var(--fg); font-weight: 500; }
+.vw-mult { width: 100%; max-width: 460px; border-collapse: collapse; margin: 18px 0 4px; font: 400 12.5px/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--fg); }
+.vw-mult th, .vw-mult td { padding: 5px 22px 5px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.vw-mult thead th { color: var(--dim); font-size: 11px; }
+.vw-mult tr.vw-here th, .vw-mult tr.vw-here td { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.vw-mult tr.vw-here th { box-shadow: inset 2px 0 0 var(--fg); padding-left: 8px; }
+.vw-mult tbody th { padding-left: 8px; }
+.vw-zt { white-space: nowrap; }
+.vw-zt::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+.vw-zt-green::before { background: var(--vw-g); } .vw-zt-yellow::before { background: var(--vw-y); } .vw-zt-red::before { background: var(--vw-r); }
+
+/* narrow columns: stack control labels over their options */
+@container tufte (max-width: 520px) {
+  .vw-row, .vw-pair { grid-template-columns: minmax(0, 1fr); }
+  .vw-k { padding-top: 6px; }
+  .vw-row2 { gap: 2px 24px; }
+  .vw-f { width: 100%; padding-top: 6px; }
+  .vw .vw-ctl .threads.seg { gap: 6px 14px; }
+  .vw-2x2 td:not(.mono) { font-size: 20px; }
+  .vw-mult th, .vw-mult td { padding-right: 14px; }
+}
+
+/* reduced motion: the charts stay; nothing animates */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .vw *, :root:not([data-motion="full"]) .vw *::before { animation: none !important; transition: none !important; }
+}
+:root[data-motion="reduce"] .vw *, :root[data-motion="reduce"] .vw *::before { animation: none !important; transition: none !important; }

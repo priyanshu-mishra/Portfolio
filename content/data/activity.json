@@ -1,0 +1,84 @@
+{
+  "source": "GitHub REST API, default-branch commits, author date (UTC), bots excluded",
+  "snapshot": "2026-12-14",
+  "repos": [
+    {
+      "id": "aegis",
+      "name": "Aegis: risk",
+      "url": "https://github.com/priyanshu-mishra/aegis",
+      "href": "/work/aegis",
+      "total": 27,
+      "first": "2026-11-02",
+      "last": "2026-11-04",
+      "days": [
+        ["2026-11-02", 17],
+        ["2026-11-03", 5],
+        ["2026-11-04", 5]
+      ]
+    },
+    {
+      "id": "Apex-Arena",
+      "name": "Apex Arena",
+      "url": "https://github.com/priyanshu-mishra/Apex-Arena",
+      "href": "/work/apex-arena",
+      "total": 43,
+      "first": "2026-11-12",
+      "last": "2026-11-16",
+      "days": [
+        ["2026-11-12", 7],
+        ["2026-11-13", 12],
+        ["2026-11-14", 17],
+        ["2026-11-15", 6],
+        ["2026-11-16", 1]
+      ]
+    },
+    {
+      "id": "Kodu",
+      "name": "Kodu",
+      "url": "https://github.com/priyanshu-mishra/Kodu",
+      "href": "/work/kodu",
+      "total": 32,
+      "first": "2025-08-25",
+      "last": "2026-11-16",
+      "days": [
+        ["2025-08-25", 6],
+        ["2025-08-26", 2],
+        ["2025-08-27", 1],
+        ["2025-08-28", 7],
+        ["2025-08-29", 2],
+        ["2025-09-03", 2],
+        ["2025-09-04", 2],
+        ["2025-09-09", 1],
+        ["2025-10-11", 4],
+        ["2025-10-12", 1],
+        ["2025-10-13", 3],
+        ["2026-11-16", 1]
+      ]
+    },
+    {
+      "id": "agentic-credit-platform",
+      "name": "Aegis: credit",
+      "url": "https://github.com/priyanshu-mishra/agentic-credit-platform",
+      "href": "/work/aegis-credit",
+      "total": 38,
+      "first": "2026-12-08",
+      "last": "2026-12-09",
+      "days": [
+        ["2026-12-08", 7],
+        ["2026-12-09", 31]
+      ]
+    },
+    {
+      "id": "Portfolio",
+      "name": "This site",
+      "url": "https://github.com/priyanshu-mishra/Portfolio",
+      "href": "/colophon",
+      "total": 3,
+      "first": "2026-12-13",
+      "last": "2026-12-13",
+      "days": [
+        ["2026-12-13", 3]
+      ]
+    }
+  ]
+}

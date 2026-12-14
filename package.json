@@ -8,7 +8,12 @@
     "build": "node scripts/check-glsl.mjs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint"
+    "lint": "eslint",
+    "snapshot:activity": "node scripts/snapshot-activity.mjs",
+    "snapshot:var": "node scripts/snapshot-var.mjs",
+    "snapshot": "npm run snapshot:activity && npm run snapshot:var",
+    "check:now": "node scripts/check-now.mjs",
+    "check:var": "node scripts/check-var.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

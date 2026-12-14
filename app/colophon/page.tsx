@@ -51,6 +51,9 @@ export default function Colophon() {
           The site is a statically generated Next.js app; the three.js chunk loads after idle and only when WebGL2 is available.
         </p>
 
+        <h2>Return visits</h2>
+        <p>A return visit shows what changed since your last one. The date is kept in your browser’s localStorage and is never sent anywhere.</p>
+
         <h2>Type</h2>
         <p>Instrument Serif for display, Archivo on its width axis for Work, Geist for text and Geist Mono for figures and labels.</p>
 

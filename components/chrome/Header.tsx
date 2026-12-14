@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { site } from '@/content/site';
 import { Clock } from './Clock';
 import { NowLine } from './NowLine';
+import { SinceLastVisit } from './SinceLastVisit';
+import { commitDays, labChanges } from '@/lib/lab';
 import { SearchButton } from './SearchButton';
 import { BackToHub } from './BackToHub';
 
@@ -28,6 +30,7 @@ export function Header() {
       <div className="mono clockwrap">
         <span><SearchButton /> Frankfurt <Clock /></span>
         <NowLine />
+        <SinceLastVisit changes={labChanges()} commitDays={commitDays()} />
       </div>
     </header>
   );
