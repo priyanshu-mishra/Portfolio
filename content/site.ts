@@ -4,8 +4,8 @@ export const site = {
   url: 'https://priyanshumishra.com',
   github: 'https://github.com/priyanshu-mishra',
   linkedin: 'https://www.linkedin.com/in/priyanshu-mishra-/',
-  /** Not supplied yet. While undefined, every email action is hidden. */
-  email: undefined as string | undefined,
+  /** Owner-supplied public contact address. */
+  email: 'priyanshu.mishra.info@gmail.com' as string | undefined,
   /** Shown only when public/cv.pdf exists at build time (see next.config.ts). */
   cvPath: '/cv.pdf',
 } as const;

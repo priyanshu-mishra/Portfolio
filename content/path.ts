@@ -16,6 +16,7 @@ export interface Place {
   id: string;
   name: string;
   country: string;
+  flag: readonly [string, string, string];
   lat: number;
   lon: number;
   when: string;
@@ -30,11 +31,11 @@ export interface Place {
 
 export const PLACES: Place[] = [
   {
-    id: 'bhubaneswar', name: 'Bhubaneswar', country: 'India', lat: 20.3, lon: 85.82, when: 'to 2019', tier: 'anchor',
+    id: 'bhubaneswar', name: 'Bhubaneswar', country: 'India', flag: ['#FF9933', '#FFFFFF', '#138808'], lat: 20.3, lon: 85.82, when: 'to 2019', tier: 'anchor',
     summary: 'Origins and foundations.', sort: 2018, entries: [],
   },
   {
-    id: 'abu-dhabi', name: 'Abu Dhabi', country: 'UAE', lat: 24.45, lon: 54.38, when: '2019–2024', tier: 'anchor',
+    id: 'abu-dhabi', name: 'Abu Dhabi', country: 'UAE', flag: ['#009E49', '#FFFFFF', '#EF3340'], lat: 24.45, lon: 54.38, when: '2019–2024', tier: 'anchor',
     entries: [
       { kind: 'Study', when: '2019–24', sort: 2019.7, title: 'NYU Abu Dhabi, BSc Computer Engineering.', text: 'Full-ride merit scholarship; graduated 2024.', threads: [] },
       { kind: 'Research', when: 'Feb–Oct 2024', sort: 2024.1, title: 'CITIES Research Center.', text: 'Simulated financial network contagion in Python using centrality measures; analysed sustainable-infrastructure capital allocation.', threads: ['networks', 'risk'] },
@@ -42,7 +43,7 @@ export const PLACES: Place[] = [
     ],
   },
   {
-    id: 'new-york', name: 'New York', country: 'USA', lat: 40.71, lon: -74.01, when: 'Fall/Winter 2022; returned Jul 2026', tier: 'anchor',
+    id: 'new-york', name: 'New York', country: 'USA', flag: ['#3B6EFF', '#FFFFFF', '#E63946'], lat: 40.71, lon: -74.01, when: 'Fall/Winter 2022; returned Jul 2026', tier: 'anchor',
     entries: [
       { kind: 'Study', when: 'Fall 2022', sort: 2022.7, title: 'NYU Stern and Tandon.', text: 'Study-away across engineering and finance.', threads: [] },
       { kind: 'Research', when: '2022–23', sort: 2022.75, title: 'NYU Center for AI & Robotics.', text: 'Trained synthetic-data GANs in PyTorch with custom losses; convergence improved 25%.', threads: [] },
@@ -51,41 +52,41 @@ export const PLACES: Place[] = [
     ],
   },
   {
-    id: 'mumbai', name: 'Mumbai', country: 'India', lat: 19.08, lon: 72.88, when: 'Summer 2023; Jan–Aug 2025', tier: 'anchor',
+    id: 'mumbai', name: 'Mumbai', country: 'India', flag: ['#FF9933', '#FFFFFF', '#138808'], lat: 19.08, lon: 72.88, when: 'Summer 2023; Jan–Aug 2025', tier: 'anchor',
     entries: [
       { kind: 'Work', when: 'Summer 2023', sort: 2023.45, title: 'Tata Consultancy Services, global engineering intern.', text: 'SAP BW/4HANA and AWS financial-data pipelines; risk-reporting latency down 40%.', threads: ['realtime'] },
       { kind: 'Work', when: 'Jan–Aug 2025', sort: 2025.0, title: 'Edge 2 Systems, client Indian Navy, software engineer.', text: 'Async Python/MQTT telemetry (~200k events/day, 15+ naval systems); real-time anomaly detection at 92% precision (false alarms −25%, alert latency −30%); designed and launched the company website.', threads: ['realtime', 'interfaces'] },
     ],
   },
   {
-    id: 'frankfurt', name: 'Frankfurt', country: 'Germany', lat: 50.11, lon: 8.68, when: '2025 to now', tier: 'anchor',
+    id: 'frankfurt', name: 'Frankfurt', country: 'Germany', flag: ['#E63946', '#FFCE00', '#FFFFFF'], lat: 50.11, lon: 8.68, when: '2025 to now', tier: 'anchor',
     entries: [
       { kind: 'Study', when: '2025–27', sort: 2025.7, title: 'Frankfurt School of Finance & Management, MSc Financial Technology (Risk Management).', text: 'FIRM Scholarship; class representative and ambassador.', threads: ['risk'] },
       { kind: 'Research', when: '2026', sort: 2026.0, title: 'Quantitative research assistant, energy and infrastructure finance.', text: 'Panel econometrics linking European electricity prices, ECB credit and FLAP-D data-centre capacity; standardised 13 data-centre financings across 5 capital stacks, stress-tested at +100 to +200bp; Klima Tag 2026 (88+ slides) and a whitepaper with University of Stuttgart.', threads: ['risk', 'networks'] },
     ],
   },
   {
-    id: 'london', name: 'London', country: 'UK', lat: 51.51, lon: -0.13, when: 'Summer 2022', tier: 'orbit', parent: 'abu-dhabi',
+    id: 'london', name: 'London', country: 'UK', flag: ['#E63946', '#FFFFFF', '#3B6EFF'], lat: 51.51, lon: -0.13, when: 'Summer 2022', tier: 'orbit', parent: 'abu-dhabi',
     entries: [{ kind: 'Field', when: 'Summer 2022', sort: 2022.5, title: 'London.', text: 'Financial engineering and immersive realities (VR/AR/MR).', threads: [] }],
   },
   {
-    id: 'detroit-flint', name: 'Detroit / Flint', country: 'USA', lat: 42.33, lon: -83.05, when: '2022', tier: 'orbit', parent: 'new-york',
+    id: 'detroit-flint', name: 'Detroit / Flint', country: 'USA', flag: ['#3B6EFF', '#FFFFFF', '#E63946'], lat: 42.33, lon: -83.05, when: '2022', tier: 'orbit', parent: 'new-york',
     entries: [{ kind: 'Field', when: '2022', sort: 2022.72, title: 'Detroit / Flint.', text: 'Engineering case project.', threads: [] }],
   },
   {
-    id: 'athens', name: 'Athens', country: 'Greece', lat: 37.98, lon: 23.73, when: 'Jan 2023', tier: 'orbit', parent: 'abu-dhabi',
+    id: 'athens', name: 'Athens', country: 'Greece', flag: ['#2E9BFF', '#FFFFFF', '#2E9BFF'], lat: 37.98, lon: 23.73, when: 'Jan 2023', tier: 'orbit', parent: 'abu-dhabi',
     entries: [{ kind: 'Field', when: 'Jan 2023', sort: 2023.0, title: 'Athens.', text: 'Sustainable transportation and urban policy planning.', threads: [] }],
   },
   {
-    id: 'tbilisi', name: 'Tbilisi', country: 'Georgia', lat: 41.72, lon: 44.83, when: 'Apr 2023', tier: 'orbit', parent: 'abu-dhabi',
+    id: 'tbilisi', name: 'Tbilisi', country: 'Georgia', flag: ['#E63946', '#FFFFFF', '#E63946'], lat: 41.72, lon: 44.83, when: 'Apr 2023', tier: 'orbit', parent: 'abu-dhabi',
     entries: [{ kind: 'Field', when: 'Apr 2023', sort: 2023.3, title: 'Tbilisi.', text: 'Solo travel and photography field notes.', threads: ['interfaces'] }],
   },
   {
-    id: 'singapore', name: 'Singapore', country: 'Singapore', lat: 1.35, lon: 103.82, when: 'Jul 2023', tier: 'orbit', parent: 'abu-dhabi',
+    id: 'singapore', name: 'Singapore', country: 'Singapore', flag: ['#EF3340', '#FFFFFF', '#EF3340'], lat: 1.35, lon: 103.82, when: 'Jul 2023', tier: 'orbit', parent: 'abu-dhabi',
     entries: [{ kind: 'Field', when: 'Jul 2023', sort: 2023.55, title: 'Singapore.', text: 'NUS visiting young research fellow; IvyCamps lead.', threads: [] }],
   },
   {
-    id: 'istanbul', name: 'Istanbul', country: 'Türkiye', lat: 41.01, lon: 28.98, when: 'Mar 2024', tier: 'orbit', parent: 'abu-dhabi',
+    id: 'istanbul', name: 'Istanbul', country: 'Türkiye', flag: ['#E30A17', '#FFFFFF', '#E30A17'], lat: 41.01, lon: 28.98, when: 'Mar 2024', tier: 'orbit', parent: 'abu-dhabi',
     entries: [{ kind: 'Field', when: 'Mar 2024', sort: 2024.2, title: 'Istanbul.', text: 'Cultural offsite and spring fieldwork.', threads: [] }],
   },
 ];

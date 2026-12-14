@@ -78,9 +78,8 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   let fpsAcc = 0, fpsN = 0;
 
   // ── opening sequence (first hub visit per session; components/chrome/Intro.tsx owns the overlay) ──
-  // gather: scatter converges into the name; hold: faint shimmer; fly: the camera pulls back while the
-  // name flies onto the page heading; land: on the heading's letters; settle: release into the body
-  const GATHER = 0.8, FLY = 1.4, LAND = 0.3, SETTLE = 1.2;
+  // gather: hold portrait relief briefly (0.68 s), then converge into the name; hold: shimmer; fly: pull back onto h1
+  const PORTRAIT_LINGER = 0.68, GATHER = 1.48, FLY = 1.15, LAND = 0.28, SETTLE = 0.9;
   let it = 0, hold = 0.4, nameDot = 1.6, heroDot = 1.6, dpr = 1, preparing = false, heroOk = false;
   let samples: NameSamples | null = null;
   const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -220,7 +219,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     if (ip === 'wait') { U.uIntro.value = 1; U.uGather.value = 0; U.uShimmer.value = 0; U.uLand.value = 0; live.intro.cam = 1; }
     else if (introRunning(ip)) {
       it += real;
-      U.uGather.value = inOut(clamp01(it / GATHER));
+      U.uGather.value = inOut(clamp01((it - PORTRAIT_LINGER) / (GATHER - PORTRAIT_LINGER)));
       const t1 = GATHER + hold, t2 = t1 + FLY, t3 = t2 + (heroOk ? LAND : 0), t4 = t3 + (heroOk ? SETTLE : 0.5);
       if (ip === 'gather' && it >= GATHER) setIntroPhase('hold');
       else if (ip === 'hold' && it >= t1) { prepareHero(); setIntroPhase('fly'); }

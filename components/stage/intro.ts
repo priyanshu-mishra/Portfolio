@@ -80,8 +80,8 @@ export async function sampleName(width: number, height: number, pose: IntroPoseL
     }
     if (real) {
       sampled = sampleDepth(null, real.depth, real.width, real.height, count, {
-        scaleX: 1.16, scaleY: 1.24, depthScale: 0.92, jitter: 0.65,
-        minDepth: 0.28, depthPower: 1.75, preserveAspect: true, seed: 'shot0-portrait-real',
+        scaleX: 1.22, scaleY: 1.28, depthScale: 0.95, jitter: 0.65,
+        minDepth: 0.22, depthPower: 1.2, preserveAspect: true, uniformForeground: true, seed: 'shot0-portrait-real',
       });
     } else {
       const relief = proceduralRelief('portrait', 'shot0', 96, 96);

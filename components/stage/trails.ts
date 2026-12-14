@@ -39,6 +39,8 @@ void main() {
 
 const trailFrag = /* glsl */ `
 uniform float uOpacity;
+uniform vec3 uColFrom;
+uniform vec3 uColTo;
 varying float vA;
 varying float vHead;
 
@@ -47,7 +49,8 @@ void main() {
   float mask = 1. - smoothstep(.18, .5, d);
   float alpha = uOpacity * vA * mask * (.18 + .82 * vHead * vHead);
   if (alpha < .008) discard;
-  vec3 col = mix(vec3(.55, .74, 1.), vec3(1., .98, .92), vHead);
+  vec3 tint = mix(uColFrom, uColTo, smoothstep(0.15, 0.85, vHead));
+  vec3 col = mix(tint, vec3(1., .98, .92), pow(vHead, 1.5) * 0.55);
   gl_FragColor = vec4(col, alpha);
 }
 `;
@@ -68,6 +71,8 @@ export function createTrails(parent: THREE.Object3D) {
     uR: { value: GLOBE_R },
     uPx: { value: 1 },
     uOpacity: { value: 0 },
+    uColFrom: { value: new THREE.Color('#9DB8FF') },
+    uColTo: { value: new THREE.Color('#FFFFFF') },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms,
@@ -124,6 +129,8 @@ export function createTrails(parent: THREE.Object3D) {
     uniforms.uR.value = radius;
     uniforms.uPx.value = px;
     uniforms.uOpacity.value = w1 * w1 * strength;
+    uniforms.uColFrom.value.set(fromPlace.flag[0]);
+    uniforms.uColTo.value.set(toPlace.flag[2]);
   }
 
   function dispose() {

@@ -11,13 +11,21 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-type Line = [bold: string, rest?: string];
+type Line = [bold: string, rest?: string, flag?: readonly [string, string, string]];
 function writeHud(lines: Line[]) {
   const hud = document.getElementById('hud');
   if (!hud) return;
-  hud.replaceChildren(...lines.flatMap(([b, rest], i) => {
+  hud.replaceChildren(...lines.flatMap(([b, rest, flag], i) => {
     const nodes: Node[] = [];
     if (i > 0) nodes.push(document.createElement('br'));
+    if (flag) {
+      const bar = document.createElement('span');
+      bar.className = 'flagbar';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.style.marginRight = '8px';
+      flag.forEach((c) => { const s = document.createElement('i'); s.style.backgroundColor = c; bar.appendChild(s); });
+      nodes.push(bar);
+    }
     if (b) { const el = document.createElement('b'); el.textContent = b; nodes.push(el); }
     if (rest) nodes.push(document.createTextNode((b ? ' ' : '') + rest));
     return nodes;
@@ -40,7 +48,7 @@ export function HubController() {
     const renderHud = () => {
       if (live.world === 'path') {
         const p = PLACES[live.city];
-        const lines: Line[] = [[p.name, coords(p)], ['', p.when]];
+        const lines: Line[] = [[`${p.name}, ${p.country}`, coords(p), p.flag], ['', p.when]];
         if (p.tier === 'anchor') lines.push(['', `route so far ${km(ROUTE_KM[ROUTE_STOP[p.id]] ?? 0)} km`]);
         else if (p.parent) {
           const par = PLACES[placeIndex(p.parent)];
@@ -147,6 +155,19 @@ export function HubController() {
 
     const onScroll = () => { holdWhileScrolling(); measure(); if (live.world === 'work') renderHud(); };
     const onLayout = () => { ScrollTrigger.refresh(); measure(); };
+    // Hide top-left brand while the hero <h1> name is on screen so the name never doubles up
+    const heroEl = document.querySelector<HTMLElement>('#about .hero-name');
+    const syncHeroFlag = () => {
+      if (!heroEl) { delete document.body.dataset.hero; return; }
+      const r = heroEl.getBoundingClientRect();
+      document.body.dataset.hero = r.bottom > 56 && r.top < window.innerHeight ? '1' : '0';
+    };
+    syncHeroFlag();
+    const heroIo = heroEl ? new IntersectionObserver((entries) => {
+      const e = entries[0];
+      document.body.dataset.hero = e && e.isIntersecting ? '1' : '0';
+    }, { threshold: 0.05 }) : null;
+    if (heroEl && heroIo) heroIo.observe(heroEl);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', measure);
     window.addEventListener('hub:layout', onLayout);
@@ -157,6 +178,8 @@ export function HubController() {
     return () => {
       cleanups.forEach((f) => f());
       offPin(); offHud();
+      heroIo?.disconnect();
+      delete document.body.dataset.hero;
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);
       window.removeEventListener('hub:layout', onLayout);

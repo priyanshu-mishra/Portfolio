@@ -57,6 +57,9 @@ export function createGlobe(parent: THREE.Object3D) {
   const haloMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false }));
   const halo = new THREE.Mesh(track(new THREE.RingGeometry(0.05, 0.056, 48)), haloMat);
   group.add(halo);
+  const halo2Mat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false }));
+  const halo2 = new THREE.Mesh(track(new THREE.RingGeometry(0.068, 0.074, 48)), halo2Mat);
+  group.add(halo2);
 
   const lineUniforms = () => ({ uCenter: { value: new THREE.Vector3() }, uR: { value: GLOBE_R }, uColor: { value: new THREE.Color('#9DB8FF') }, uOpacity: { value: 0 } });
 
@@ -112,7 +115,7 @@ export function createGlobe(parent: THREE.Object3D) {
   const trails = track(createTrails(group));
 
   const tmp = new THREE.Vector3(), center = new THREE.Vector3(), camPos = new THREE.Vector3(), worldScale = new THREE.Vector3();
-  const sunVec = new THREE.Vector3(1, 0, 0);
+  const sunVec = new THREE.Vector3(1, 0, 0), flagCol = new THREE.Color();
   let sunUpdatedAt = -1;
   let draw = 0;
 
@@ -121,6 +124,7 @@ export function createGlobe(parent: THREE.Object3D) {
     group.visible = w1 > 0.002;
     if (!group.visible) {
       draw = 0;
+      halo2Mat.opacity = 0;
       diorama.update(0, dt, center, GLOBE_R, 1, reduced, false);
       atmosphere.update(0, sunVec, false);
       cityLights.update(0, sunVec, center, GLOBE_R, 1, t, reduced, false);
@@ -153,6 +157,8 @@ export function createGlobe(parent: THREE.Object3D) {
       pin.hemi = smooth(-0.05, 0.25, n.dot(toCam));
       const dim = thread !== 'all' && !pin.threads.includes(thread) ? 0.3 : 1;
       pin.mat.opacity = vis * pin.hemi * dim * (pin.place.tier === 'orbit' ? 0.85 : 1);
+      if (j === live.city) pin.mat.color.set('#FFFFFF').lerp(flagCol.set(pin.place.flag[0]), 0.35);
+      else pin.mat.color.set('#FFFFFF');
       const s = j === live.city ? 1.9 : j === hovered ? 1.6 : 1;
       pin.mesh.scale.setScalar(pin.mesh.scale.x + (s - pin.mesh.scale.x) * (1 - Math.exp(-6 * dt)));
       tmp.project(camera);
@@ -164,7 +170,13 @@ export function createGlobe(parent: THREE.Object3D) {
     halo.position.copy(here.mesh.position).multiplyScalar(1.004);
     halo.lookAt(group.localToWorld(here.mesh.position.clone().multiplyScalar(2)));
     halo.scale.setScalar(1 + 0.6 * ((t * 0.6) % 1));
-    haloMat.opacity = vis * here.hemi * (0.5 + 0.4 * Math.sin(t * 3));
+    haloMat.color.set(here.place.flag[0]);
+    haloMat.opacity = vis * here.hemi * (0.52 + 0.38 * Math.sin(t * 3));
+    halo2.position.copy(here.mesh.position).multiplyScalar(1.005);
+    halo2.quaternion.copy(halo.quaternion);
+    halo2.scale.setScalar(1 + 0.65 * ((t * 0.6 + 0.5) % 1));
+    halo2Mat.color.set(here.place.flag[2]);
+    halo2Mat.opacity = vis * here.hemi * 0.38 * (0.5 + 0.5 * Math.cos(t * 3));
 
     // the runner travels the drawn part of the route
     if (draw > 0.05) {

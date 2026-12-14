@@ -64,6 +64,9 @@ header.bar { position: fixed; z-index: 6; top: 0; left: 0; right: 0; display: fl
 body:has(> main.room) header.bar { background: linear-gradient(to bottom, var(--bg) 72%, transparent); }
 header.bar a { text-decoration: none; } header.bar .who { font-weight: 500; padding-top: 10px; }
 .whowrap { display: flex; flex-direction: column; gap: 4px; }
+header.bar .who { transition: opacity .35s var(--ease), transform .35s var(--ease); }
+body[data-hero="1"] header.bar .who { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+body[data-hero="1"] header.bar .who:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
 .back { color: var(--dim); transition: color .4s; } .back:hover { color: var(--fg); }
 .rail { display: flex; gap: 22px; }
 .rail a { position: relative; padding-top: 12px; color: var(--dim); transition: color .4s; font-family: var(--mono); font-size: 12.5px; }
@@ -149,6 +152,9 @@ h2.d { font-size: clamp(44px, 6.4vw, 104px); line-height: .96; margin-bottom: 28
 .stop:focus { outline: none; } .stop:focus-visible { outline: 2px solid var(--acc); outline-offset: 8px; }
 .stop h3 { font-size: clamp(40px, 5vw, 76px); line-height: 1; margin: 8px 0 18px; }
 .stop > p { margin: 0; }
+.stop-meta { display: inline-flex; align-items: center; gap: 10px; }
+.flagbar { display: inline-flex; width: 21px; height: 4px; border: 1px solid var(--line); overflow: hidden; opacity: .9; flex: none; }
+.flagbar i { display: block; flex: 1; height: 100%; }
 .stop .summary { margin: 0; font-size: clamp(18px, 1.5vw, 22px); }
 .stop ul.entries { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .stop ul.entries li { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 104px 1fr; gap: 14px; transition: color .4s; }

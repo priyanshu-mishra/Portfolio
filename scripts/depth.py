@@ -44,6 +44,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("public/depth"), help="Output directory (default: public/depth)")
     parser.add_argument("--max-size", type=int, default=512, help="Max edge length in px (default: 512)")
     parser.add_argument("--max-kb", type=int, default=150, help="Max output size per file in KB (default: 150)")
+    parser.add_argument("--skyline-boost", action="store_true", help="Suppress flat foreground water ramp and enhance distant skyline tower relief")
     args = parser.parse_args()
 
     src = ImageOps.exif_transpose(Image.open(args.input)).convert("RGB")
@@ -64,7 +65,33 @@ def main() -> None:
         align_corners=False,
     ).squeeze()
     lo, hi = float(interp.min()), float(interp.max())
-    norm = ((interp - lo) / max(hi - lo, 1e-6) * 255.0).clamp(0, 255).byte().cpu().numpy()
+    norm_f = ((interp - lo) / max(hi - lo, 1e-6)).clamp(0.0, 1.0)
+    if args.skyline_boost:
+        h_px, w_px = norm_f.shape
+        # Convert image luminance on CPU tensor (h_px, w_px) in [0, 1]
+        luma_t = torch.from_numpy(
+            (torch.ByteTensor(list(src.convert("L").getdata())).numpy() / 255.0).reshape(h_px, w_px)
+        ).to(norm_f.device, dtype=norm_f.dtype)
+        row_std = norm_f.std(dim=1)
+        y_coords = torch.linspace(0.0, 1.0, h_px, device=norm_f.device, dtype=norm_f.dtype).unsqueeze(1)
+        # Attenuate smooth foreground water ramp in the bottom 36% of the frame
+        water_rows = (y_coords > 0.64) & (row_std.unsqueeze(1) < 0.08)
+        skyline_mask = (~water_rows) & (norm_f > 0.035)
+        if skyline_mask.any():
+            s_vals = norm_f[skyline_mask]
+            s_lo, s_hi = float(s_vals.quantile(0.05)), float(s_vals.quantile(0.98))
+            sky_rel = ((norm_f - s_lo) / max(s_hi - s_lo, 1e-4)).clamp(0.0, 1.0)
+            # Combine normalized skyline depth with crisp illuminated tower facades
+            edge_x = torch.zeros_like(luma_t)
+            edge_x[:, 1:] = (luma_t[:, 1:] - luma_t[:, :-1]).abs()
+            boosted = (0.72 * sky_rel + 0.28 * (0.65 * luma_t + 1.8 * edge_x).clamp(0.0, 1.0)).clamp(0.0, 1.0)
+            boosted = 0.28 + 0.72 * boosted
+            norm_f = torch.where(
+                skyline_mask,
+                boosted,
+                torch.where(water_rows, (norm_f * 0.24).clamp(0.0, 0.22), norm_f * 0.15),
+            )
+    norm = (norm_f * 255.0).clamp(0, 255).byte().cpu().numpy()
     depth_img = Image.fromarray(norm, mode="L")
 
     args.out.mkdir(parents=True, exist_ok=True)

@@ -66,7 +66,14 @@ function Stop({ place, prev }: { place: Place; prev?: Place }) {
           <p className="mono"><b>{km(leg.step)} km</b> from {prev.name} · {km(leg.total)} km on the route{leg.loop ? ', with the 2026 New York loop' : ''}</p>
         </div>
       )}
-      <p className="mono">{place.when}</p>
+      <p className="mono stop-meta">
+        <span>{place.when} · {place.country}</span>
+        <span className="flagbar" aria-hidden="true">
+          <i style={{ backgroundColor: place.flag[0] }} />
+          <i style={{ backgroundColor: place.flag[1] }} />
+          <i style={{ backgroundColor: place.flag[2] }} />
+        </span>
+      </p>
       <h3>{place.name}</h3>
       {compact ? (
         <p className="summary">{place.summary}</p>

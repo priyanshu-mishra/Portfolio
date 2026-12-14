@@ -121,6 +121,7 @@ export function sampleDepth(
     minDepth?: number;
     depthPower?: number;
     preserveAspect?: boolean;
+    uniformForeground?: boolean;
     seed?: string;
   } = {},
 ): DepthSampleResult {
@@ -133,6 +134,7 @@ export function sampleDepth(
   const jitter = opts.jitter ?? 0.6;
   const minDepth = opts.minDepth ?? 0.02;
   const depthPower = opts.depthPower ?? 1.0;
+  const uniformFg = opts.uniformForeground ?? false;
   const total = width * height;
   const cdf = new Float64Array(total);
   let sum = 0;
@@ -150,7 +152,7 @@ export function sampleDepth(
         lum = (0.2126 * color[o] + 0.7152 * color[o + 1] + 0.0722 * color[o + 2]) / 255;
       }
       const w = d >= minDepth
-        ? 0.08 + 0.42 * d + 2.2 * edge + 0.18 * lum
+        ? (uniformFg ? 0.45 + 0.35 * d + 1.8 * edge : 0.08 + 0.42 * d + 2.2 * edge + 0.18 * lum)
         : d > 0.04 ? 0.015 + 1.4 * edge + 0.08 * lum : 0.002;
       sum += w;
       cdf[idx] = sum;
