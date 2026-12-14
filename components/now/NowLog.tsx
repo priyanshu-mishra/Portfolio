@@ -11,7 +11,8 @@ function sourceToken(token: string): { label: string; href?: string } {
   if (sha) return { label: `commit ${sha[1]}`, href: `${REPO}/commit/${sha[1]}` };
   const path = token.split(' ')[0];
   if (path.startsWith('content/')) return { label: path.replace(/^content\/(projects\/)?/, ''), href: `${REPO}/blob/main/${path}` };
-  return { label: token.replace(/^docs\/research\//, '') };
+  if (path.startsWith('docs/research/')) return { label: path.replace(/^docs\/research\//, ''), href: `${REPO}/blob/main/${path}` };
+  return { label: token };
 }
 
 export function Source({ source }: { source: string }) {
