@@ -57,6 +57,14 @@ export default function Colophon() {
         <h2>Type</h2>
         <p>Instrument Serif for display, Archivo on its width axis for Work, Geist for text and Geist Mono for figures and labels.</p>
 
+        <h2>Instruments, sound and accessibility</h2>
+        <p>
+          Depth maps for the opening silhouette and globe city dioramas are pre-computed locally with Depth Anything V2 Small; no depth model ships to visitors.
+          Press <code>R</code> to toggle the provenance receipts layer linking visible metrics back to their stage sets, or <code>Shift+S</code> to trigger the 3D stress test.
+          The Web Audio soundscape stays off until you switch it on in the header or palette; Android devices use the Vibration API on key triggers, while iOS Safari exposes no web haptics.
+          An agent-readable summary of all sourced facts and caveats lives at <a href="/llms.txt">/llms.txt</a>.
+        </p>
+
         <h2>Credits</h2>
         <p>
           Coastlines: Natural Earth, public domain. The Aegis: risk chart uses the study’s own published series, MIT licence.
