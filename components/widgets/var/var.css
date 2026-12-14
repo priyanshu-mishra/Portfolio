@@ -10,7 +10,7 @@
 .vw-k { padding-top: 10px; font-size: 11.5px; color: var(--fg); }
 .vw-fams { display: grid; gap: 8px; min-width: 0; }
 .vw-fam { display: flex; flex-wrap: wrap; column-gap: 14px; align-items: start; min-width: 0; }
-.vw-f { padding-top: 10px; font-size: 11px; width: 9ch; flex: none; opacity: .75; }
+.vw-f { padding-top: 10px; font-size: 11px; width: 9ch; flex: none; color: var(--dim); }
 .vw .vw-ctl .threads.seg { margin: 0; gap: 8px 16px; min-width: 0; }
 .vw .vw-ctl .thread { white-space: nowrap; }
 
@@ -58,7 +58,10 @@
 .vw-arc { fill: none; stroke: var(--fg); stroke-opacity: .42; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; transition: stroke-opacity .3s, stroke-width .3s; }
 .vw-n11 .vw-arc { stroke: var(--acc2); stroke-opacity: 1; stroke-width: 1.6; stroke-dasharray: none; }
 .vw-on .vw-arc { stroke-opacity: 1; stroke-width: 2.2; }
-.vw-link:focus-visible .vw-hitline { stroke: color-mix(in srgb, var(--acc) 12%, transparent); }
+.vw-link { outline: none; }
+.vw-link:focus-visible .vw-hitline { stroke: color-mix(in srgb, var(--acc) 22%, transparent); }
+.vw-link:focus-visible .vw-arc { stroke: var(--acc); stroke-opacity: 1; stroke-width: 2.4; stroke-dasharray: none; }
+.vw-link:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .vw-end { fill: var(--bg); stroke: var(--acc2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .vw-ind { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
 .vw-2x2 { border-collapse: collapse; margin: 10px 0 0; width: 100%; max-width: 560px; font-variant-numeric: tabular-nums; table-layout: fixed; }
@@ -76,7 +79,7 @@
 .chart .vw-zy { fill: var(--vw-y); fill-opacity: .13; }
 .chart .vw-zr { fill: var(--vw-r); fill-opacity: .10; }
 .chart .vw-pre { fill: var(--bg); fill-opacity: .72; }
-.chart .vw-pretext, .chart .vw-offtext { fill: var(--fg); }
+.chart .vw-pretext, .chart .vw-offtext { fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
 .vw-step { transition: d .6s var(--ease); }
 .vw-dot { stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .vw-dot-green { fill: var(--vw-g); } .vw-dot-yellow { fill: var(--vw-y); } .vw-dot-red { fill: var(--vw-r); }
@@ -105,6 +108,11 @@
   .vw-f { width: 100%; padding-top: 6px; }
   .vw .vw-ctl .threads.seg { gap: 6px 14px; }
   .vw-2x2 td:not(.mono) { font-size: 20px; }
+  .vw-2x2 { table-layout: auto; }
+  .vw-2x2 th, .vw-2x2 td { padding: 10px 8px 10px 0; vertical-align: middle; }
+  .vw-2x2 thead th { vertical-align: bottom; font-size: 10.5px; }
+  .vw-2x2 th:first-child, .vw-2x2 td:first-child { width: 4.5em; }
+  .vw-2x2 td.mono { font-size: 10.5px; line-height: 1.5; }
   .vw-mult th, .vw-mult td { padding-right: 14px; }
 }
 

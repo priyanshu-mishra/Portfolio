@@ -57,6 +57,8 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
 /* ── header: hairline rail, masked against the page so text never collides ── */
 header.bar { position: fixed; z-index: 6; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 18px clamp(20px, 4vw, 56px) 34px;
   background: linear-gradient(to bottom, var(--bg) 35%, transparent); transition: background .9s var(--ease); }
+/* inside a room the page scrolls under the header: keep it solid through the rail and the Now line */
+body:has(> main.room) header.bar { background: linear-gradient(to bottom, var(--bg) 72%, transparent); }
 header.bar a { text-decoration: none; } header.bar .who { font-weight: 500; padding-top: 10px; }
 .whowrap { display: flex; flex-direction: column; gap: 4px; }
 .back { color: var(--dim); transition: color .4s; } .back:hover { color: var(--fg); }

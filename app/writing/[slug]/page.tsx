@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { MDXContent } from '@content-collections/mdx/react';
 import { getNote, publishedNotes } from '@/lib/content';
 import { mdxComponents } from '@/components/mdx/components';
+import { MarginStacker } from '@/components/mdx/MarginStacker';
 import { RoomIntent } from '@/components/room/RoomIntent';
 import { site } from '@/content/site';
 
@@ -35,7 +36,7 @@ export default async function Note({ params }: PageProps<'/writing/[slug]'>) {
   return (
     <main className="room" data-world="about">
       <RoomIntent world="about" shape={4} />
-      <article className="tufte"><div className="flow">
+      <article className="tufte"><MarginStacker /><div className="flow">
         <header className="room-head">
           <p className="mono"><time dateTime={n.date}>{n.date}</time></p>
           <h1 className="d">{n.title}</h1>

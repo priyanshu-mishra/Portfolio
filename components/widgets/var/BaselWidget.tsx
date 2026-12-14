@@ -7,7 +7,7 @@ import { BASEL_WINDOW, baselExceptions, baselSummary, multiplier, zoneOf } from 
 import { VarControls, VarFrame, Widget, timeTicks } from './BacktestChart';
 import './var.css';
 
-const W = 640, H = 240, L = 30, R = 64, T = 12, B = 26;
+const W = 640, H = 240, L = 30, R = 82, T = 12, B = 26;
 const YMAX = 13;
 const ROWS: { label: string; ks: number[] }[] = [
   { label: '0–4', ks: [0, 1, 2, 3, 4] }, { label: '5', ks: [5] }, { label: '6', ks: [6] }, { label: '7', ks: [7] },
@@ -76,7 +76,7 @@ function Body({ d, method, level, win }: { d: VarSeries; method: Method; level: 
           {timeTicks(d, s, e).map(({ i, label }) => <text key={i} x={x(i)} y={H - 8} className="tick">{label}</text>)}
           {first > s && first < e && <rect x={L} y={T} width={x(first) - L} height={y(0) - T} className="vw-pre" />}
           {first > s && (
-            <text x={first < e ? (L + x(first)) / 2 : (L + W - R) / 2} y={T + 16} textAnchor="middle" className="tick vw-pretext">
+            <text x={first < e ? L + 6 : (L + W - R) / 2} y={T + 16} textAnchor={first < e ? 'start' : 'middle'} className="tick vw-pretext">
               {first < e ? 'no full year yet' : 'first 250 days: no full year of history'}
             </text>
           )}

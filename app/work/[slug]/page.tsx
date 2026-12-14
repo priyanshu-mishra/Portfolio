@@ -5,6 +5,7 @@ import { allProjects } from 'content-collections';
 import { MDXContent } from '@content-collections/mdx/react';
 import { getProject, relatedPlaces, relatedRooms, threadLabel } from '@/lib/content';
 import { mdxComponents } from '@/components/mdx/components';
+import { MarginStacker } from '@/components/mdx/MarginStacker';
 import { RoomIntent } from '@/components/room/RoomIntent';
 import { site } from '@/content/site';
 
@@ -39,7 +40,7 @@ export default async function Room({ params }: PageProps<'/work/[slug]'>) {
   return (
     <main className="room" data-world="work">
       <RoomIntent world="work" shape={2} proj={p.terrainIndex} />
-      <article className="tufte"><div className="flow">
+      <article className="tufte"><MarginStacker /><div className="flow">
         <header className="room-head">
           <p className="mono">Work · {String(p.order).padStart(2, '0')} · {p.label}</p>
           <h1 className="d">{p.title}</h1>
