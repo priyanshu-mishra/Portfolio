@@ -166,6 +166,12 @@ export function setProj(k: number) {
   emit('hud');
 }
 
+/** Set active Side room focus (all/music/bjj/teaching/photography). */
+export function setSideFocus(f: typeof live.sideFocus) {
+  live.sideFocus = f;
+  emit('hud');
+}
+
 /** Merge interactive Phase 4 district state and notify HUD listeners. */
 export function setWorkCtrl(patch: Partial<typeof live.workCtrl>) {
   Object.assign(live.workCtrl, patch);

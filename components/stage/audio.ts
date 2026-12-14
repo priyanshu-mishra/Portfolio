@@ -25,25 +25,34 @@ export function createAudio(src: string) {
   let el: HTMLAudioElement | null = null;
   let timer: number | null = null;
   let playing = false;
+  const muted = { bass: false, mid: false, high: false };
 
   function read() {
     analyser.getByteFrequencyData(bins);
-    live.bass = Math.min(1, band(20, 250) * 1.6);
-    live.mid = Math.min(1, band(250, 2000) * 1.8);
-    live.high = Math.min(1, band(2000, 8000) * 2.4);
+    live.bass = muted.bass ? 0 : Math.min(1, band(20, 250) * 1.6);
+    live.mid = muted.mid ? 0 : Math.min(1, band(250, 2000) * 1.8);
+    live.high = muted.high ? 0 : Math.min(1, band(2000, 8000) * 2.4);
   }
 
   function hit(n: number) {
+    const step = n % 3;
+    const isBass = step === 0;
+    const isMid = step === 1;
+    const isHigh = step === 2;
+    if ((isBass && muted.bass) || (isMid && muted.mid) || (isHigh && muted.high)) return;
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-    o.type = 'sine';
-    o.frequency.value = NOTES[(n * 2 + (n % 3)) % NOTES.length] * (n % 8 === 7 ? 0.5 : 1);
+    o.type = isBass ? 'triangle' : 'sine';
+    const mult = isBass ? 0.5 : isHigh ? 2 : 1;
+    o.frequency.value = NOTES[(n * 2 + (n % 3)) % NOTES.length] * mult;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.12, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.9);
+    g.gain.linearRampToValueAtTime(isHigh ? 0.07 : 0.12, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.85);
     o.connect(g).connect(analyser);
-    o.start(t); o.stop(t + 1);
-    live.beat = 1;
-    window.setTimeout(() => { live.beat = 0; }, 140);
+    o.start(t); o.stop(t + 0.95);
+    if (isBass) {
+      live.beat = 1;
+      window.setTimeout(() => { live.beat = 0; }, 140);
+    }
   }
 
   async function start() {
@@ -69,5 +78,9 @@ export function createAudio(src: string) {
     live.beat = 0; live.bass = 0; live.mid = 0; live.high = 0;
   }
 
-  return { start, stop, get playing() { return playing; }, close: () => { stop(); void ac.close(); } };
+  function setBand(b: 'bass' | 'mid' | 'high', enabled: boolean) {
+    muted[b] = !enabled;
+  }
+
+  return { start, stop, setBand, get playing() { return playing; }, close: () => { stop(); void ac.close(); } };
 }

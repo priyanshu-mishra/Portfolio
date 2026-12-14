@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { RoomIntent } from '@/components/room/RoomIntent';
 import { ContactSheet } from '@/components/room/ContactSheet';
-import { PlayButton } from '@/components/hub/PlayButton';
+import { SideMixer } from '@/components/room/SideMixer';
+import { PLACES } from '@/content/path';
 import { READING_ROOM_URL } from '@/content/side';
 import { audioSrc, site } from '@/content/site';
 
@@ -31,15 +33,25 @@ export default function Side() {
         <section id="photography" aria-labelledby="h-photo">
           <h2 id="h-photo">Photography</h2>
           <ContactSheet />
+          <p className="mono" style={{ marginTop: 22 }}>Path city plates · local Depth Anything V2 heightmaps driving the 3D globe dioramas.</p>
+          <ul className="sheet">
+            {PLACES.map((pl, i) => (
+              <li key={pl.id}>
+                <div className="frame">
+                  <Image src={`/depth/city-${pl.id}-color.webp`} alt={`${pl.name}, ${pl.country}`} fill sizes="(max-width: 860px) 50vw, 20vw" />
+                </div>
+                <span className="mono">{String(i + 1).padStart(2, '0')} · {pl.name} · {pl.when}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section id="music" aria-labelledby="h-music">
           <h2 id="h-music">Music</h2>
-          <p>The rings in the strip above listen: bass drives the inner rings, mids and highs the outer ones.</p>
-          <p className="play">
-            <PlayButton src={audioSrc} />{' '}
-            {!audioSrc && <span className="mono">Placeholder: a generated tone, not a recording.</span>}
-          </p>
+          <p>The rings and petals in the strip above listen: bass drives the inner rings, mids and highs the outer ones.</p>
+          <div className="play">
+            <SideMixer src={audioSrc} />
+          </div>
         </section>
 
         <section id="reading-room" aria-labelledby="h-read">
