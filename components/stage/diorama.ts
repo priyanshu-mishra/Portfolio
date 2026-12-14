@@ -64,48 +64,6 @@ void main() {
 }
 `;
 
-const plinthVert = /* glsl */ `
-uniform vec3 uCenter;
-uniform float uR;
-varying vec2 vPos;
-varying float vA;
-
-float hemisphere(vec3 mvPos) {
-  vec3 rel = mvPos - uCenter;
-  float r = max(length(rel), 1e-4);
-  vec3 n = rel / r;
-  vec3 toCam = -uCenter / max(length(uCenter), 1e-4);
-  float facing = dot(n, toCam);
-  float lim = -sqrt(max(0., 1. - (uR * uR) / (r * r)));
-  return smoothstep(lim - .02, lim + .12, facing);
-}
-
-void main() {
-  vPos = position.xy;
-  vec4 mv = modelViewMatrix * vec4(position, 1.);
-  vA = hemisphere(mv.xyz);
-  gl_Position = projectionMatrix * mv;
-}
-`;
-
-const plinthFrag = /* glsl */ `
-uniform vec3 uFlag0;
-uniform vec3 uFlag1;
-uniform vec3 uFlag2;
-uniform float uOpacity;
-varying vec2 vPos;
-varying float vA;
-
-void main() {
-  float ang = atan(vPos.y, vPos.x);
-  float s = (ang + 3.14159265) / 6.2831853;
-  vec3 col = s < 0.3333 ? uFlag0 : (s < 0.6666 ? uFlag1 : uFlag2);
-  float alpha = uOpacity * vA * 0.52;
-  if (alpha < 0.01) discard;
-  gl_FragColor = vec4(col, alpha);
-}
-`;
-
 export function createDiorama(parent: THREE.Object3D) {
   const group = new THREE.Group();
   parent.add(group);
@@ -138,30 +96,6 @@ export function createDiorama(parent: THREE.Object3D) {
   const pts = new THREE.Points(geo, mat);
   pts.frustumCulled = false;
   group.add(pts);
-
-  const plinthGeo = new THREE.RingGeometry(0.245, 0.275, 64);
-  const plinthU = {
-    uCenter: { value: new THREE.Vector3() },
-    uR: { value: GLOBE_R },
-    uFlag0: { value: new THREE.Color('#FF9933') },
-    uFlag1: { value: new THREE.Color('#FFFFFF') },
-    uFlag2: { value: new THREE.Color('#138808') },
-    uOpacity: { value: 0 },
-  };
-  const plinthMat = new THREE.ShaderMaterial({
-    uniforms: plinthU,
-    vertexShader: plinthVert,
-    fragmentShader: plinthFrag,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
-  });
-  const plinth = new THREE.Mesh(plinthGeo, plinthMat);
-  plinth.position.z = 0.002;
-  plinth.frustumCulled = false;
-  group.add(plinth);
 
   const cache = new Map<string, { positions: Float32Array; luma: Float32Array; colors: Float32Array }>();
   const zAxis = new THREE.Vector3(0, 0, 1);
@@ -244,20 +178,12 @@ export function createDiorama(parent: THREE.Object3D) {
     uniforms.uPx.value = px;
     uniforms.uOpacity.value = w1 * w1 * 0.72;
     uniforms.uFlag0.value.set(place.flag[0]);
-    plinthU.uCenter.value.copy(centerView);
-    plinthU.uR.value = radius;
-    plinthU.uFlag0.value.set(place.flag[0]);
-    plinthU.uFlag1.value.set(place.flag[1]);
-    plinthU.uFlag2.value.set(place.flag[2]);
-    plinthU.uOpacity.value = w1 * w1 * rise;
   }
 
   function dispose() {
     disposed = true;
     geo.dispose();
     mat.dispose();
-    plinthGeo.dispose();
-    plinthMat.dispose();
     parent.remove(group);
   }
 

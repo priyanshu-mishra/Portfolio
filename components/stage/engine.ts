@@ -11,6 +11,7 @@ import { exposeQa } from './qa';
 import { PLACES } from '@/content/path';
 import { LINE_HALF, onSphere } from './organism';
 import { createGlobe, subsolar } from './globe';
+import { flagSvg } from './flags';
 import { createConstellation } from './constellation';
 import { createCameraRig, introPose, INTRO_DIST } from './camera';
 import { sampleHero, sampleName, type NameSamples } from './intro';
@@ -70,6 +71,10 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   const pinLabel = document.createElement('div');
   pinLabel.className = 'pinlabel mono'; pinLabel.hidden = true; pinLabel.setAttribute('aria-hidden', 'true');
   document.body.appendChild(pinLabel);
+  const pinFlag = document.createElement('div');
+  pinFlag.className = 'pinflag'; pinFlag.hidden = true; pinFlag.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(pinFlag);
+  let lastFlagCity = -1;
   let ripX = 0, lastRipple = -9, t = 0, lastSplash = 0;
   const tmpC = new THREE.Color(), prevCamPos = new THREE.Vector3(), camDelta = new THREE.Vector3(), camVelTmp = new THREE.Vector2();
   let hasPrevCam = false;
@@ -305,6 +310,24 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     U.uPtr.value.set(live.ndcX, live.ndcY);
 
     S.globe.update(w[1], real, t, S.camera, width, height, reduced, U.uSun.value);
+    const showFlag = w[1] > 0.25 && room < 0.1 && !introRunning(live.intro.phase) && live.shotsMode !== 'legacy' && hoverPin !== live.city && S.globe.pinHemi(live.city) > 0.35;
+    if (showFlag) {
+      if (live.city !== lastFlagCity) {
+        lastFlagCity = live.city;
+        pinFlag.innerHTML = flagSvg(PLACES[live.city].country);
+      }
+      const fp = S.globe.pinScreen(live.city);
+      const fx = Math.max(8, Math.min(width - 28, fp.x + 11));
+      const fy = Math.max(8, Math.min(height - 20, fp.y - 14));
+      const hemi = S.globe.pinHemi(live.city);
+      const op = Math.max(0, Math.min(0.84, w[1] * w[1] * hemi * (1 - live.transit * 0.85) * 0.84));
+      pinFlag.hidden = op < 0.03;
+      pinFlag.style.opacity = op.toFixed(3);
+      pinFlag.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0)`;
+    } else {
+      pinFlag.hidden = true;
+      pinFlag.style.opacity = '0';
+    }
     S.constellation.update(w[0] * (1 - nameVis), t, S.camera, width, height, aspect);
     S.districts.update({
       dt, real, t, w2: w[2] * (1 - nameVis), room, px: live.px,
@@ -372,6 +395,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     gsap.ticker.remove(tick);
     window.clearInterval(sunTimer);
     pinLabel.remove();
+    pinFlag.remove();
     window.removeEventListener('resize', resize);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerdown', onDown);
