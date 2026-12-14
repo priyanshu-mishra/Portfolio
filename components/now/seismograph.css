@@ -1,0 +1,69 @@
+/* Seismograph (components/now/Seismograph.tsx): hairlines in the world's tokens, Geist Mono labels.
+   The SVG is drawn in CSS pixels, so every stroke here is a literal 1 px. */
+.sg { margin: 2.2em 0; padding: 0; position: relative; max-width: 100%; min-width: 0; }
+.sg-plot { position: relative; width: 100%; overflow: hidden; }
+.sg-svg { display: block; position: absolute; left: 0; top: 0; overflow: visible; shape-rendering: geometricPrecision; }
+
+.sg-base { stroke: var(--line); stroke-width: 1; }
+.sg-trace { fill: none; stroke: var(--fg); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.sg-tick { stroke: var(--dim); stroke-width: 1; opacity: .7; }
+.sg-ax { font: 400 10.5px/1 var(--mono); letter-spacing: .02em; fill: var(--dim); font-variant-numeric: tabular-nums; }
+.sg-mark { fill: none; stroke: var(--acc2, var(--acc)); stroke-width: 1; opacity: .85; }
+.sg-mark:hover { opacity: 1; stroke-width: 1.5; }
+
+/* the pen sweep: clip rects scale from the left edge (inline transforms during the reveal) */
+.sg-clip { transform-box: view-box; transform-origin: 0 0; }
+.sg:not([data-phase="done"]) .sg-clip { transform: scaleX(0); }
+
+.sg-bracket { fill: none; stroke: var(--dim); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .6; }
+.sg[data-phase="labels"] .sg-bracket, .sg[data-phase="done"] .sg-bracket { stroke-dashoffset: 0; }
+
+.sg-needle { opacity: 0; pointer-events: none; will-change: transform; }
+.sg-needle line { stroke: var(--acc2, var(--acc)); stroke-width: 1; }
+.sg-needle circle { fill: var(--acc2, var(--acc)); }
+.sg[data-phase="done"] .sg-needle { display: none; }
+
+/* labels and their leaders fade in after the second sweep, one after another */
+.sg-lead { fill: none; stroke: var(--dim); stroke-width: 1; opacity: 0; transition: opacity .5s var(--ease) calc(var(--i, 0) * 90ms); }
+.sg-labels { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; }
+.sg-lbl { position: absolute; display: block; margin: 0; white-space: nowrap; pointer-events: auto;
+  font: 400 10.5px/16px var(--mono); letter-spacing: 0; color: var(--dim); font-variant-numeric: tabular-nums;
+  opacity: 0; transform: translateY(3px); transition: opacity .5s var(--ease) calc(var(--i, 0) * 90ms), transform .5s var(--ease) calc(var(--i, 0) * 90ms); }
+.sg-lbl a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color .3s, text-decoration-color .3s; }
+.sg-lbl a:hover, .sg-lbl a:focus-visible { color: var(--acc); text-decoration-color: currentColor; }
+.sg-lbl a:focus-visible { outline: 1px solid var(--acc); outline-offset: 2px; }
+.sg[data-phase="labels"] .sg-lbl, .sg[data-phase="done"] .sg-lbl { opacity: 1; transform: none; }
+.sg[data-phase="labels"] .sg-lead, .sg[data-phase="done"] .sg-lead { opacity: .55; }
+/* a label stays reachable before the reveal: focusing it shows it */
+.sg-lbl:focus-within { opacity: 1; transform: none; }
+
+.sg-n { color: var(--dim); }
+
+.sg-cap { display: block; margin-top: 12px; font-size: 11.5px; line-height: 1.5; }
+.sg-cap span { display: inline; }
+
+.sg-data { margin-top: 10px; }
+.sg-data summary { cursor: pointer; font-size: 11.5px; width: max-content; }
+.sg-data summary:focus-visible { outline: 1px solid var(--acc); outline-offset: 3px; }
+.sg-data table { width: 100%; margin-top: 10px; border-collapse: collapse; font: 400 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+.sg-data caption { text-align: left; font-size: 11px; padding-bottom: 6px; }
+.sg-data th, .sg-data td { text-align: left; padding: 6px 10px 6px 0; border-top: 1px solid var(--line); font-weight: 400; white-space: nowrap; }
+.sg-data thead th { color: var(--dim); border-top: 0; }
+.sg-data tfoot th, .sg-data tfoot td { color: var(--fg); font-weight: 500; }
+.sg-data .num { text-align: right; padding-right: 0; }
+.sg-data a { color: var(--fg); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+@media (max-width: 420px) { .sg-data table { font-size: 11px; } .sg-data th, .sg-data td { padding-right: 6px; } .sg-data th[scope="row"] { white-space: normal; } }
+
+/* reduced motion (OS or palette): the final frame, no transitions */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .sg .sg-clip { transform: none !important; }
+  :root:not([data-motion="full"]) .sg .sg-bracket { stroke-dashoffset: 0; }
+  :root:not([data-motion="full"]) .sg .sg-lbl { opacity: 1; transform: none; transition: none; }
+  :root:not([data-motion="full"]) .sg .sg-lead { opacity: .55; transition: none; }
+  :root:not([data-motion="full"]) .sg .sg-needle { display: none; }
+}
+:root[data-motion="reduce"] .sg .sg-clip { transform: none !important; }
+:root[data-motion="reduce"] .sg .sg-bracket { stroke-dashoffset: 0; }
+:root[data-motion="reduce"] .sg .sg-lbl { opacity: 1; transform: none; transition: none; }
+:root[data-motion="reduce"] .sg .sg-lead { opacity: .55; transition: none; }
+:root[data-motion="reduce"] .sg .sg-needle { display: none; }

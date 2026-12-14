@@ -2,7 +2,6 @@ export const site = {
   name: 'Priyanshu Mishra',
   /** Canonical origin; metadataBase, sitemap and robots resolve against it. */
   url: 'https://priyanshumishra.com',
-  now: 'Currently: MSc FinTech @ Frankfurt School. Researching FLAP-D data-centre debt',
   github: 'https://github.com/priyanshu-mishra',
   linkedin: 'https://www.linkedin.com/in/priyanshu-mishra-/',
   /** Not supplied yet. While undefined, every email action is hidden. */

@@ -96,6 +96,9 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
                   <span>{r.title}</span><span className="mono">side</span>
                 </Command.Item>
               ))}
+              <Command.Item value="now lab notebook log dated versions" onSelect={() => goHref('/now')}>
+                <span>Now, lab notebook</span><span className="mono">page</span>
+              </Command.Item>
               <Command.Item value="colophon how this site is built" onSelect={() => goHref('/colophon')}>
                 <span>Colophon</span><span className="mono">page</span>
               </Command.Item>

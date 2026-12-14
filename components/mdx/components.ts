@@ -2,6 +2,10 @@ import { Sidenote } from './Sidenote';
 import { Figure } from './Figure';
 import { VarWidget } from '@/components/widgets/VarWidget';
 import { DscrWidget } from '@/components/widgets/DscrWidget';
+import { BacktestChart } from '@/components/widgets/var/BacktestChart';
+import { KupiecWidget } from '@/components/widgets/var/KupiecWidget';
+import { ChristoffersenWidget } from '@/components/widgets/var/ChristoffersenWidget';
+import { BaselWidget } from '@/components/widgets/var/BaselWidget';
 
-/** Everything an MDX room or note may use. */
-export const mdxComponents = { Sidenote, Figure, VarWidget, DscrWidget };
+/** Everything an MDX room or note may use. The VaR widgets fetch /data/aegis-var.json only when one mounts. */
+export const mdxComponents = { Sidenote, Figure, VarWidget, DscrWidget, BacktestChart, KupiecWidget, ChristoffersenWidget, BaselWidget };

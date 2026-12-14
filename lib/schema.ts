@@ -25,6 +25,8 @@ export const projectSchema = z.object({
   terrain: z.string().min(1),
   /** Index of the terrain shape in the particle shader (0..5). */
   terrainIndex: z.number().int().min(0).max(5),
+  /** Date (YYYY-MM-DD) the project went on the site; read by the return-visit line. */
+  added: z.iso.date().optional(),
   /** MDX body; the case-study room (Phase C). */
   content: z.string(),
 });

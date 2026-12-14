@@ -1,0 +1,25 @@
+/* /now: lab notebook. Reuses the tufte room; only the log grid and source labels are new. */
+.now-headline { font-family: var(--serif); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; margin: 0 0 18px; }
+.now-lines { list-style: none; padding: 0 !important; margin: 0; border-top: 1px solid var(--line); }
+.now-lines li { padding: 10px 0; margin: 0; border-bottom: 1px solid var(--line); }
+.now-src { display: block; margin-top: 2px; font-size: 11px; overflow-wrap: anywhere; }
+.now-meta .now-src { display: inline; font-size: inherit; }
+.now-src a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.now-src a:hover, .now-src a:focus-visible { color: var(--fg, currentColor); }
+
+.now-log, .now-versions { list-style: none; padding: 0 !important; margin: 0; border-top: 1px solid var(--line); }
+.now-log > li, .now-versions > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0; margin: 0; border-bottom: 1px solid var(--line); }
+.now-date { white-space: nowrap; padding-top: 3px; }
+.now-body { min-width: 0; }
+.now-body p { margin: 0; }
+.now-meta { margin-top: 4px !important; font-size: 11px; overflow-wrap: anywhere; }
+@media (min-width: 640px) {
+  .now-log > li, .now-versions > li { grid-template-columns: 9.5rem minmax(0, 1fr); gap: 20px; }
+}
+
+.now-earlier { margin: 40px 0 0; border-top: 1px solid var(--line); padding-top: 14px; }
+.now-earlier summary { cursor: pointer; font-family: var(--mono); font-size: 12.5px; color: var(--dim); }
+.now-earlier summary:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+.now-earlier .now-versions { margin-top: 14px; }
+.now-earlier .now-lines { margin-top: 8px; border-top: 0; }
+.now-earlier .now-lines li { border-bottom: 0; padding: 2px 0; }
