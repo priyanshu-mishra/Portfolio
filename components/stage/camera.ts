@@ -1,18 +1,21 @@
 import * as THREE from 'three';
 import { PLACES } from '@/content/path';
 import { live } from './bridge';
+import { makeCurve, springV3, trackAt, type Curve, type V3 } from './spline';
+import { parseShots, type Shots } from './shots';
+import shotsJson from './shots.json';
 
 const rad = THREE.MathUtils.degToRad;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** Camera keyframes per shape (prototype v3, cinematic): position, look-at, field of view; rig pose [x, y, rotX, rotY]. */
-export const KEY = [
-  { cam: [0, 0, 6.2], look: [0, 0, 0], fov: 38, rig: [1.3, 0, 0.15, 0] }, // left edge drifts behind the hero veil
-  { cam: [0, 0.25, 4.7], look: [0.45, 0, 0], fov: 32, rig: [1.25, 0, 0, 0] },
-  { cam: [-1.3, 1.25, 3.9], look: [1.5, -0.55, -0.2], fov: 50, rig: [1.3, -0.85, 0.06, -0.35] },
-  { cam: [0, 0.2, 6.0], look: [0, 0, 0], fov: 34, rig: [-2.1, 0, 1.0, 0] },
-  { cam: [0, 0, 7.4], look: [0, 0, 0], fov: 38, rig: [0, -1.15, 0, 0] },
-] as const;
+/** The shots the camera flies through (data: shots.json; the director can replace them live). */
+const BUILT_IN: Shots = parseShots(shotsJson);
+
+/** Camera keyframes per shape (prototype v3, cinematic): position, look-at, field of view; rig pose [x, y, rotX, rotY]. Derived from the integer knots in shots.json. */
+export const KEY = [0, 1, 2, 3, 4].map((p) => {
+  const k = BUILT_IN.knots.find((n) => n.p === p)!;
+  return { cam: k.cam, look: k.look, fov: k.lens.fov, rig: k.rig };
+}) as readonly { cam: V3; look: V3; fov: number; rig: [number, number, number, number] }[];
 
 /**
  * The opening pose: close in, square to a plane through `look` at distance INTRO_DIST, no roll.
@@ -55,7 +58,30 @@ function roomPose(shape: number, proj: number, t: number, hubYaw: number, reduce
   return { cam: [0, 0, 7.4], look: [0, 0, 0], fov: 38, rx: 0, ry: 0 };
 }
 
+/** Critically damped follow rate of the camera position and look-at (per second). */
+const SPRING_OMEGA = 7;
+
 export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Group) {
+  // ?camera=linear: straight-line interpolation and the old first-order lerp (today's behaviour exactly)
+  const legacy = typeof location !== 'undefined' && new URLSearchParams(location.search).get('camera') === 'linear';
+  let shots: Shots = BUILT_IN;
+  let ps: number[] = [], rigVals: number[][] = [], lensVals: number[][] = [];
+  let camCurve!: Curve, lookCurve!: Curve;
+  const scrub: { p: number | null } = { p: null };
+  const rigNow = [0, 0, 0, 0], lensNow = [38, 0, 0.6, 0], pathTmp: V3 = [0, 0, 0], lookTmp: V3 = [0, 0, 0];
+  const camVel = new THREE.Vector3(), lookVel = new THREE.Vector3();
+  function setShots(s: Shots) {
+    shots = s;
+    ps = s.knots.map((k) => k.p);
+    rigVals = s.knots.map((k) => [...k.rig]);
+    lensVals = s.knots.map((k) => [k.lens.fov, k.lens.roll, k.lens.dof, k.lens.focusBias]);
+    const mode = legacy ? 'linear' : s.interp;
+    camCurve = makeCurve(s.knots.map((k) => k.cam), ps, mode, s.alpha, s.tension);
+    lookCurve = makeCurve(s.knots.map((k) => k.look), ps, mode, s.alpha, s.tension);
+  }
+  /** The one place the rig pose is read: feeds both the rig rotation/position and the exact city solve. */
+  const rigAt = (p: number) => trackAt(ps, rigVals, p, rigNow);
+  setShots(BUILT_IN);
   const roomPos = new THREE.Vector3(), roomLook = new THREE.Vector3();
   const camPos = new THREE.Vector3(0, 0, 6.2), camLook = new THREE.Vector3();
   const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3(), home = new THREE.Vector3(), off = new THREE.Vector3(), rigWorld = new THREE.Vector3();
@@ -63,9 +89,12 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
   let fovNow = camera.fov;
   let spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, dragging = false, lastCity = live.city;
 
-  function update({ dt, real, t, p, w, sv, reduced, room }: FrameInput) {
+  function update({ dt, real, t, p: pIn, w, sv, reduced, room }: FrameInput) {
     const [w0, w1, w2, w3] = w;
-    const i = Math.min(Math.floor(p), 3), f = Math.min(p, 4) - i, A = KEY[i], B = KEY[i + 1];
+    const p = scrub.p ?? pIn;
+    // raw 0..4 world segment for the dolly-zoom and world weights (not the sub-knots)
+    const f = Math.min(p, 4) - Math.min(Math.floor(p), 3);
+    const rg = rigAt(p), rg0 = rg[0], rg1 = rg[1], rg2 = rg[2], rg3 = rg[3];
     const k = 1 - Math.exp(-4.5 * real);
     const cine = reduced ? 0.18 : 1;                       // calm keyframes under reduced motion
     const wide = live.wide;
@@ -85,16 +114,16 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     const near = rad(place.lat) - Math.asin(Math.max(-1, Math.min(1, toCam.y)));
     const a = Math.abs(wrap(phi + spread - near)) < Math.abs(wrap(phi - spread - near)) ? phi + spread : phi - spread;
     const vz = -toCam.y * Math.sin(a) + toCam.z * Math.cos(a);
-    const cityRx = wrap(a) - lerp(A.rig[2], B.rig[2], f);
-    const cityRy = wrap(Math.atan2(toCam.x, vz) - rad(place.lon) - lerp(A.rig[3], B.rig[3], f));
+    const cityRx = wrap(a) - rg2;
+    const cityRy = wrap(Math.atan2(toCam.x, vz) - rad(place.lon) - rg3);
     const proj = live.proj;
     const parallax = 1 - 0.75 * w1; // keep the pointer from sliding the pin away from the city
-    let rx = lerp(A.rig[2], B.rig[2], f) + w1 * cityRx + w1 * dragPitch
+    let rx = rg2 + w1 * cityRx + w1 * dragPitch
       + w3 * cine * lerp(0.5, -0.18, live.sideT) + live.py * 0.1 * parallax;
-    let ry = lerp(A.rig[3], B.rig[3], f) + spin * (1 - w1) + w1 * cityRy + w1 * dragYaw
+    let ry = rg3 + spin * (1 - w1) + w1 * cityRy + w1 * dragYaw
       + w2 * cine * (proj >= 0 ? PROJ_YAW[proj] + 0.35 : Math.sin(t * 0.12) * 0.09) + live.px * 0.16 * parallax;
-    let rigX = wide ? lerp(A.rig[0], B.rig[0], f) : 0;
-    let rigY = wide ? lerp(A.rig[1], B.rig[1], f) : p > 3.5 ? -0.9 : 1.15;
+    let rigX = wide ? rg0 : 0;
+    let rigY = wide ? rg1 : p > 3.5 ? -0.9 : 1.15;
     const R = room > 0 ? roomPose(live.roomShape, proj, t, ry, reduced) : null;
     if (R) {
       rx = lerp(rx, R.rx, room);
@@ -109,14 +138,17 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     rig.scale.setScalar(wide ? 1 : 0.82);
 
     // blend keyframes, then add the moves that make it feel flown, not placed
-    goalPos.set(lerp(A.cam[0], B.cam[0], f), lerp(A.cam[1], B.cam[1], f), lerp(A.cam[2], B.cam[2], f));
-    goalLook.set(lerp(A.look[0], B.look[0], f), lerp(A.look[1], B.look[1], f), lerp(A.look[2], B.look[2], f));
+    camCurve.at(p, pathTmp); lookCurve.at(p, lookTmp);
+    goalPos.set(pathTmp[0], pathTmp[1], pathTmp[2]);
+    goalLook.set(lookTmp[0], lookTmp[1], lookTmp[2]);
+    const lens = trackAt(ps, lensVals, p, lensNow);
 
     // Path: long-haul flights lift into orbit with a bank, then push in low on arrival
     const T = live.transit, H = live.haul, arrive = Math.sin(Math.PI * T) * (1 - T);
     goalPos.z += w1 * (H * (3.0 * T * T - 0.55 * arrive) + (1 - H) * 0.8 * T * T);
     goalPos.y += w1 * H * (0.9 * T * T - 0.25 * arrive);
     let rollGoal = reduced ? 0 : w1 * live.bank * H * 0.12 * Math.sin(Math.PI * T);
+    if (lens[1] !== 0) rollGoal += lens[1] * cine * (1 - room);
 
     // Work: idle sway (halved), skim lower when a project is selected
     goalPos.x += w2 * Math.sin(t * 0.25) * 0.175;
@@ -135,7 +167,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     }
 
     // field of view, with a dolly-zoom through each world transition that settles as the next form locks
-    const fovBase = lerp(lerp(38, lerp(A.fov, B.fov, f), cine), R ? R.fov : 38, room);
+    const fovBase = lerp(lerp(38, lens[0], cine), R ? R.fov : 38, room);
     let fov = fovBase;
     if (!reduced) {
       const m = Math.sin(Math.PI * f) * (1 - room);
@@ -149,8 +181,14 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
       rollGoal += Math.max(-1, Math.min(1, sv / 3000)) * rad(2) * (1 - room);
     }
 
-    const kc = reduced ? 1 : k * 0.8;
-    camPos.lerp(goalPos, kc); camLook.lerp(goalLook, kc);
+    if (legacy) {
+      const kc = reduced ? 1 : k * 0.8;
+      camPos.lerp(goalPos, kc); camLook.lerp(goalLook, kc);
+    } else if (reduced) {
+      camPos.copy(goalPos); camLook.copy(goalLook); camVel.set(0, 0, 0); lookVel.set(0, 0, 0);
+    } else {
+      springV3(camPos, camVel, goalPos, SPRING_OMEGA, real); springV3(camLook, lookVel, goalLook, SPRING_OMEGA, real);
+    }
     roll += (rollGoal - roll) * (reduced ? 1 : k);
     fovNow += (fov - fovNow) * (reduced ? 1 : k);
 
@@ -172,8 +210,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     if (Math.abs(camera.fov - fovOut) > 0.001) { camera.fov = fovOut; camera.updateProjectionMatrix(); }
 
     rig.getWorldPosition(rigWorld);
-    // P2 owns lens keyframes; today's lens is constant
-    return { subject: outPos.distanceTo(rigWorld), dof: reduced ? 0.3 : 0.6, focusBias: 0 };
+    return { subject: outPos.distanceTo(rigWorld), dof: reduced ? 0.3 : lens[2], focusBias: lens[3] };
   }
 
   return {
@@ -182,5 +219,17 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     dragBy(dx: number, dy: number) { dragYaw += dx * 0.006; dragPitch = Math.max(-0.7, Math.min(0.7, dragPitch + dy * 0.004)); },
     dragEnd() { dragging = false; },
     resetDrag() { dragYaw = 0; dragPitch = 0; },
+    shots: { get: () => shots, set: setShots },
+    /** Director: a number overrides the scroll position the camera follows; null hands control back. */
+    scrub,
+    /** n camera positions (xyz triples) sampled evenly in p over the whole path, before lifts, sway and the spring. */
+    pathSamples(n: number): Float32Array {
+      const out = new Float32Array(n * 3), lo = ps[0], hi = ps[ps.length - 1];
+      for (let j = 0; j < n; j++) {
+        camCurve.at(n > 1 ? lo + ((hi - lo) * j) / (n - 1) : lo, pathTmp);
+        out[j * 3] = pathTmp[0]; out[j * 3 + 1] = pathTmp[1]; out[j * 3 + 2] = pathTmp[2];
+      }
+      return out;
+    },
   };
 }
