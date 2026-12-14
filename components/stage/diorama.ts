@@ -1,0 +1,160 @@
+/**
+ * Shot 4: City particle dioramas rising tangent to the active pin on arrival (Phase 3 P1).
+ * Uses `loadDepthAsset('city-' + id)` when real photos are supplied, falling back cleanly
+ * to `proceduralRelief('city', id)` through the same `sampleDepth()` contract.
+ */
+import * as THREE from 'three';
+import { PLACES } from '@/content/path';
+import { live } from './bridge';
+import { loadDepthAsset, proceduralRelief, sampleDepth } from './depth';
+import { GLOBE_R, onSphere } from './organism';
+
+const D_COUNT = 2600;
+const D_SCALE_XY = 0.24;
+const D_HEIGHT = 0.22;
+
+const dioramaVert = /* glsl */ `
+attribute float aLuma;
+uniform vec3 uCenter;
+uniform float uR;
+uniform float uRise;
+uniform float uPx;
+varying float vA;
+varying float vLuma;
+
+float hemisphere(vec3 mvPos) {
+  vec3 rel = mvPos - uCenter;
+  float r = max(length(rel), 1e-4);
+  vec3 n = rel / r;
+  vec3 toCam = -uCenter / max(length(uCenter), 1e-4);
+  float facing = dot(n, toCam);
+  float lim = -sqrt(max(0., 1. - (uR * uR) / (r * r)));
+  return smoothstep(lim - .02, lim + .12, facing);
+}
+
+void main() {
+  vec3 local = vec3(position.x, position.y, max(0., position.z) * uRise);
+  vec4 mv = modelViewMatrix * vec4(local, 1.);
+  vA = hemisphere(mv.xyz) * uRise;
+  vLuma = aLuma;
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp((2.1 + 1.8 * aLuma) * uPx / max(-mv.z * 0.22, 0.5), 1.0, 5.5);
+}
+`;
+
+const dioramaFrag = /* glsl */ `
+uniform float uOpacity;
+varying float vA;
+varying float vLuma;
+
+void main() {
+  float d = length(gl_PointCoord - .5);
+  float mask = 1. - smoothstep(.28, .5, d);
+  float alpha = uOpacity * vA * mask * (.45 + .55 * vLuma);
+  if (alpha < .01) discard;
+  vec3 col = mix(vec3(.62, .72, 1.), vec3(1., .96, .88), vLuma);
+  gl_FragColor = vec4(col, alpha);
+}
+`;
+
+export function createDiorama(parent: THREE.Object3D) {
+  const group = new THREE.Group();
+  parent.add(group);
+
+  const geo = new THREE.BufferGeometry();
+  const posAttr = new THREE.BufferAttribute(new Float32Array(D_COUNT * 3), 3);
+  const lumaAttr = new THREE.BufferAttribute(new Float32Array(D_COUNT), 1);
+  geo.setAttribute('position', posAttr);
+  geo.setAttribute('aLuma', lumaAttr);
+
+  const uniforms = {
+    uCenter: { value: new THREE.Vector3() },
+    uR: { value: GLOBE_R },
+    uRise: { value: 0 },
+    uPx: { value: 1 },
+    uOpacity: { value: 0 },
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: dioramaVert,
+    fragmentShader: dioramaFrag,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  group.add(pts);
+
+  const cache = new Map<string, { positions: Float32Array; luma: Float32Array }>();
+  const zAxis = new THREE.Vector3(0, 0, 1);
+  const normal = new THREE.Vector3();
+  let lastCity = -1;
+  let rise = 0;
+  let disposed = false;
+
+  function applySample(id: string) {
+    let sample = cache.get(id);
+    if (!sample) {
+      const rel = proceduralRelief('city', id, 84, 84);
+      sample = sampleDepth(null, rel.depth, rel.width, rel.height, D_COUNT, {
+        scaleX: D_SCALE_XY, scaleY: D_SCALE_XY, depthScale: D_HEIGHT, jitter: 0.7, seed: `diorama:${id}`,
+      });
+      // Shift z so base sits at 0 and towers rise outward along +Z
+      for (let i = 0; i < D_COUNT; i++) sample.positions[i * 3 + 2] += D_HEIGHT * 0.5;
+      cache.set(id, sample);
+      loadDepthAsset(`city-${id}`).then((asset) => {
+        if (!asset || disposed) return;
+        const real = sampleDepth(asset.color, asset.depth, asset.width, asset.height, D_COUNT, {
+          scaleX: D_SCALE_XY, scaleY: D_SCALE_XY, depthScale: D_HEIGHT, jitter: 0.6, seed: `diorama-real:${id}`,
+        });
+        for (let i = 0; i < D_COUNT; i++) real.positions[i * 3 + 2] += D_HEIGHT * 0.5;
+        cache.set(id, real);
+        if (PLACES[lastCity]?.id === id) {
+          posAttr.copyArray(real.positions).needsUpdate = true;
+          lumaAttr.copyArray(real.luma).needsUpdate = true;
+        }
+      });
+    }
+    posAttr.copyArray(sample.positions).needsUpdate = true;
+    lumaAttr.copyArray(sample.luma).needsUpdate = true;
+  }
+
+  function update(w1: number, dt: number, centerView: THREE.Vector3, radius: number, px: number, reduced: boolean, enabled: boolean) {
+    if (!enabled || w1 <= 0.002) {
+      group.visible = false;
+      rise = 0;
+      return;
+    }
+    const cityIdx = live.city;
+    const place = PLACES[cityIdx];
+    if (!place) { group.visible = false; return; }
+    if (cityIdx !== lastCity) {
+      lastCity = cityIdx;
+      const [x, y, z] = onSphere(place.lat, place.lon, GLOBE_R * 1.006);
+      group.position.set(x, y, z);
+      normal.set(x, y, z).normalize();
+      group.quaternion.setFromUnitVectors(zAxis, normal);
+      applySample(place.id);
+      if (!reduced) rise = 0;
+    }
+    const want = w1 > 0.5 && live.transit < 0.35 ? 1 : 0;
+    rise = reduced ? want : rise + (want - rise) * (1 - Math.exp(-3.2 * dt));
+    group.visible = rise > 0.01;
+    uniforms.uCenter.value.copy(centerView);
+    uniforms.uR.value = radius;
+    uniforms.uRise.value = rise;
+    uniforms.uPx.value = px;
+    uniforms.uOpacity.value = w1 * w1 * 0.72;
+  }
+
+  function dispose() {
+    disposed = true;
+    geo.dispose();
+    mat.dispose();
+    parent.remove(group);
+  }
+
+  return { update, dispose };
+}

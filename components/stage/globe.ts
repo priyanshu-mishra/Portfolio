@@ -3,6 +3,7 @@ import { PLACES, ROUTE_IDS, ROUTE_STOP, placeIndex, placeThreads } from '@/conte
 import { GLOBE_R, onSphere } from './organism';
 import { dashedFrag, lineFrag, orbitVert, routeVert } from './shaders/globe-lines';
 import { live } from './bridge';
+import { createDiorama } from './diorama';
 
 const v3 = (lat: number, lon: number, r = GLOBE_R) => new THREE.Vector3(...onSphere(lat, lon, r));
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -102,6 +103,7 @@ export function createGlobe(parent: THREE.Object3D) {
   const runnerMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false }));
   const runner = new THREE.Mesh(track(new THREE.SphereGeometry(0.022, 12, 12)), runnerMat);
   group.add(runner);
+  const diorama = track(createDiorama(group));
 
   const tmp = new THREE.Vector3(), center = new THREE.Vector3(), camPos = new THREE.Vector3(), worldScale = new THREE.Vector3();
   let draw = 0;
@@ -109,7 +111,7 @@ export function createGlobe(parent: THREE.Object3D) {
   /** Per frame. w1 is the globe's world weight; dt in seconds; t is scene time. */
   function update(w1: number, dt: number, t: number, camera: THREE.PerspectiveCamera, width: number, height: number, reduced: boolean) {
     group.visible = w1 > 0.002;
-    if (!group.visible) { draw = 0; return; }
+    if (!group.visible) { draw = 0; diorama.update(0, dt, center, GLOBE_R, 1, reduced, false); return; }
     const vis = w1 * w1;
     group.updateWorldMatrix(true, false);
     group.getWorldPosition(center);
@@ -157,6 +159,9 @@ export function createGlobe(parent: THREE.Object3D) {
       const rh = smooth(-0.05, 0.25, tmp.clone().sub(center).normalize().dot(camPos.clone().sub(tmp).normalize()));
       runnerMat.opacity = vis * 0.9 * Math.max(rh, 0.15);
     } else runnerMat.opacity = 0;
+
+    const px = (Math.min(window.devicePixelRatio || 1, 2) * height) / 900;
+    diorama.update(w1, dt, centerView, R, px, reduced, live.shotsMode !== 'legacy');
   }
 
   /** Screen-space picking: nearest front-facing pin within `radius` px. */

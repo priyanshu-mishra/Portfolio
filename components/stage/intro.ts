@@ -4,6 +4,8 @@
  * per sample on a plane facing the intro camera, so the particles cover the SVG name pixel for pixel.
  */
 import { N } from './organism';
+import { live } from './bridge';
+import { proceduralRelief, sampleDepth } from './depth';
 
 export interface IntroPoseLike { pos: readonly [number, number, number]; look: readonly [number, number, number]; fov: number }
 export interface NameSamples {
@@ -63,6 +65,13 @@ export async function sampleName(width: number, height: number, pose: IntroPoseL
   const ox = cx - bw / 2, oy = base - top;
 
   const name = new Float32Array(count * 3), from = new Float32Array(count * 3), uv = new Float32Array(count * 2);
+  const useRelief = live.shotsMode !== 'legacy';
+  const relief = useRelief ? proceduralRelief('portrait', 'shot0', 96, 96) : null;
+  const sampled = relief
+    ? sampleDepth(null, relief.depth, relief.width, relief.height, count, {
+      scaleX: 1.08, scaleY: 1.18, depthScale: 0.75, jitter: 0.8, seed: 'shot0-portrait',
+    })
+    : null;
   for (let i = 0; i < count; i++) {
     const k = ink[(Math.random() * ink.length) | 0];
     const jx = (k % bw) + Math.random(), jy = Math.floor(k / bw) + Math.random();
@@ -72,11 +81,18 @@ export async function sampleName(width: number, height: number, pose: IntroPoseL
     const a = nx * D * th * aspect, b = ny * D * th;
     const X = px + fx * D + rx * a + ux * b, Y = py + fy * D + uy * b, Z = pz + fz * D + rz * a + uz * b;
     name[i * 3] = X; name[i * 3 + 1] = Y; name[i * 3 + 2] = Z;
-    // scattered start: a loose cloud around the letters, in depth as well
-    const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u), r = 0.35 + 1.5 * Math.pow(Math.random(), 1.3);
-    from[i * 3] = X + r * s * Math.cos(t) * 1.3;
-    from[i * 3 + 1] = Y + r * u * 0.7;
-    from[i * 3 + 2] = Z + Math.max(-1.2, Math.min(0.9, r * s * Math.sin(t)));
+    if (sampled) {
+      const rx0 = sampled.positions[i * 3], ry0 = sampled.positions[i * 3 + 1], rz0 = sampled.positions[i * 3 + 2];
+      from[i * 3] = px + fx * D + rx * rx0 + ux * ry0 - fx * rz0;
+      from[i * 3 + 1] = py + fy * D + uy * ry0 - fy * rz0;
+      from[i * 3 + 2] = pz + fz * D + rz * rx0 + uz * ry0 - fz * rz0;
+    } else {
+      // scattered start: a loose cloud around the letters, in depth as well
+      const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u), r = 0.35 + 1.5 * Math.pow(Math.random(), 1.3);
+      from[i * 3] = X + r * s * Math.cos(t) * 1.3;
+      from[i * 3 + 1] = Y + r * u * 0.7;
+      from[i * 3 + 2] = Z + Math.max(-1.2, Math.min(0.9, r * s * Math.sin(t)));
+    }
   }
   return { name, from, uv, inkPerParticle: ink.length / count };
 }
