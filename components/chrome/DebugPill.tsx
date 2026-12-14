@@ -25,7 +25,7 @@ export function DebugPill() {
       if (!el) return;
       const D = live.debug;
       el.textContent = live.running
-        ? `${f(D.fps, 0)} fps · ${D.particles.toLocaleString('en-GB')} particles · uP ${f(live.p)} · focus ${f(D.focus)} · cam ${f(D.cx)} ${f(D.cy)} ${f(D.cz)}`
+        ? `${f(D.fps, 0)} fps · ${live.engine} · tier ${live.tier} · ${D.particles.toLocaleString('en-GB')} particles · uP ${f(live.p)} · focus ${f(D.focus)} · cam ${f(D.cx)} ${f(D.cy)} ${f(D.cz)}`
         : 'WebGL off · type and colour only';
     };
     write();

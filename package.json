@@ -13,7 +13,10 @@
     "snapshot:var": "node scripts/snapshot-var.mjs",
     "snapshot": "npm run snapshot:activity && npm run snapshot:var",
     "check:now": "node scripts/check-now.mjs",
-    "check:var": "node scripts/check-var.mjs"
+    "check:var": "node scripts/check-var.mjs",
+    "qa:stage": "node scripts/qa-stage.mjs",
+    "perf:stage": "node scripts/perf-stage.mjs",
+    "check:camera": "node --experimental-strip-types scripts/check-camera.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -37,6 +40,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright": "1.66.0-alpha-2026-12-10",
     "tailwindcss": "4.3.3",
     "typescript": "^6.0.3"
   }

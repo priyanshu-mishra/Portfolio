@@ -24,6 +24,9 @@ export type IntroPhase = 'off' | 'wait' | 'gather' | 'hold' | 'fly' | 'land' | '
 /** Phases in which the stage is drawing the opening sequence. */
 export const introRunning = (p: IntroPhase) => p === 'gather' || p === 'hold' || p === 'fly' || p === 'land' || p === 'settle';
 
+/** Which particle body is running: the original vertex-shader path, or the GPU simulation. */
+export type EngineKind = 'classic' | 'sim';
+
 export const live = {
   mode: 'hub' as Mode,
   world: 'about' as World,
@@ -68,7 +71,11 @@ export const live = {
   /** Work world colours; switched from the palette. */
   palette: 'apex' as WorkPaletteId,
   /** Telemetry for the debug pill; written by the frame loop only while `on`. */
-  debug: { on: false, fps: 0, focus: 0, cx: 0, cy: 0, cz: 0, particles: 0 },
+  debug: { on: false, fps: 0, focus: 0, cx: 0, cy: 0, cz: 0, particles: 0, engine: 'classic' as EngineKind, tier: 0, gpuMs: 0 },
+  /** Decided once at startup by chooseEngine(); written by the engine. */
+  engine: 'classic' as EngineKind,
+  /** 0 = classic; 1..4 = sim tiers. */
+  tier: 0 as 0 | 1 | 2 | 3 | 4,
   /** Opening sequence: phase, and the camera's weight on the intro pose (1 at the name, 0 at KEY[0]). */
   intro: { phase: 'off' as IntroPhase, cam: 0 },
 };
@@ -83,6 +90,34 @@ export function splashAt(x01: number) {
   if (live.reduced || live.mode !== 'room' || !live.running) return;
   splash.x = Math.max(0, Math.min(1, x01));
   splash.seq++;
+  verb('splash', { x01: splash.x });
+}
+
+// ── particle grammar ──
+export type EventVerb = 'gather' | 'splash' | 'scan';
+export type LevelVerb = 'drift' | 'melt' | 'swarm' | 'trails' | 'links';
+export interface VerbEvent {
+  verb: EventVerb; seq: number; at: [number, number, number]; x01?: number;
+  strength: number; duration: number; axis?: [number, number, number]; /** performance.now() */ t0: number;
+}
+export const grammar: { seq: number; events: VerbEvent[]; level: Record<LevelVerb, number> } = {
+  seq: 0, events: [], level: { drift: 0, melt: 0, swarm: 0, trails: 0, links: 0 },
+};
+/** Fire an event verb. No-op under reduced motion or with no WebGL. Newest event last; the last 4 are kept. */
+export function verb(v: EventVerb, o: { at?: [number, number, number]; x01?: number; strength?: number; duration?: number; axis?: [number, number, number] } = {}) {
+  if (live.reduced || !live.running) return;
+  const ev: VerbEvent = {
+    verb: v, seq: ++grammar.seq, at: o.at ?? [0, 0, 0], x01: o.x01, strength: o.strength ?? 1,
+    duration: o.duration ?? (v === 'scan' ? 1.6 : v === 'gather' ? 1.2 : 1), axis: o.axis, t0: performance.now(),
+  };
+  grammar.events.push(ev);
+  if (grammar.events.length > 4) grammar.events.shift();
+}
+/** Set a level verb, 0..1. No-op under reduced motion or with no WebGL. swarm/trails/links are accepted but not yet implemented. */
+export function setVerb(v: LevelVerb, level01: number) {
+  if (live.reduced || !live.running) return;
+  grammar.level[v] = Math.max(0, Math.min(1, level01));
+  if (process.env.NODE_ENV !== 'production' && (v === 'swarm' || v === 'trails' || v === 'links')) console.debug(`[stage] verb "${v}" is not implemented yet`);
 }
 
 type Events = {

@@ -1,0 +1,66 @@
+/**
+ * The particle body: one seam between the engine and how the particles are moved.
+ * classic: today's vertex-shader path (targets as attributes, motion computed per vertex); step() is a no-op.
+ * sim: GPU ping-pong simulation (components/stage/sim). The engine only ever sees this interface, and both
+ * bodies expose the same frozen uniform names, so engine.ts keeps writing `body.uniforms.*`.
+ */
+import * as THREE from 'three';
+import type { EngineKind } from './bridge';
+import { buildGeometry, buildMaterial, N } from './organism';
+
+/** Stage C: flip this one line to 'sim' once QA and perf pass on both engines. */
+export const DEFAULT_ENGINE: EngineKind = 'classic';
+
+export interface FrameStep { dt: number; real: number; t: number; reduced: boolean; introRunning: boolean; additive: boolean }
+
+export interface Body {
+  kind: EngineKind;
+  points: THREE.Points; geo: THREE.BufferGeometry; material: THREE.ShaderMaterial;
+  uniforms: ReturnType<typeof buildMaterial>['uniforms'] & Record<string, THREE.IUniform>;
+  capacity: number; count: number; tier: 0 | 1 | 2 | 3 | 4;
+  /** p0 targets (the shell shape), for the constellation. */
+  shell: Float32Array;
+  /** Advance the body before render. classic: no-op. */
+  step(renderer: THREE.WebGLRenderer, f: FrameStep): void;
+  dispose(): void;
+}
+
+const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+/**
+ * Decided once at startup, in order: URL ?engine, sessionStorage demotion, software renderer,
+ * missing capabilities, DEFAULT_ENGINE. The software-renderer check is the one allowed UA-style exception.
+ */
+export function chooseEngine(renderer: THREE.WebGLRenderer): EngineKind {
+  try {
+    const q = new URLSearchParams(location.search).get('engine');
+    if (q === 'classic' || q === 'sim') return q;
+  } catch { /* no location */ }
+  try { if (sessionStorage.getItem('engine') === 'classic') return 'classic'; } catch { /* storage blocked */ }
+  const gl = renderer.getContext();
+  try {
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    if (SOFTWARE_GL.test(name)) return 'classic';
+  } catch { /* unknown renderer */ }
+  try {
+    if (!renderer.capabilities.isWebGL2) return 'classic';
+    if (!gl.getExtension('EXT_color_buffer_float')) return 'classic';
+    if ((gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) as number) < 4) return 'classic';
+  } catch { return 'classic'; }
+  return DEFAULT_ENGINE;
+}
+
+/** Wraps organism.buildGeometry / buildMaterial unchanged. */
+export function createClassicBody(): Body {
+  const { geo, shell } = buildGeometry();
+  const { material, uniforms } = buildMaterial();
+  const points = new THREE.Points(geo, material);
+  points.frustumCulled = false;
+  return {
+    kind: 'classic', points, geo, material, uniforms,
+    capacity: N, count: N, tier: 0, shell,
+    step() { /* the vertex shader does everything */ },
+    dispose() { geo.dispose(); material.dispose(); },
+  };
+}
