@@ -50,7 +50,7 @@ void main() {
 `;
 
 export function createAtmosphere(parent: THREE.Object3D) {
-  const geo = new THREE.SphereGeometry(GLOBE_R * 1.075, 48, 36);
+  const geo = new THREE.SphereGeometry(GLOBE_R * 1.05, 48, 36);
   const uniforms = {
     uSun: { value: new THREE.Vector3(1, 0, 0) },
     uOpacity: { value: 0 },

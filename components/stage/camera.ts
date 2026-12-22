@@ -134,7 +134,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
       + (poseX * wf - 0.15 * w0 - w3) + w3 * cine * lerp(0.14, -0.1, live.sideT) + live.py * 0.1 * parallax;
     let ry = rg3 + turn * wf + w1 * (cityRy + frankfurtOrbit) + w1 * dragYaw
       + w2 * cine * (proj >= 0 ? PROJ_YAW[proj] + 0.35 : Math.sin(t * 0.12) * 0.09) + live.px * 0.16 * parallax;
-    let rigX = wide ? rg0 : 0;
+    let rigX = wide ? rg0 + w1 * 0.32 : 0; // the globe keeps clear of the Path copy
     let rigY = wide ? rg1 : p > 3.5 ? -0.9 : 1.15;
     const R = room > 0 ? roomPose(live.roomShape, proj, t, ry, reduced) : null;
     if (R) {
@@ -147,7 +147,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     rig.rotation.x += reduced ? rx - rig.rotation.x : (rx - rig.rotation.x) * k;
     rig.position.x += (rigX - rig.position.x) * k;
     rig.position.y += (rigY - rig.position.y) * k;
-    rig.scale.setScalar((wide ? 1 : 0.82) * (1 + (size - 1) * wf * (1 - room)));
+    rig.scale.setScalar((wide ? 1 : 0.82) * (1 + (size - 1) * wf * (1 - room)) * (1 - 0.1 * w1));
 
     // blend keyframes, then add the moves that make it feel flown, not placed
     camCurve.at(p, pathTmp); lookCurve.at(p, lookTmp);

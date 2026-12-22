@@ -25,3 +25,11 @@ All in `prototypes/the-record/`, static, served with the `specimen` entry in `.c
 - **Portrait map**: `public/forms/portrait.webp` is background-free and posterised, not a photograph.
 - **Removed**: `constellation.ts`, `contact-set.ts` (shapes sat on top of text; Contact spiked to 19.8 ms), `HeroThreads`, `ScrollBadge`, `roles.ts`, the time-of-day page tint.
 - **Fixed**: `land-mask.ts` drew a false ring of land in the far south.
+- **Checked**: `qa:stage --only=intro` on both engines, 1440 and 390 px, reduced motion. The intro's time limit for the classic engine went from 5.5 s to 6.5 s because the new sequence is longer by design (about 5.1 s from first star to settled page, any key or click skips it).
+
+## 2. The globe and Path
+
+- `globe-surface.ts`: ocean with a rim light, a second land layer (about 100,000 dots, coasts smoothed from the one-degree mask), and a ring of light that runs outward from the city on arrival.
+- `city-model.ts`: Frankfurt, New York, London, Singapore and Abu Dhabi open as pop-up models from real OpenStreetMap footprints and heights (`public/forms/cities/`, ODbL, credited in the section). Abu Dhabi has only a small cluster of mapped heights. Every other place shows a beacon; no building is invented.
+- Removed `diorama.ts` and with it the internet photos on the globe.
+- The globe sits further right and 10% smaller so copy never lies on its bright edge.

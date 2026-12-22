@@ -386,3 +386,12 @@ dialog.trailer-dialog::backdrop { background: color-mix(in srgb, var(--bg) 78%, 
 .trailer-foot a { color: var(--fg); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 dialog.trailer-dialog video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
 
+
+/* Path: the copy sits on the section's own night, never on the bright limb of the globe */
+@media (min-width: 861px) {
+  #path::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: min(54vw, 900px); pointer-events: none; background: linear-gradient(to right, var(--bg) 62%, transparent); opacity: .9; }
+}
+@media (max-width: 860px) {
+  #path .stop { padding: 20px; margin-inline: -20px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 86%, transparent) 90px); }
+}
+.credit { margin: 40px 0 0; font-size: 14px; color: var(--dim); } .credit a { color: inherit; }

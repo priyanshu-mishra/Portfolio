@@ -141,6 +141,7 @@ export function Path() {
         </div>
         <div role="tabpanel" id={`${base}-panel-journey`} aria-labelledby={`${base}-tab-journey`} hidden={view !== 'journey'}>
           {ANCHORS.map((p, i) => <Stop key={p.id} place={p} prev={ANCHORS[i - 1]} />)}
+          <p className="credit">City models: real footprints and heights, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Places without open building data show a beacon.</p>
         </div>
         <div role="tabpanel" id={`${base}-panel-ledger`} aria-labelledby={`${base}-tab-ledger`} hidden={view !== 'ledger'}>
           <PathLedger />

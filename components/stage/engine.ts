@@ -47,7 +47,7 @@ function buildScene(renderer: THREE.WebGLRenderer) {
   const body = pickBody(renderer);
   const { geo, material, uniforms } = body;
   rig.add(body.points);
-  const globe = createGlobe(rig);
+  const globe = createGlobe(rig, scene);
   const forms = createFormLoader(body);
   const sky = createSky(scene, uniforms);
   const links = createLinks(rig);
@@ -91,7 +91,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   // gather: stars drift; hold: they fall into one point; fly: it bursts, the white front opens and the dots
   // fly home, a third to the heading's letters and the rest to the portrait; land: the DOM heading fades in
   // under them; settle: the letters let go and the page rises.
-  const COSMOS = 1.15, COLLAPSE = 0.85, HUSH = 0.1, FRONT = 0.95, HOMEWARD = 0.95, LANDING = 1.45, LAND = 0.22, SETTLE = 1.0;
+  const COSMOS = 1.0, COLLAPSE = 0.8, HUSH = 0.1, FRONT = 0.95, HOMEWARD = 0.8, LANDING = 1.35, LAND = 0.22, SETTLE = 0.85;
   let it = 0, dpr = 1, heroDot = 1.6, heroOk = false, preparing = false;
   const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
   const dotFor = (inkPerParticle: number) => Math.min(2.4, Math.max(1.05, 1.9 * Math.sqrt(inkPerParticle)));

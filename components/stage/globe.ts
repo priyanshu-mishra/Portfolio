@@ -3,7 +3,8 @@ import { PLACES, ROUTE_IDS, ROUTE_STOP, placeIndex, placeThreads } from '@/conte
 import { GLOBE_R, onSphere } from './organism';
 import { dashedFrag, lineFrag, orbitVert, routeVert } from './shaders/globe-lines';
 import { live } from './bridge';
-import { createDiorama } from './diorama';
+import { createCityModel } from './city-model';
+import { createGlobeSurface } from './globe-surface';
 import { createAtmosphere } from './atmosphere';
 import { createCityLights } from './city-lights';
 import { createTrails } from './trails';
@@ -35,7 +36,7 @@ function arc(a: THREE.Vector3, b: THREE.Vector3, lift: number, steps: number) {
 /** Legs 4 and 5 are the 2026 Frankfurt → New York → Frankfurt loop; lifted differently so the loop reads as two arcs. */
 const LEG_LIFT = [0.3, 0.3, 0.3, 0.3, 0.4, 0.22];
 
-export function createGlobe(parent: THREE.Object3D) {
+export function createGlobe(parent: THREE.Object3D, scene: THREE.Object3D) {
   const group = new THREE.Group();
   parent.add(group);
   const disposables: { dispose(): void }[] = [];
@@ -102,7 +103,8 @@ export function createGlobe(parent: THREE.Object3D) {
   const runnerMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false }));
   const runner = new THREE.Mesh(track(new THREE.SphereGeometry(0.022, 12, 12)), runnerMat);
   group.add(runner);
-  const diorama = track(createDiorama(group));
+  const surface = track(createGlobeSurface(group, typeof matchMedia === 'undefined' || !matchMedia('(pointer: coarse)').matches));
+  const city = track(createCityModel(scene));
   const atmosphere = track(createAtmosphere(group));
   const cityLights = track(createCityLights(group));
   const trails = track(createTrails(group));
@@ -110,14 +112,14 @@ export function createGlobe(parent: THREE.Object3D) {
   const tmp = new THREE.Vector3(), center = new THREE.Vector3(), camPos = new THREE.Vector3(), worldScale = new THREE.Vector3();
   const sunVec = new THREE.Vector3(1, 0, 0), flagCol = new THREE.Color();
   let sunUpdatedAt = -1;
-  let draw = 0;
+  let draw = 0, landed = false;
 
   /** Per frame. w1 is the globe's world weight; dt in seconds; t is scene time. */
   function update(w1: number, dt: number, t: number, camera: THREE.PerspectiveCamera, width: number, height: number, reduced: boolean, sun?: THREE.Vector3) {
     group.visible = w1 > 0.002;
     if (!group.visible) {
-      draw = 0;
-      diorama.update(0, dt, center, GLOBE_R, 1, reduced, false);
+      draw = 0; landed = false;
+      city.update(live.city, 0, 0, 1, t, center, camera, 0, live.wide, true);
       atmosphere.update(0, sunVec, false);
       cityLights.update(0, sunVec, center, GLOBE_R, 1, t, reduced, false);
       trails.update(0, center, GLOBE_R, 1, t, reduced, false);
@@ -169,7 +171,7 @@ export function createGlobe(parent: THREE.Object3D) {
 
     const px = (Math.min(window.devicePixelRatio || 1, 2) * height) / 900;
     const cine = live.shotsMode !== 'legacy';
-    if (sun) sunVec.copy(sun);
+    if (sun) sunVec.copy(sun).normalize();
     else if (sunUpdatedAt < 0 || t - sunUpdatedAt > 60) {
       sunUpdatedAt = t;
       const [sLat, sLon] = subsolar(new Date());
@@ -177,7 +179,11 @@ export function createGlobe(parent: THREE.Object3D) {
     }
     atmosphere.update(w1, sunVec, cine);
     cityLights.update(w1, sunVec, centerView, R, px, t, reduced, cine);
-    diorama.update(w1, dt, centerView, R, px, reduced, cine);
+    surface.update(vis, dt, sunVec, centerView, (height * Math.min(window.devicePixelRatio || 1, 2)) / 900);
+    if (live.transit > 0.5) landed = false;
+    else if (!landed && live.transit < 0.24 && w1 > 0.6) { landed = true; if (!reduced) surface.pulse(place.lat, place.lon); }
+    pins[live.city].mesh.getWorldPosition(tmp);
+    city.update(live.city, 1 - live.transit, w1, dt, t, tmp, camera, pins[live.city].hemi, live.wide, reduced);
     trails.update(w1, centerView, R, px, t, reduced, cine);
   }
 

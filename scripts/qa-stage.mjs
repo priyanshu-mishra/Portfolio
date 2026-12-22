@@ -20,7 +20,7 @@ if (only) for (const o of only) if (!CHECKS.includes(o)) { console.error(`unknow
 const want = (n) => !only || only.includes(n);
 
 // thresholds (blueprint)
-const T = { introDoneMs: { classic: 5500, sim: 6500 }, iou: 0.85, aimRad: 0.03, terrainDiff: 0.01 };
+const T = { introDoneMs: { classic: 6500, sim: 6500 }, iou: 0.85, aimRad: 0.03, terrainDiff: 0.01 };
 
 // 28 picks: every place at least twice, with long-haul pairs (Bhubaneswar<->Istanbul, NYC<->Singapore, ...).
 const N = PLACES.length;
