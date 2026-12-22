@@ -64,3 +64,10 @@ export function stacks(shockBp: number) {
     return { x: (col - (row === 2 ? 1 : 2)) * 0.82, z: (row - 1) * 0.86, noi, debt, dscr, broken: dscr < 1.2, h, parts: [h * (1 - eq - mez), h * mez, h * eq] };
   });
 }
+
+// ── Aegis: risk: where a day and a forecast sit in space (forecasts are in basis points) ──
+export const RECORD = { w: 4.7, h: 0.000875, y: 0.62, d: 1.9 };
+
+// ── Naval telemetry: a drawn hull, and 28 made-up readings (the client's data is not public) ──
+export const shipBeam = (u: number) => 0.24 * Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, u), 2.4)), 0.8) * (u < -0.9 ? 0.8 : 1);
+export const READINGS = Array.from({ length: 28 }, (_, i) => 0.16 + (((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1) * 0.78);

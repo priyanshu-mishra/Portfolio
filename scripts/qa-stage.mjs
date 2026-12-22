@@ -151,7 +151,7 @@ const SETTLE = async (page, i) => page.evaluate(async (i) => {
 }, i);
 
 async function checkAim({ browser, mode, check, info, data }) {
-  for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'mobile', width: 390, height: 844 }]) {
+  for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'mobile', width: 390, height: 844 }].filter((v) => !args.vp || args.vp === v.name)) { // --vp=desktop|mobile splits this two-minute check
     const page = await newPage(browser, { viewport: vp });
     await gotoStage(page, '/', mode);
     await scrollToSection(page, 1);
@@ -337,12 +337,12 @@ async function checkRoutes({ browser, mode, check, info, data }) {
     await sleep(1200);
     await page.addStyleTag({ content: ONLY_CANVAS });
     await sleep(300);
-    const vh = 900, h = Math.floor(vh * 0.28);
-    const strip = await page.screenshot({ clip: { x: 0, y: 0, width: 1440, height: h } });
+    const vh = 900, h = Math.floor(vh * 0.28), scene = route.startsWith('/work/'); // project rooms fill the screen, the rest keep a strip
+    const strip = await page.screenshot({ clip: { x: 0, y: scene ? 300 : 0, width: 1440, height: h } });
     const ink = await inkFrac(strip);
     const below = await inkFrac(await page.screenshot({ clip: { x: 0, y: Math.ceil(vh * 0.3), width: 1440, height: 200 } }));
     // splash: left half
-    const left = { x: 0, y: 0, width: 720, height: h };
+    const left = scene ? { x: 720, y: 300, width: 720, height: h } : { x: 0, y: 0, width: 720, height: h };
     const ctl0 = await page.screenshot({ clip: left });
     await sleep(300);
     const ctl1 = await page.screenshot({ clip: left });
@@ -355,7 +355,8 @@ async function checkRoutes({ browser, mode, check, info, data }) {
     const dd = await diffFrac(before, after, 10);
     data[route] = { ink: +ink.toFixed(4), belowStrip: +below.toFixed(4), splashDiff: +dd.toFixed(5), control: +ctl.toFixed(5) };
     check(ink > 0.002, `${route}: strip looks empty (ink ${(ink * 100).toFixed(3)}%)`);
-    check(below < ink * 0.5 + 0.001, `${route}: canvas also drawing below the strip (${(below * 100).toFixed(2)}% vs ${(ink * 100).toFixed(2)}%)`);
+    if (route.startsWith('/work/')) check(below > 0.002, `${route}: the project scene should fill the first screen (${(below * 100).toFixed(2)}% ink below the top strip)`);
+    else check(below < ink * 0.5 + 0.001, `${route}: canvas also drawing below the strip (${(below * 100).toFixed(2)}% vs ${(ink * 100).toFixed(2)}%)`);
     if (ctl > 0.03) info(`${route}: strip animates on its own (control ${(ctl * 100).toFixed(1)}%), splash not separable from motion; not asserted`);
     else check(dd > 0.0005 && dd > ctl * 2, `${route}: splashAt(0.3) left-half diff ${(dd * 100).toFixed(3)}% (control ${(ctl * 100).toFixed(3)}%)`);
     info(`${route}: ink ${(ink * 100).toFixed(2)}%, splash diff ${(dd * 100).toFixed(2)}% (control ${(ctl * 100).toFixed(2)}%)`);
@@ -478,7 +479,7 @@ async function runMode(browser, label, mode) {
     const res = await runCheck(n, FN[n], { browser, mode });
     // one retry on a failure that never produced a measurement (page timeout), to absorb dev-server hiccups
     if (res.status === 'fail' && res.notes.some((x) => x.startsWith('ERROR:'))) {
-      process.stdout.write('(error, retrying) ');
+      process.stdout.write(`(${res.notes.find((x) => x.startsWith('ERROR:')).slice(0, 220)}, retrying) `);
       const again = await runCheck(n, FN[n], { browser, mode });
       again.retried = true; report.checks.push(again);
       console.log(`${again.status} (${again.ms} ms)`);
@@ -496,7 +497,7 @@ if (which === 'classic' || which === 'both') runs.push(['classic', { engine: 'cl
 if (which === 'sim' || which === 'both') runs.push(['sim', { engine: 'sim', tier: 1 }]);
 if (!runs.length) { console.error('--engine must be classic, sim or both'); process.exit(2); }
 
-const browser = await launch();
+const browser = await launch({ gpu: !!args.gpu }); // --gpu: use the real graphics chip
 const reports = [];
 let failed = false;
 try {

@@ -16,9 +16,7 @@ import { createCameraRig, INTRO_DIST } from './camera';
 import { sampleHero } from './intro';
 import { createFormLoader } from './form-loader';
 import { createSky } from './sky';
-import { createLinks } from './links';
-import { createSwarm } from './swarm';
-import { createWorkDistricts } from './districts';
+import { createWorkModels } from './work-models';
 import { createSideSet } from './side-set';
 import { worldLook, type WorkPalette } from './worlds';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
@@ -50,13 +48,11 @@ function buildScene(renderer: THREE.WebGLRenderer) {
   const globe = createGlobe(rig, scene);
   const forms = createFormLoader(body);
   const sky = createSky(scene, uniforms);
-  const links = createLinks(rig);
-  const swarm = createSwarm(rig);
-  const districts = createWorkDistricts(rig, swarm, links);
+  const models = createWorkModels(rig);
   const sideSet = createSideSet(rig);
   const cam = createCameraRig(camera, rig);
-  const dispose = () => { forms.dispose(); sky.dispose(); body.dispose(); globe.dispose(); districts.dispose(); sideSet.dispose(); swarm.dispose(); links.dispose(); };
-  return { scene, camera, rig, body, geo, material, uniforms, forms, sky, globe, districts, sideSet, swarm, links, cam, dispose };
+  const dispose = () => { forms.dispose(); sky.dispose(); body.dispose(); globe.dispose(); models.dispose(); sideSet.dispose(); };
+  return { scene, camera, rig, body, geo, material, uniforms, forms, sky, globe, models, sideSet, cam, dispose };
 }
 
 export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
@@ -67,7 +63,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   let S = buildScene(renderer);
   let viewCam: THREE.Camera | null = null, offDirector: (() => void) | null = null, offQa: (() => void) | null = null;
   let width = 1, height = 1, aspect = 1, paused = false, losses = 0, dead = false;
-  let lastScrollY = window.scrollY, sv = 0, w1Now = 0, hoverPin = -1;
+  let heroK = 0, lastScrollY = window.scrollY, sv = 0, w1Now = 0, hoverPin = -1;
   // names the pin under the pointer; aria-hidden because every place is also a real button in Path
   const pinLabel = document.createElement('div');
   pinLabel.className = 'pinlabel mono'; pinLabel.hidden = true; pinLabel.setAttribute('aria-hidden', 'true');
@@ -243,9 +239,12 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     const w: [number, number, number, number, number] = [0, 1, 2, 3, 4].map((n) => Math.max(0, 1 - Math.abs(p - n))) as [number, number, number, number, number];
     w1Now = w[1];
 
-    const { subject, dof, focusBias } = S.cam.update({ dt, real, t, p, w, sv, reduced, room });
+    const { subject, dof, focusBias } = S.cam.update({ dt, real, t, p, w, sv, reduced, room, scroll: clamp01(vy / height) });
     // shift the view so the subject sits in the middle of the top 28vh strip
-    if (room > 0) S.camera.setViewOffset(width, height, 0, room * 0.36 * height, width, height);
+    // a project room fills the screen: the subject sits right of the title, or above it on a phone
+    const hero = inRoom && live.world === 'work';
+    heroK += ((hero ? 1 : 0) - heroK) * (reduced ? 1 : 1 - Math.exp(-5 * real));
+    if (room > 0) S.camera.setViewOffset(width, height, -room * heroK * (live.wide ? 0.2 : 0) * width, room * (0.36 * (1 - heroK) + (live.wide ? 0 : 0.25) * heroK) * height, width, height);
     else if (!opening && S.camera.view?.enabled) S.camera.clearViewOffset();
 
     // camera velocity for shutter blur & speed-linked grain (disabled on intro, reduced motion, or legacy shots)
@@ -269,13 +268,13 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     prevCamPos.copy(S.camera.position);
     hasPrevCam = true;
 
-    const W = worldLook(live.world, live.palette);
+    const W = worldLook(live.world, live.palette, live.proj);
     U.uColor.value.lerp(tmpC.set(W.c), k * 0.8);
     U.uColor2.value.lerp(tmpC.set(W.c2), k * 0.8);
     const seen = live.wide || inRoom ? 1 : live.seen;
     // reduced alpha in the strip, quieter still once the page scrolls under it
     const under = 1 - 0.7 * Math.min(1, vy / (0.28 * height));
-    const roomAlpha = 1 + (0.5 * under - 1) * room;
+    const roomAlpha = 1 + ((hero ? 0.8 : 0.5 * under) - 1) * room;
     U.uAlpha.value += (W.alpha * (0.24 + 0.76 * seen) * roomAlpha - U.uAlpha.value) * k;
     U.uSize.value += (W.size - U.uSize.value) * k;
     const blend = W.add ? THREE.AdditiveBlending : THREE.NormalBlending;
@@ -318,14 +317,12 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
       pinFlag.hidden = true;
       pinFlag.style.opacity = '0';
     }
-    S.districts.update({
-      dt, real, t, w2: w[2] * (1 - nameVis), room, px: live.px,
-      pxScale: U.uPx.value, reduced, enabled: live.shotsMode !== 'legacy', palette: live.palette,
-    });
+    S.models.update(w[2] * (1 - nameVis), real, t, reduced);
     S.sideSet.update(w[3] * (1 - nameVis), t, room, reduced, live.shotsMode !== 'legacy');
     // while the overlay waits for the name to be sampled, draw nothing: the SVG name is the picture
     S.body.step(renderer, { dt, real, t, reduced, introRunning: introRunning(live.intro.phase), additive: W.add });
-    if (live.intro.phase !== 'wait') renderer.render(S.scene, viewCam ?? S.camera);
+    // once a project's article covers the scene there is nothing to draw
+    if (hero && vy > height * 1.15) { /* covered */ } else if (live.intro.phase !== 'wait') renderer.render(S.scene, viewCam ?? S.camera);
     else renderer.clear();
 
     const D = live.debug;

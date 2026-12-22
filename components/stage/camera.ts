@@ -32,8 +32,20 @@ const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number
   pages: { rx: 0.72, ry: 0.35, sway: 0.12 }, frame: { rx: 0.08, ry: -0.5, sway: 0.16, k: 0.86 }, line: { rx: 0, ry: 0, sway: 0 },
 };
 
-/** Each project's terrain is seen from its own side. */
-const PROJ_YAW = [0.25, -0.75, -0.1, -1.05, 0.5, 0.95];
+/** Work on the hub: each project's model has its own angle, height and size beside the copy. */
+const WORK_POSE = [
+  { rx: 0.1, ry: 0.0, y: -0.5, k: 0.72 }, { rx: 0.14, ry: -1.06, y: -0.1, k: 0.74 }, { rx: -0.08, ry: -0.4, y: -0.42, k: 0.8 },
+  { rx: 0.0, ry: 0.75, y: -0.28, k: 0.88 }, { rx: 0.0, ry: 0.9, y: -0.3, k: 0.74 }, { rx: -0.3, ry: 0.1, y: -0.3, k: 0.8 },
+];
+/** Project rooms open on a full-screen scene; scrolling flies the camera from the first view to the second. */
+const ROOM_SHOT: { from: V3; at: V3; to: V3; at2: V3; fov: number }[] = [
+  { from: [-1.9, 1.7, 4.5], at: [-0.75, 0.2, 0], to: [-2.0, 0.55, 1.75], at2: [-2.2, 0.1, 0], fov: 40 },
+  { from: [3.1, 1.35, 3.6], at: [0.3, -0.35, 0], to: [2.2, 0.1, 2.0], at2: [0.7, -0.35, -0.4], fov: 40 },
+  { from: [2.6, 0.75, 3.0], at: [0.1, -0.05, 0], to: [1.7, -0.15, 1.2], at2: [0.1, 0.05, 0], fov: 40 },
+  { from: [2.7, 1.1, 3.5], at: [0, -0.3, 0], to: [1.2, -0.35, 2.0], at2: [-0.3, -0.2, -0.3], fov: 40 },
+  { from: [-3.3, 1.25, 4.3], at: [-0.45, -0.25, 0], to: [-2.6, -0.1, 0.25], at2: [1.5, -0.05, 0], fov: 44 },
+  { from: [1.1, 1.0, 4.7], at: [0, 0.05, 0], to: [1.3, -0.7, 2.3], at2: [0, -0.8, 0], fov: 40 },
+];
 
 export interface FrameInput {
   dt: number; real: number; t: number; p: number;
@@ -43,6 +55,8 @@ export interface FrameInput {
   reduced: boolean;
   /** 0 on the hub, 1 in a room (eased). */
   room: number;
+  /** Page scroll in screens, 0..1. */
+  scroll: number;
 }
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -51,8 +65,11 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
  * Calm poses for the quiet strip on inner routes. The engine shifts the view so the look-at
  * point sits in the middle of the top 28vh; these frame each shape for that strip.
  */
-function roomPose(shape: number, proj: number, t: number, hubYaw: number, reduced: boolean) {
-  if (shape === 2) return { cam: [0, 2.2, 4.8], look: [0, -0.35, 0], fov: 36, rx: 0.05, ry: PROJ_YAW[Math.max(0, proj)] + 0.35 + (reduced ? 0 : Math.sin(t * 0.08) * 0.12) };
+function roomPose(shape: number, proj: number, t: number, hubYaw: number, reduced: boolean, scroll: number) {
+  if (shape === 2) {
+    const S = ROOM_SHOT[Math.max(0, proj)], u = reduced ? 0 : scroll * scroll * (3 - 2 * scroll), m = (a: V3, b: V3): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+    return { cam: m(S.from, S.to), look: m(S.at, S.at2), fov: live.wide ? S.fov : S.fov * 1.35, rx: 0, ry: reduced ? 0 : Math.sin(t * 0.13) * 0.09 * (1 - u) + live.px * 0.1 };
+  }
   if (shape === 3) return { cam: [0, 0.15, 8.6], look: [0, 0, 0], fov: 34, rx: 0.28, ry: hubYaw };
   return { cam: [0, 0, 7.4], look: [0, 0, 0], fov: 38, rx: 0, ry: 0 };
 }
@@ -89,9 +106,9 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
   const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3(), home = new THREE.Vector3(), off = new THREE.Vector3(), rigWorld = new THREE.Vector3();
   const toCam = new THREE.Vector3();
   let fovNow = camera.fov;
-  let poseX = 0, poseY = 0, swing = 0, size = 1, spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, dragging = false, lastCity = live.city, frankfurtIdle = 0;
+  let poseX = 0, poseY = 0, swing = 0, size = 1, workK = 1, spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, dragging = false, lastCity = live.city, frankfurtIdle = 0;
 
-  function update({ dt, real, t, p: pIn, w, sv, reduced, room }: FrameInput) {
+  function update({ dt, real, t, p: pIn, w, sv, reduced, room, scroll }: FrameInput) {
     const [w0, w1, w2, w3] = w;
     const p = scrub.p ?? pIn;
     // raw 0..4 world segment for the dolly-zoom and world weights (not the sub-knots)
@@ -128,15 +145,17 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     const vz = -toCam.y * Math.sin(a) + toCam.z * Math.cos(a);
     const cityRx = wrap(a) - rg2;
     const cityRy = wrap(Math.atan2(toCam.x, vz) - rad(place.lon) - rg3);
-    const proj = live.proj;
+    const proj = live.proj, W = proj >= 0 ? WORK_POSE[proj] : null;
+    workK += ((W ? W.k : 1) - workK) * ke;
     const parallax = 1 - 0.75 * w1; // keep the pointer from sliding the pin away from the city
     let rx = rg2 + w1 * cityRx + w1 * dragPitch
-      + (poseX * wf - 0.15 * w0 - w3) + w3 * cine * lerp(0.14, -0.1, live.sideT) + live.py * 0.1 * parallax;
+      + (poseX * wf - 0.15 * w0 - w3) + w3 * cine * lerp(0.14, -0.1, live.sideT) + (W ? w2 * W.rx * cine : 0) + live.py * 0.1 * parallax;
     let ry = rg3 + turn * wf + w1 * (cityRy + frankfurtOrbit) + w1 * dragYaw
-      + w2 * cine * (proj >= 0 ? PROJ_YAW[proj] + 0.35 : Math.sin(t * 0.12) * 0.09) + live.px * 0.16 * parallax;
+      + w2 * cine * (W ? W.ry + 0.35 + Math.sin(t * 0.22) * 0.12 : Math.sin(t * 0.12) * 0.09) + live.px * 0.16 * parallax;
     let rigX = wide ? rg0 + w1 * 0.32 : 0; // the globe keeps clear of the Path copy
-    let rigY = wide ? rg1 : p > 3.5 ? -0.9 : 1.15;
-    const R = room > 0 ? roomPose(live.roomShape, proj, t, ry, reduced) : null;
+    let rigY = wide ? (W ? lerp(rg1, W.y, w2) : rg1) : p > 3.5 ? -0.9 : 1.15;
+    if (wide && W) rigX += w2 * 0.95;
+    const R = room > 0 ? roomPose(live.roomShape, proj, t, ry, reduced, scroll) : null;
     if (R) {
       rx = lerp(rx, R.rx, room);
       ry += wrap(R.ry - ry) * room;
@@ -147,7 +166,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     rig.rotation.x += reduced ? rx - rig.rotation.x : (rx - rig.rotation.x) * k;
     rig.position.x += (rigX - rig.position.x) * k;
     rig.position.y += (rigY - rig.position.y) * k;
-    rig.scale.setScalar((wide ? 1 : 0.82) * (1 + (size - 1) * wf * (1 - room)) * (1 - 0.1 * w1));
+    rig.scale.setScalar((wide ? 1 : 0.82) * (1 + (size - 1) * wf * (1 - room)) * (1 - 0.1 * w1) * (1 + (workK - 1) * w2 * (1 - room)));
 
     // blend keyframes, then add the moves that make it feel flown, not placed
     camCurve.at(p, pathTmp); lookCurve.at(p, lookTmp);

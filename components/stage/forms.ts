@@ -9,7 +9,7 @@
  */
 import { PLACES } from '@/content/path';
 import { isLand } from './land';
-import { bookBoxes, creditTree, stacks, type ApexRecord, type CreditGraph, type P3 } from './form-data';
+import { RECORD, bookBoxes, creditTree, shipBeam, stacks, type ApexRecord, type CreditGraph, type P3 } from './form-data';
 
 export type FormId =
   | 'portrait' | 'record' | 'book' | 'ship' | 'stacks' | 'rails' | 'roots' | 'earth'
@@ -100,7 +100,6 @@ async function portrait(n: number) {
 }
 
 // ── data forms ──
-export const RECORD = { w: 4.7, h: 7 / 1e4 * 1.25, y: 0.62, d: 1.9 };
 const METHODS = ['gaussian', 'hist', 'garch', 'gjr', 'fhs', 'split', 'rolling', 'aci', 'dtaci'];
 /** All 31,338 forecasts as eighteen threads; the 1,058 that broke hang down to the loss that broke them. */
 async function record(n: number) {
@@ -136,16 +135,15 @@ const seaY = (x: number, z: number) => 0.05 * Math.sin(x * 2.1 + z * 0.8) + 0.04
 /** Drawn: a generic ship on a sea. No real vessel, no real sensor data. */
 function ship(n: number) {
   const D = new Dots(n), Y = -0.62, L = 1.55;
-  const beam = (u: number) => 0.24 * Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, u), 2.4)), 0.8) * (u < -0.9 ? 0.8 : 1);
   const m = Math.floor(n * 0.6);
   for (let i = 0; i < m; i++) {
     const x = (halton(i, 2) - 0.5) * 5.4, z = (halton(i, 3) - 0.5) * 3.6;
-    if (Math.abs(z) < beam(x / L) * 0.8 && Math.abs(x) < L) { D.put(x, Y + 0.02, (z < 0 ? -1 : 1) * beam(x / L), 0.3); continue; }
+    if (Math.abs(z) < shipBeam(x / L) * 0.8 && Math.abs(x) < L) { D.put(x, Y + 0.02, (z < 0 ? -1 : 1) * shipBeam(x / L), 0.3); continue; }
     const wake = Math.exp(-Math.pow((Math.abs(z) - (0.22 + (L - x) * 0.24)) * 7, 2)) * (x < L ? 1 : 0) * Math.exp(-Math.max(0, -x - 1) * 0.4);
     D.put(x, Y + seaY(x, z) + 0.09 * wake, z, 0.05 + 0.3 * wake);
   }
   const h = Math.floor(n * 0.2);
-  for (let i = 0; i < h; i++) { const u = halton(i, 2) * 2 - 1, v = halton(i, 3), s = i % 2 ? 1 : -1, flare = 0.72 + 0.28 * v; D.put(u * L * (0.94 + 0.06 * v), Y + v * (0.2 + 0.1 * Math.max(0, u)), s * beam(u) * flare, 0.14); }
+  for (let i = 0; i < h; i++) { const u = halton(i, 2) * 2 - 1, v = halton(i, 3), s = i % 2 ? 1 : -1, flare = 0.72 + 0.28 * v; D.put(u * L * (0.94 + 0.06 * v), Y + v * (0.2 + 0.1 * Math.max(0, u)), s * shipBeam(u) * flare, 0.14); }
   const bx = (x: number, y: number, z: number, w: number, hh: number, d: number) => [x, Y + y, z, w, hh, d, 0.2] as const;
   boxes(D, [bx(0, 0.2, 0, 2.5, 0.01, 0.36), bx(0.18, 0.21, 0, 0.72, 0.18, 0.3), bx(0.3, 0.39, 0, 0.36, 0.15, 0.24), bx(-0.42, 0.21, 0, 0.36, 0.2, 0.24), bx(-0.9, 0.21, 0, 0.34, 0.1, 0.26), bx(0.86, 0.21, 0, 0.2, 0.08, 0.14)], Math.floor(n * 0.12));
   const S: Seg[] = [[[0.3, Y + 0.54, 0], [0.3, Y + 1.1, 0], 0.3, 2], [[0.1, Y + 0.8, 0], [0.5, Y + 0.8, 0], 0.3], [[0.94, Y + 0.27, 0], [1.2, Y + 0.31, 0], 0.3]];

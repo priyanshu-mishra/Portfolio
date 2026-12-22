@@ -52,9 +52,8 @@ export default async function Room({ params }: PageProps<'/work/[slug]'>) {
             {p.code && <a href={p.code}>Code on GitHub ↗</a>}
             {!p.live && !p.code && <span>No public demo or code.</span>}
           </p>
+          <WorkDeck proj={p.terrainIndex} />
         </header>
-
-        <WorkDeck proj={p.terrainIndex} />
 
         <MDXContent code={p.mdx} components={mdxComponents} />
 

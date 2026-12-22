@@ -57,7 +57,7 @@ export function HubController() {
         writeHud(lines);
       } else if (live.world === 'work' && work && work.getBoundingClientRect().top < window.innerHeight * 0.5) {
         const row = rows.find((r) => Number(r.dataset.proj) === live.proj);
-        writeHud(row ? [[row.dataset.title ?? ''], ['', row.dataset.terrain ?? '']] : [['', 'Terrain: no project selected']]);
+        writeHud(row ? [[row.dataset.title ?? ''], ['', row.dataset.terrain ?? '']] : [['', 'Pick a project']]);
       } else writeHud([]);
     };
 
@@ -84,6 +84,8 @@ export function HubController() {
     const setProj = (n: number) => {
       live.proj = n;
       rows.forEach((r) => r.classList.toggle('live', Number(r.dataset.proj) === n));
+      document.querySelectorAll('[data-jump]').forEach((e) => e.classList.toggle('on', Number((e as HTMLElement).dataset.jump) === n));
+      if (n >= 0) document.body.dataset.proj = String(n); else delete document.body.dataset.proj;
       emit('hud');
     };
 
@@ -125,24 +127,19 @@ export function HubController() {
       onToggle: (self) => { if (self.isActive) flyTo(placeIndex(st.dataset.place ?? ''), 'scroll'); },
     }));
 
-    // Work rows: hover and focus drive the terrain; on touch screens, the row crossing the middle does
-    const touch = !window.matchMedia('(hover: hover)').matches;
-    const cleanups: (() => void)[] = [];
+    // Work: scrolling walks through the projects one at a time
     rows.forEach((row) => {
       const n = Number(row.dataset.proj);
-      const enter = (e: PointerEvent) => { if (e.pointerType === 'mouse') setProj(n); };
-      const leave = (e: PointerEvent) => { if (e.pointerType === 'mouse') setProj(-1); };
-      const focus = () => setProj(n), blur = () => setProj(-1);
-      row.addEventListener('pointerenter', enter); row.addEventListener('pointerleave', leave);
-      row.addEventListener('focus', focus); row.addEventListener('blur', blur);
-      cleanups.push(() => {
-        row.removeEventListener('pointerenter', enter); row.removeEventListener('pointerleave', leave);
-        row.removeEventListener('focus', focus); row.removeEventListener('blur', blur);
-      });
-      if (touch) ScrollTrigger.create({
-        trigger: row, start: 'top 62%', end: 'bottom 62%',
+      ScrollTrigger.create({
+        trigger: row, start: 'top 58%', end: 'bottom 58%',
         onToggle: (self) => { if (self.isActive) setProj(n); else if (live.proj === n) setProj(-1); },
       });
+    });
+    const jumps = [...document.querySelectorAll<HTMLElement>('[data-jump]')], cleanups: (() => void)[] = [];
+    jumps.forEach((el) => {
+      const n = Number(el.dataset.jump), over = (e: PointerEvent) => { if (e.pointerType === 'mouse') setProj(n); }, focus = () => setProj(n), out = () => { if (window.scrollY + window.innerHeight * 0.58 < (rows[0]?.getBoundingClientRect().top ?? 0) + window.scrollY) setProj(-1); };
+      el.addEventListener('pointerenter', over); el.addEventListener('focus', focus); el.addEventListener('pointerleave', out);
+      cleanups.push(() => { el.removeEventListener('pointerenter', over); el.removeEventListener('focus', focus); el.removeEventListener('pointerleave', out); });
     });
 
     // globe pins: a click scrolls to that place in whichever Path view is showing
@@ -187,7 +184,7 @@ export function HubController() {
       window.removeEventListener('intro:done', releaseIntro);
       writeHud([]);
       rail.forEach((a) => a.classList.remove('on'));
-      delete document.body.dataset.thread;
+      delete document.body.dataset.thread; delete document.body.dataset.proj;
       document.body.dataset.world = 'about';
       live.world = 'about'; live.proj = -1; live.thread = 'all';
     };

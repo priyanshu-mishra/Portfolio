@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { live, on, setProj, setWorkCtrl, verb } from './bridge';
+import { live, on, setWorkCtrl, verb } from './bridge';
+import { READINGS, stacks } from './form-data';
 
 const NAMES = ['Aegis: risk', 'Apex Arena', 'Naval telemetry', 'Data-centre finance', 'Kodu', 'Aegis: credit'] as const;
 const VAR_METHODS: { id: 'aci' | 'dtaci' | 'gaussian' | 'garch' | 'hist'; label: string }[] = [
@@ -12,18 +13,7 @@ const VAR_METHODS: { id: 'aci' | 'dtaci' | 'gaussian' | 'garch' | 'hist'; label:
   { id: 'hist', label: 'Hist sim' },
 ];
 
-// Deterministic counts matching districts.ts geometry
-const SPIKE_AMPS = Array.from({ length: 28 }, (_, i) =>
-  0.16 + (((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1) * 0.78,
-);
-const DC_RATIOS = Array.from({ length: 13 }, (_, i) => {
-  const t = i / 12;
-  const noi = 64 + (i % 5) * 4.5 + t * 18;
-  const debt = 980 - (i % 4) * 45 + (1 - t) * 140;
-  return { noi, debt };
-});
-
-export function WorkDeck({ proj, compact = false }: { proj?: number; compact?: boolean }) {
+export function WorkDeck({ proj }: { proj: number }) {
   const [hudTick, setHudTick] = useState(0);
   const holdRaf = useRef<number | null>(null);
   const holding = useRef(false);
@@ -32,12 +22,8 @@ export function WorkDeck({ proj, compact = false }: { proj?: number; compact?: b
   useEffect(() => () => { if (holdRaf.current !== null) cancelAnimationFrame(holdRaf.current); }, []);
   void hudTick;
 
-  const active = proj ?? live.proj;
+  const active = proj;
   const wc = live.workCtrl;
-
-  function pickDistrict(k: number) {
-    setProj(k);
-  }
 
   function startHold() {
     if (holding.current || wc.creditState === 'approved') return;
@@ -67,43 +53,15 @@ export function WorkDeck({ proj, compact = false }: { proj?: number; compact?: b
     }
   }
 
-  if (compact && (active < 0 || active > 5)) {
-    return (
-      <div className="work-deck compact" aria-label="Work district selector">
-        <span className="mono wd-note">District instrument: hover a project above or inspect one directly:</span>
-        <div className="wd-bar" role="group" aria-label="District preview">
-          {NAMES.map((name, k) => (
-            <button key={name} type="button" className="thread" aria-pressed={false} onClick={() => pickDistrict(k)}>
-              {name}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  const navalAlerts = SPIKE_AMPS.filter((a) => a >= wc.navalThreshold).length;
+  const navalAlerts = READINGS.filter((a) => a >= wc.navalThreshold).length;
   const dcRate = 0.05 + wc.dcShockBp / 10000;
-  const dcBreached = DC_RATIOS.filter(({ noi, debt }) => noi / (debt * dcRate) < 1.2).length;
+  const dcBreached = stacks(wc.dcShockBp).filter((s) => s.broken).length;
 
   return (
-    <section className={`work-deck${compact ? ' compact' : ''}`} aria-label={`${NAMES[active]} 3D controls`}>
-      <div className="wd-head">
-        <span className="mono wd-title">Stage instrument · {NAMES[active]}</span>
-        {compact && (
-          <div className="wd-bar" role="group" aria-label="District switcher">
-            {NAMES.map((name, k) => (
-              <button key={name} type="button" className="thread" aria-pressed={active === k} onClick={() => pickDistrict(k)}>
-                {name}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
+    <section className="work-deck" aria-label={`${NAMES[active]}: change the scene`}>
       {active === 0 && (
         <>
-          <p className="mono wd-note">Real published series (1,741 days, 2020–2026) · breach pillars update with method &amp; confidence.</p>
+          <p className="mono wd-note">The lit curtain is one method’s loss limit for 1,741 days. Red marks the days it broke.</p>
           <div className="wd-bar">
             {([99, 95] as const).map((c) => (
               <button key={c} type="button" className="thread" aria-pressed={wc.varConf === c}
@@ -122,34 +80,34 @@ export function WorkDeck({ proj, compact = false }: { proj?: number; compact?: b
             </button>
           </div>
           <p className="mono wd-readout" aria-live="polite">
-            Showing {wc.varConf}% VaR surface · active breach lasers: <b>{wc.varMethod.toUpperCase()}</b> · Basel floor bands below.
+            {VAR_METHODS.find((m) => m.id === wc.varMethod)?.label} at {wc.varConf}%.
           </p>
         </>
       )}
 
       {active === 1 && (
         <>
-          <p className="mono wd-note">Simulated order book — deterministic JS canyon preview (Rust kernel carries SHA-256 proof).</p>
+          <p className="mono wd-note">A simulated market, 300 ticks deep. Teal is people waiting to buy, red is people waiting to sell.</p>
           <div className="wd-bar">
-            <button type="button" className="thread" onClick={() => setWorkCtrl({ apexAction: 'order', apexSeq: wc.apexSeq + 1, apexHash: '0x9a14f2c8' })}>
+            <button type="button" className="thread" onClick={() => setWorkCtrl({ apexAction: 'order', apexSeq: wc.apexSeq + 1 })}>
               Place order
             </button>
-            <button type="button" className="thread" onClick={() => setWorkCtrl({ apexAction: 'crash', apexSeq: wc.apexSeq + 1, apexHash: '0x3b80d17e' })}>
+            <button type="button" className="thread" onClick={() => setWorkCtrl({ apexAction: 'crash', apexSeq: wc.apexSeq + 1 })}>
               Crash on cue
             </button>
-            <button type="button" className="thread" onClick={() => setWorkCtrl({ apexAction: 'replay', apexSeq: wc.apexSeq + 1, apexHash: '0x7c3e91a4' })}>
+            <button type="button" className="thread" onClick={() => setWorkCtrl({ apexAction: 'replay', apexSeq: wc.apexSeq + 1 })}>
               Replay seed 42
             </button>
           </div>
           <p className="mono wd-readout" aria-live="polite">
-            Action: <b>{wc.apexAction}</b> · replay digest <code>{wc.apexHash}</code> · bids (−X) vs asks (+X) around mid-price laser.
+            {wc.apexAction === 'none' ? 'Playing from the first tick.' : wc.apexAction === 'order' ? 'An order lands and the book flinches.' : wc.apexAction === 'crash' ? 'Jumped to the crash.' : 'Replaying from the first tick, the same way every time.'}
           </p>
         </>
       )}
 
       {active === 2 && (
         <>
-          <p className="mono wd-note">Synthetic sensor field · naval client pipelines and thresholds are non-public.</p>
+          <p className="mono wd-note">The ship and its 28 readings are made up. The client’s data is not public.</p>
           <label className="mono slider wd-slider">
             Threshold <b>{wc.navalThreshold.toFixed(2)}</b>
             <input type="range" min={0.20} max={0.90} step={0.02} value={wc.navalThreshold}
@@ -157,14 +115,14 @@ export function WorkDeck({ proj, compact = false }: { proj?: number; compact?: b
               aria-valuetext={`Threshold ${wc.navalThreshold.toFixed(2)}, ${navalAlerts} alerts`} />
           </label>
           <p className="mono wd-readout" aria-live="polite">
-            <b>{navalAlerts}</b> of 28 synthetic spikes exceed threshold {wc.navalThreshold.toFixed(2)}.
+            <b>{navalAlerts}</b> of 28 readings raise an alert at {wc.navalThreshold.toFixed(2)}.
           </p>
         </>
       )}
 
       {active === 3 && (
         <>
-          <p className="mono wd-note">Illustrative capital stacks (13 structures, 3 strata, 1.20x covenant plane; study data non-public).</p>
+          <p className="mono wd-note">Thirteen made-up financings: senior debt, mezzanine, equity. The study’s own figures are not public yet.</p>
           <label className="mono slider wd-slider">
             Rate shock <b>+{wc.dcShockBp}bp</b>
             <input type="range" min={0} max={250} step={5} value={wc.dcShockBp}
@@ -172,34 +130,28 @@ export function WorkDeck({ proj, compact = false }: { proj?: number; compact?: b
               aria-valuetext={`Plus ${wc.dcShockBp} basis points, ${dcBreached} breached`} />
           </label>
           <p className="mono wd-readout" aria-live="polite">
-            Rate {(dcRate * 100).toFixed(2)}% · <b>{dcBreached}</b> of 13 illustrative towers below 1.20x DSCR covenant.
+            At {(dcRate * 100).toFixed(2)}%, <b>{dcBreached}</b> of 13 fall below 1.20x debt cover.
           </p>
         </>
       )}
 
       {active === 4 && (
         <>
-          <p className="mono wd-note">Simulated dual-rail settlement · bank settlement is simulated in Kodu.</p>
+          <p className="mono wd-note">Two ledgers. Each transfer leaves one as a debit and lands in the other as an equal credit.</p>
           <div className="wd-bar">
             <button type="button" className="thread" onClick={() => setWorkCtrl({ koduSeq: wc.koduSeq + 1, koduPairs: wc.koduPairs + 1 })}>
-              Settle paired entry
+              Send a transfer
             </button>
           </div>
           <p className="mono wd-readout" aria-live="polite">
-            <b>{wc.koduPairs}</b> paired debits/credits settled across bridge · ledger delta <b>0.00</b>.
+            <b>{wc.koduPairs}</b> transfers sent. The two sides still sum to zero.
           </p>
         </>
       )}
 
       {active === 5 && (
         <>
-          <p className="mono wd-note">Replay of a recorded run · 3 issuers (UPS, VOD, CMCSA) · 8/8 periods · 9-check verifier.</p>
-          <label className="mono slider wd-slider">
-            As-of cutoff <b>{wc.creditAsOf}/8</b>
-            <input type="range" min={1} max={8} step={1} value={wc.creditAsOf}
-              onChange={(e) => setWorkCtrl({ creditAsOf: Number(e.target.value) })}
-              aria-valuetext={`As-of period ${wc.creditAsOf} of 8`} />
-          </label>
+          <p className="mono wd-note">A recorded run: 23 claims, traced through 18 calculations and 57 pieces of evidence to 11 filings.</p>
           <div className="wd-bar">
             <button type="button" className="thread" onClick={() => setWorkCtrl({ creditRunSeq: wc.creditRunSeq + 1, creditState: 'verifying', creditHold: 0 })}>
               Run 9-check verifier
@@ -207,17 +159,17 @@ export function WorkDeck({ proj, compact = false }: { proj?: number; compact?: b
             <label className="mono wd-check">
               <input type="checkbox" checked={wc.creditStale}
                 onChange={(e) => setWorkCtrl({ creditStale: e.target.checked, creditState: 'idle', creditHold: 0 })} />
-              Stale revision (409)
+              Change the memo first
             </label>
             <button type="button" className="btn wd-hold"
               onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold}
               onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') startHold(); }}
               onKeyUp={stopHold}>
-              {wc.creditState === 'approved' ? 'Revision signed' : wc.creditState === 'stale409' ? '409 conflict — retry hold' : `Hold to approve (${Math.round(wc.creditHold * 100)}%)`}
+              {wc.creditState === 'approved' ? 'Revision signed' : wc.creditState === 'stale409' ? 'Refused, hold to retry' : `Hold to approve (${Math.round(wc.creditHold * 100)}%)`}
             </button>
           </div>
           <p className="mono wd-readout" aria-live="polite">
-            Cut-off: period <b>{wc.creditAsOf}/8</b> · verifier state: <b>{wc.creditState}</b>{wc.creditState === 'repair' ? ' (ring 6 -> repair 1/2)' : ''}.
+            {{ idle: 'Waiting for a check or a signature.', verifying: 'Checking every number against its source.', repair: 'One claim failed. The memo goes back for repair.', approved: 'Signed. The approval belongs to this exact revision.', stale409: 'Refused: the memo changed after you read it.' }[wc.creditState]}
           </p>
         </>
       )}

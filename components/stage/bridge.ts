@@ -75,12 +75,10 @@ export const live = {
     varMethod: 'aci' as 'aci' | 'dtaci' | 'gaussian' | 'hist' | 'garch',
     apexSeq: 0,
     apexAction: 'none' as 'none' | 'order' | 'crash' | 'replay',
-    apexHash: '0x7c3e91a4',
     navalThreshold: 0.52,
     dcShockBp: 0,
     koduSeq: 0,
     koduPairs: 12,
-    creditAsOf: 8,
     creditHold: 0,
     creditStale: false,
     creditState: 'idle' as 'idle' | 'verifying' | 'repair' | 'approved' | 'stale409',
@@ -136,13 +134,13 @@ export function splashAt(x01: number) {
 
 // ── particle grammar ──
 export type EventVerb = 'gather' | 'splash' | 'scan';
-export type LevelVerb = 'drift' | 'melt' | 'swarm' | 'trails' | 'links';
+export type LevelVerb = 'drift' | 'melt' | 'trails';
 export interface VerbEvent {
   verb: EventVerb; seq: number; at: [number, number, number]; x01?: number;
   strength: number; duration: number; axis?: [number, number, number]; /** performance.now() */ t0: number;
 }
 export const grammar: { seq: number; events: VerbEvent[]; level: Record<LevelVerb, number> } = {
-  seq: 0, events: [], level: { drift: 0, melt: 0, swarm: 0, trails: 0, links: 0 },
+  seq: 0, events: [], level: { drift: 0, melt: 0, trails: 0 },
 };
 /** Fire an event verb. No-op under reduced motion or with no WebGL. Newest event last; the last 4 are kept. */
 export function verb(v: EventVerb, o: { at?: [number, number, number]; x01?: number; strength?: number; duration?: number; axis?: [number, number, number] } = {}) {

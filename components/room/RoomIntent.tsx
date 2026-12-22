@@ -13,8 +13,9 @@ export function RoomIntent({ world, shape, proj = -1 }: { world: World; shape: R
     live.world = world;
     live.roomShape = shape;
     live.proj = proj;
+    if (proj >= 0) document.body.dataset.proj = String(proj);
     emit('hud');
-    return () => { live.proj = -1; };
+    return () => { live.proj = -1; delete document.body.dataset.proj; };
   }, [world, shape, proj]);
   return null;
 }

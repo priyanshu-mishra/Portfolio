@@ -1,35 +1,31 @@
 import Link from 'next/link';
 import { projectsInOrder } from '@/lib/content';
 import { threadAttr } from '@/lib/threads';
-import { WorkDeck } from '@/components/stage/WorkDeck';
 import { WritingPreview } from './WritingPreview';
 
+/** Six projects, one screen each. The scene beside them is built from each project's own data. */
 export function Work() {
   const projects = projectsInOrder();
   return (
     <section id="work" data-world="work" data-stage>
       <div className="wide">
-        <p className="mono rv">Selected work. Point at a project: the terrain re-forms and the camera moves. Open one for the full room.</p>
-        <h2 className="d rv">Built, tested,<br />shown with the flaws.</h2>
-        <div className="rows">
-          {projects.map((p) => (
-            <Link
-              key={p.slug}
-              href={`/work/${p.slug}`}
-              className="row rv"
-              data-proj={p.terrainIndex}
-              data-title={p.title}
-              data-terrain={p.terrain}
-              data-threads={threadAttr(p.threads)}
-            >
-              <h3>{p.title}</h3>
-              <div><p>{p.summary}</p><p>{p.caveat}</p></div>
-              <span className="mono">{p.label}</span>
-              <p className="ribbon mono">{p.ribbon}</p>
-            </Link>
-          ))}
+        <div className="work-open">
+          <h2 className="d rv">Built, tested, shown with the flaws.</h2>
+          <p className="lede rv">Six projects. Each scene is drawn from what the project produced, or says so when it is only a sketch.</p>
+          <ul className="jumps rv">
+            {projects.map((p) => <li key={p.slug}><a href={`#work-${p.slug}`} data-jump={p.terrainIndex}>{p.title}</a></li>)}
+          </ul>
         </div>
-        <WorkDeck compact />
+        {projects.map((p) => (
+          <article key={p.slug} id={`work-${p.slug}`} className="proj" data-threads={threadAttr(p.threads)}>
+            <Link href={`/work/${p.slug}`} className="row" data-proj={p.terrainIndex} data-title={p.title} data-terrain={p.terrain}>
+              <h3>{p.title}</h3>
+              <p>{p.summary}</p>
+              <p className="caveat">{p.caveat}</p>
+              <span className="enter">Enter the room</span>
+            </Link>
+          </article>
+        ))}
         <WritingPreview />
       </div>
     </section>
