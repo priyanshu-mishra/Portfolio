@@ -34,7 +34,6 @@ function hasWebGL2() {
 export function Stage() {
   const [status, setStatus] = useState<Status>('idle');
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const labelsRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   // after idle: check for WebGL2, then mount the canvas. The opening sequence is waiting on the
@@ -62,7 +61,7 @@ export function Stage() {
     import('./engine').then(({ startStage }) => {
       if (cancelled) return;
       try {
-        stop = startStage(canvas, labelsRef.current, { onFallback: () => setStatus('fallback') });
+        stop = startStage(canvas, { onFallback: () => setStatus('fallback') });
         canvas.classList.add('on');
       } catch {
         setStatus('fallback');
@@ -72,10 +71,5 @@ export function Stage() {
   }, [status]);
 
   if (status !== 'ready') return null;
-  return (
-    <>
-      <canvas ref={canvasRef} className="stage" aria-hidden="true" />
-      <div ref={labelsRef} className="poles" aria-hidden="true" />
-    </>
-  );
+  return <canvas ref={canvasRef} className="stage" aria-hidden="true" />;
 }

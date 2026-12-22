@@ -5,6 +5,7 @@
  */
 import type { ThreadFilter } from '@/lib/threads';
 import { PLACES, greatCircleKm } from '@/content/path';
+import type { FormId } from './forms';
 
 export type World = 'about' | 'path' | 'work' | 'side';
 export type Mode = 'hub' | 'room';
@@ -13,10 +14,9 @@ export type RoomShape = 2 | 3 | 4;
 export type WorkPaletteId = 'apex' | 'ember';
 /**
  * The opening sequence on the first hub visit of a session (components/chrome/Intro.tsx).
- * off: never played. wait: the overlay is up, waiting for the stage. gather: particles converge
- * into the name. hold: the name shimmers. fly: the camera pulls back while the name flies onto the
- * page heading. land: the particles sit on the heading's letters and the DOM heading fades in under
- * them. settle: the particles release into the About body and the rest of the page rises in.
+ * off: never played. wait: the overlay is up, waiting for the stage. gather: stars drift. hold: they fall
+ * into one point. fly: it bursts into the white page and the dots fly home. land: a third of them sit on the
+ * heading's letters and the DOM heading fades in under them. settle: they let go and the page rises in.
  * done: finished or skipped. fallback: no stage in time, the overlay just fades.
  */
 export type IntroPhase = 'off' | 'wait' | 'gather' | 'hold' | 'fly' | 'land' | 'settle' | 'done' | 'fallback';
@@ -64,6 +64,9 @@ export const live = {
   /** Pointer in NDC for the repulsion field; far away when there is no mouse. */
   ndcX: 9,
   ndcY: 9,
+  /** The shape the hero holds (components/hub/Glimpses.tsx) and the one the Side section holds. */
+  heroForm: 'portrait' as FormId,
+  sideForm: 'waves' as FormId,
   /** Selected project terrain, -1 for none. */
   proj: -1,
   /** Interactive Phase 4 Work District controls (read at 60 fps by districts/swarm/links). */
@@ -114,8 +117,8 @@ export const live = {
   engine: 'classic' as EngineKind,
   /** 0 = classic; 1..4 = sim tiers. */
   tier: 0 as 0 | 1 | 2 | 3 | 4,
-  /** Opening sequence: phase, and the camera's weight on the intro pose (1 at the name, 0 at KEY[0]). */
-  intro: { phase: 'off' as IntroPhase, cam: 0 },
+  /** Opening sequence phase. */
+  intro: { phase: 'off' as IntroPhase },
 };
 
 /**

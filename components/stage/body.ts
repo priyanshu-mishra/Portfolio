@@ -13,6 +13,8 @@ export const DEFAULT_ENGINE: EngineKind = 'sim';
 
 export interface FrameStep { dt: number; real: number; t: number; reduced: boolean; introRunning: boolean; additive: boolean }
 
+export type FormSlot = 0 | 2 | 3 | 4;
+
 export interface Body {
   kind: EngineKind;
   points: THREE.Points; geo: THREE.BufferGeometry; material: THREE.ShaderMaterial;
@@ -20,6 +22,10 @@ export interface Body {
   capacity: number; count: number; tier: 0 | 1 | 2 | 3 | 4;
   /** p0 targets (the shell shape), for the constellation. */
   shell: Float32Array;
+  /** Particle i sits at rank perm[i] of every form; absent on the classic body, which has fixed shapes. */
+  perm?: Uint32Array;
+  /** Show a form in a section (0 About, 2 Work, 3 Side, 4 Contact); null returns to the section's own shape. False: data needed. */
+  setForm?(slot: FormSlot, id: string | null, data: Float32Array | null, instant: boolean): boolean;
   /** Advance the body before render. classic: no-op. */
   step(renderer: THREE.WebGLRenderer, f: FrameStep): void;
   dispose(): void;

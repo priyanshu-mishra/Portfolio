@@ -9,13 +9,13 @@ import {
  * after it (overlays, the intro, repulsion, depth of field, fade) is copied verbatim; see chunks.ts.
  * Extras: density compensation (uDensity = 26000 / n), tier cross-fade, the scan band.
  * `position` is not a position here: it holds the particle's texel centre in the simulation textures.
- * uT0 = p0 xyz, uT1 = p1 xyz + p4.x in w, uT3 = p3 xyz.
  */
 export const renderVert = /* glsl */ `
 attribute float aR; attribute float aLand;
-attribute vec3 aName; attribute vec3 aFrom; attribute vec2 aHero;
-uniform highp sampler2D uPosTex, uT0, uT1, uT3;
-uniform float uIntro, uGather, uShimmer, uNameSize, uLand, uNameZ;
+attribute vec2 aHero;
+uniform highp sampler2D uPosTex;
+uniform vec3 uLive; // breath, sway, sound
+uniform float uIntro, uCollapse, uBlast, uNameSize, uLand, uNameZ;
 uniform float uP, uT, uSize, uPx, uAspect, uRepel;
 uniform float uBeat, uBass, uMid, uHigh;
 uniform float uFocus, uDof;
@@ -24,17 +24,13 @@ uniform vec2 uPtr; uniform vec3 uSun;
 uniform float uDensity, uDensPow, uSizePow, uBoost, uNameK, uDpr, uSide, uFadeLo, uFadeHi, uFadeK;
 uniform vec4 uEv[4]; uniform vec4 uEvT[4]; uniform vec3 uEvAx[4];
 uniform vec2 uCamVel;
-varying float vFade; varying float vTone; varying float vH; varying vec2 vShape; varying vec2 vVel; varying float vEvent;
+varying float vFade; varying float vTone; varying float vH; varying vec2 vShape; varying vec2 vVel; varying float vEvent; varying float vStar; varying float vHue;
 ${CHUNK_NORM}
 ${CHUNK_CURL}
 void main() {
   vec2 uv = position.xy;
-  vec3 pos = texture2D(uPosTex, uv).xyz;
-  vec3 p0 = texture2D(uT0, uv).xyz;
-  vec4 q1 = texture2D(uT1, uv);
-  vec3 p1 = q1.xyz, p4 = vec3(q1.w, 0., 0.);
-  vec3 p3 = texture2D(uT3, uv).xyz;
-  vec3 a = p0;
+  vec4 q = texture2D(uPosTex, uv); // w = the form's own tone
+  vec3 pos = q.xyz;
 
   float w0 = 1. - clamp(abs(uP), 0., 1.);
   float w1 = 1. - clamp(abs(uP - 1.), 0., 1.);
@@ -53,8 +49,8 @@ ${CHUNK_DAY}
     if (uEvT[e].z > 1.5 && uEvT[e].z < 2.5) {
       float u = uEvT[e].x / max(uEvT[e].y, 1e-3);
       if (u >= 0. && u <= 1.) {
-        float q = (dot(pos, uEvAx[e]) - mix(-3.4, 3.4, u)) / .3;
-        scanB += exp(-q * q) * sin(3.14159 * u) * uEv[e].w;
+        float sd = (dot(pos, uEvAx[e]) - mix(-3.4, 3.4, u)) / .3;
+        scanB += exp(-sd * sd) * sin(3.14159 * u) * uEv[e].w;
       }
     } else if (uEvT[e].z > -.5 && uEvT[e].z < .5) {
       float age = uEvT[e].x, dur = max(uEvT[e].y, 1e-3);
@@ -81,10 +77,11 @@ ${CHUNK_DOF}
   float sz = uSize * uPx / -mv.z * (1. - .45 * grid) * (1. + .35 * blur) * mix(1., uNameSize, ki) * (1. + .5 * scanB);
   float ps = mix(max(sz * pow(uDensity, uSizePow * (1. - w4)), uDpr * min(1., 12. * (1. - uDensity))) * speedStretch, sz * uNameK, ki);
   gl_PointSize = ps;
-  vFade = introFade * (1. - smoothstep(3., 11., -mv.z)) * (1. - .62 * grid) * (1. - .8 * back) * (1. - .45 * night) / (1. + .55 * blur);
+  vFade = (1. - smoothstep(3., 11., -mv.z)) * (1. - .62 * grid) * (1. - .8 * back) * (1. - .45 * night) / (1. + .55 * blur);
   // round sprites under about 2 px lose coverage to rasterisation; made up in alpha, never at classic density.
   // The contact line is 1-D and already saturated along its length, so its dots keep their size (its thickness is the picture)
   vFade *= mix(pow(uDensity, uDensPow) * (1. + (1. - uDensity) * uBoost * (1. - .55 * w2 + .6 * w3) * (1. - smoothstep(1., 3., ps))), 1., ki) * cf;
+  vFade = mix(vFade, vGleam * clamp((-mv.z - .4) * 1.5, 0., 1.) * cf, vStar);
   vH = pos.y;
   vShape = vec2(w2, w3);
 }

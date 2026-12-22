@@ -12,17 +12,19 @@ import { PLACES } from '@/content/path';
 import { LINE_HALF, onSphere } from './organism';
 import { createGlobe, subsolar } from './globe';
 import { flagSvg } from './flags';
-import { createConstellation } from './constellation';
-import { createCameraRig, introPose, INTRO_DIST } from './camera';
-import { sampleHero, sampleName, type NameSamples } from './intro';
-import { prefetchDepthAsset } from './depth';
+import { createCameraRig, INTRO_DIST } from './camera';
+import { sampleHero } from './intro';
+import { createFormLoader } from './form-loader';
+import { createSky } from './sky';
 import { createLinks } from './links';
 import { createSwarm } from './swarm';
 import { createWorkDistricts } from './districts';
 import { createSideSet } from './side-set';
-import { createContactSet } from './contact-set';
 import { worldLook, type WorkPalette } from './worlds';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
+
+/** Work forms by project index (content terrainIndex). */
+const WORK_FORMS = ['record', 'book', 'ship', 'stacks', 'rails', 'roots'] as const;
 
 const NON_DRAG = 'a, button, input, textarea, select, summary, label, [role="tab"], [role="dialog"], table, header, .col, .wide, .hud';
 
@@ -37,7 +39,7 @@ function pickBody(renderer: THREE.WebGLRenderer): Body {
   return body;
 }
 
-function buildScene(labelHost: HTMLElement | null, renderer: THREE.WebGLRenderer) {
+function buildScene(renderer: THREE.WebGLRenderer) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
   const rig = new THREE.Group();
@@ -46,24 +48,23 @@ function buildScene(labelHost: HTMLElement | null, renderer: THREE.WebGLRenderer
   const { geo, material, uniforms } = body;
   rig.add(body.points);
   const globe = createGlobe(rig);
-  const constellation = createConstellation(rig, body.shell, labelHost);
+  const forms = createFormLoader(body);
+  const sky = createSky(scene, uniforms);
   const links = createLinks(rig);
   const swarm = createSwarm(rig);
   const districts = createWorkDistricts(rig, swarm, links);
   const sideSet = createSideSet(rig);
-  const contactSet = createContactSet(rig);
   const cam = createCameraRig(camera, rig);
-  const dispose = () => { body.dispose(); globe.dispose(); constellation.dispose(); districts.dispose(); sideSet.dispose(); contactSet.dispose(); swarm.dispose(); links.dispose(); };
-  return { scene, camera, rig, body, geo, material, uniforms, globe, constellation, districts, sideSet, contactSet, swarm, links, cam, dispose };
+  const dispose = () => { forms.dispose(); sky.dispose(); body.dispose(); globe.dispose(); districts.dispose(); sideSet.dispose(); swarm.dispose(); links.dispose(); };
+  return { scene, camera, rig, body, geo, material, uniforms, forms, sky, globe, districts, sideSet, swarm, links, cam, dispose };
 }
 
-export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | null, opts: StageOptions = {}) {
+export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   if (opts.palette) live.palette = opts.palette;
   live.shotsMode = readShotsMode();
-  if (live.shotsMode !== 'legacy') prefetchDepthAsset('portrait', false, 128);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
-  let S = buildScene(labelHost, renderer);
+  let S = buildScene(renderer);
   let viewCam: THREE.Camera | null = null, offDirector: (() => void) | null = null, offQa: (() => void) | null = null;
   let width = 1, height = 1, aspect = 1, paused = false, losses = 0, dead = false;
   let lastScrollY = window.scrollY, sv = 0, w1Now = 0, hoverPin = -1;
@@ -87,41 +88,28 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   let fpsAcc = 0, fpsN = 0;
 
   // ── opening sequence (first hub visit per session; components/chrome/Intro.tsx owns the overlay) ──
-  // gather: hold portrait relief briefly (0.68 s), then converge into the name; hold: shimmer; fly: pull back onto h1
-  const PORTRAIT_LINGER = 0.68, GATHER = 1.48, FLY = 1.15, LAND = 0.28, SETTLE = 0.9;
-  let it = 0, hold = 0.4, nameDot = 1.6, heroDot = 1.6, dpr = 1, preparing = false, heroOk = false;
-  let samples: NameSamples | null = null;
+  // gather: stars drift; hold: they fall into one point; fly: it bursts, the white front opens and the dots
+  // fly home, a third to the heading's letters and the rest to the portrait; land: the DOM heading fades in
+  // under them; settle: the letters let go and the page rises.
+  const COSMOS = 1.15, COLLAPSE = 0.85, HUSH = 0.1, FRONT = 0.95, HOMEWARD = 0.95, LANDING = 1.45, LAND = 0.22, SETTLE = 1.0;
+  let it = 0, dpr = 1, heroDot = 1.6, heroOk = false, preparing = false;
   const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-  const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const dotFor = (inkPerParticle: number) => Math.min(2.4, Math.max(1.05, 1.9 * Math.sqrt(inkPerParticle)));
   function prepareIntro() {
     if (preparing) return;
     preparing = true;
-    sampleName(width, height, introPose(live.wide), S.body.capacity).then((r) => {
-      preparing = false;
-      if (dead || live.intro.phase !== 'wait') return;
-      if (!r) { setIntroPhase('fallback'); return; }
-      samples = r;
-      const g = S.geo;
-      (g.getAttribute('aName') as THREE.BufferAttribute).copyArray(r.name).needsUpdate = true;
-      (g.getAttribute('aFrom') as THREE.BufferAttribute).copyArray(r.from).needsUpdate = true;
-      // dots small enough to read as type, never thinner than a hairline
-      nameDot = dotFor(r.inkPerParticle);
-      // arriving late: keep the hold short so the page is never held back for long
-      hold = performance.now() > 1600 ? 0.12 : 0.4;
-      it = 0;
-      setIntroPhase('gather');
-    }, () => { preparing = false; if (live.intro.phase === 'wait') setIntroPhase('fallback'); });
+    S.forms.show(0, 'portrait', true);
+    // the sky can start at once: the portrait has more than two seconds to arrive before the dots need it
+    it = 0;
+    setIntroPhase('gather');
   }
-  /** Measured as the flight starts, when the page's layout and fonts have settled. */
+  /** Measured at the burst, when the page's layout and fonts have settled. */
   function prepareHero() {
-    heroOk = false;
-    if (!samples) return;
-    const h = sampleHero(width, height, samples.uv); // samples.uv has body.capacity entries
+    const h = sampleHero(width, height, S.body.capacity);
+    heroOk = !!h;
     if (!h) return;
     (S.geo.getAttribute('aHero') as THREE.BufferAttribute).copyArray(h.ndc).needsUpdate = true;
-    heroDot = dotFor(h.inkPerParticle);
-    heroOk = true;
+    heroDot = dotFor(h.inkPerParticle / 0.34);
   }
   const offIntro = on('intro', (ph) => { if (ph === 'wait') prepareIntro(); });
 
@@ -133,6 +121,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     S.camera.aspect = aspect; S.camera.updateProjectionMatrix();
     S.uniforms.uPx.value = (dpr * height) / 900;
     S.uniforms.uAspect.value = aspect;
+    renderer.getDrawingBufferSize(S.uniforms.uRes.value);
     live.wide = width >= 860;
   }
 
@@ -225,33 +214,30 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
 
     // opening sequence timeline, on the same clock
     const ip = live.intro.phase;
-    if (ip === 'wait') { U.uIntro.value = 1; U.uGather.value = 0; U.uShimmer.value = 0; U.uLand.value = 0; live.intro.cam = 1; }
-    else if (introRunning(ip)) {
-      it += real;
-      U.uGather.value = inOut(clamp01((it - PORTRAIT_LINGER) / (GATHER - PORTRAIT_LINGER)));
-      const t1 = GATHER + hold, t2 = t1 + FLY, t3 = t2 + (heroOk ? LAND : 0), t4 = t3 + (heroOk ? SETTLE : 0.5);
-      if (ip === 'gather' && it >= GATHER) setIntroPhase('hold');
+    if (introRunning(ip)) {
+      it += Math.min(real, 0.05); // a dropped frame slows the opening; it never skips part of it
+      const t1 = COSMOS + COLLAPSE + HUSH, t2 = t1 + HOMEWARD + LANDING, t3 = t2 + LAND, t4 = t3 + SETTLE, tau = it - t1;
+      if (ip === 'gather' && it >= COSMOS) setIntroPhase('hold');
       else if (ip === 'hold' && it >= t1) { prepareHero(); setIntroPhase('fly'); }
-      const f = clamp01((it - t1) / FLY);
-      if (live.intro.phase === 'fly' && it >= t2) setIntroPhase(heroOk ? 'land' : 'settle');
-      if (live.intro.phase === 'land' && it >= t3) setIntroPhase('settle');
-      U.uShimmer.value = Math.sin(Math.PI * clamp01((it - GATHER * 0.6) / (hold + GATHER * 0.4)));
-      live.intro.cam = 1 - inOut(f);
-      if (heroOk) {
-        // the name flies onto the heading, waits there while the DOM letters fade in, then lets go
-        U.uLand.value = inOut(f);
-        U.uIntro.value = 1 - inOut(clamp01((it - t3) / SETTLE));
-      } else {
-        // no heading to land on: the name dissolves straight into the body during the flight
-        U.uLand.value = 0;
-        U.uIntro.value = 1 - inOut(clamp01((f - 0.04) / 0.9));
-      }
+      else if (ip === 'fly' && it >= t2) setIntroPhase('land');
+      else if (ip === 'land' && it >= t3) setIntroPhase('settle');
+      U.uCollapse.value = clamp01((it - COSMOS) / COLLAPSE);
+      U.uBlast.value = tau >= 0 ? tau : -1;
+      // fast out of the centre, slowing as it reaches the corners
+      const far = Math.hypot(aspect, 1) * 1.25, f = clamp01(tau / FRONT);
+      U.uWipe.value.set(0, 0, tau >= 0 ? (far * (1 - Math.exp(-3 * f))) / (1 - Math.exp(-3)) : 0, 1);
+      U.uLand.value = clamp01((tau - HOMEWARD) / LANDING);
+      U.uIntro.value = heroOk ? Math.max(1e-3, 1 - clamp01((it - t3) / SETTLE)) : 1e-3;
+      // the burst kicks the camera; the tremor is gone before the letters are placed
+      const kick = tau >= 0 && tau < 0.7 ? 14 * Math.exp(-tau * 6) : 0;
+      if (kick > 0) S.camera.setViewOffset(width, height, Math.sin(it * 71) * kick, Math.cos(it * 83) * kick, width, height);
+      else if (S.camera.view?.enabled) S.camera.clearViewOffset();
       if (it >= t4) setIntroPhase('done');
     }
-    if (live.intro.phase !== 'wait' && !introRunning(live.intro.phase)) {
-      U.uIntro.value = 0; U.uGather.value = 1; U.uShimmer.value = 0; U.uLand.value = 0; live.intro.cam = 0;
-    }
-    const nameVis = U.uIntro.value;
+    const opening = introRunning(live.intro.phase);
+    if (!opening) { U.uIntro.value = 0; U.uCollapse.value = 0; U.uBlast.value = -1; U.uLand.value = 1; U.uWipe.value.set(0, 0, 0, 0); }
+    S.sky.mesh.visible = opening && (U.uBlast.value as number) < 1.6;
+    const nameVis = opening ? 1 : 0;
 
     const p = live.p;
     const w: [number, number, number, number, number] = [0, 1, 2, 3, 4].map((n) => Math.max(0, 1 - Math.abs(p - n))) as [number, number, number, number, number];
@@ -260,7 +246,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     const { subject, dof, focusBias } = S.cam.update({ dt, real, t, p, w, sv, reduced, room });
     // shift the view so the subject sits in the middle of the top 28vh strip
     if (room > 0) S.camera.setViewOffset(width, height, 0, room * 0.36 * height, width, height);
-    else if (S.camera.view?.enabled) S.camera.clearViewOffset();
+    else if (!opening && S.camera.view?.enabled) S.camera.clearViewOffset();
 
     // camera velocity for shutter blur & speed-linked grain (disabled on intro, reduced motion, or legacy shots)
     if (hasPrevCam && real > 1e-4 && !reduced && !introRunning(live.intro.phase) && live.shotsMode !== 'legacy') {
@@ -305,9 +291,13 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
     U.uDof.value = dof;
     U.uRepel.value = reduced ? 0 : 1 - room;
     U.uNameZ.value = INTRO_DIST;
-    const dot = nameDot + (heroDot - nameDot) * U.uLand.value;
-    U.uNameSize.value = (dot * dpr * INTRO_DIST) / Math.max(1e-3, U.uSize.value * U.uPx.value);
+    U.uNameSize.value = (heroDot * dpr * INTRO_DIST) / Math.max(1e-3, U.uSize.value * U.uPx.value);
     U.uPtr.value.set(live.ndcX, live.ndcY);
+
+    // which form each section holds
+    S.forms.show(0, live.heroForm); S.forms.show(2, live.proj >= 0 ? WORK_FORMS[live.proj] : null); S.forms.show(3, live.sideForm); S.forms.show(4, 'line');
+    const L = (U as Record<string, THREE.IUniform>).uLive?.value as THREE.Vector3 | undefined;
+    if (L) { const still = live.proj >= 0 ? 0 : 1; L.set(0.014, L.y + (0.04 * still - L.y) * k, L.z + ((live.sideForm === 'waves' ? 1 : 0) - L.z) * k); (U as Record<string, THREE.IUniform>).uBand.value += (still - (U as Record<string, THREE.IUniform>).uBand.value) * k; }
 
     S.globe.update(w[1], real, t, S.camera, width, height, reduced, U.uSun.value);
     const showFlag = w[1] > 0.25 && room < 0.1 && !introRunning(live.intro.phase) && live.shotsMode !== 'legacy' && hoverPin !== live.city && S.globe.pinHemi(live.city) > 0.35;
@@ -328,13 +318,11 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
       pinFlag.hidden = true;
       pinFlag.style.opacity = '0';
     }
-    S.constellation.update(w[0] * (1 - nameVis), t, S.camera, width, height, aspect);
     S.districts.update({
       dt, real, t, w2: w[2] * (1 - nameVis), room, px: live.px,
       pxScale: U.uPx.value, reduced, enabled: live.shotsMode !== 'legacy', palette: live.palette,
     });
     S.sideSet.update(w[3] * (1 - nameVis), t, room, reduced, live.shotsMode !== 'legacy');
-    S.contactSet.update(w[4] * (1 - nameVis), t, room, reduced, live.shotsMode !== 'legacy');
     // while the overlay waits for the name to be sampled, draw nothing: the SVG name is the picture
     S.body.step(renderer, { dt, real, t, reduced, introRunning: introRunning(live.intro.phase), additive: W.add });
     if (live.intro.phase !== 'wait') renderer.render(S.scene, viewCam ?? S.camera);
@@ -358,7 +346,7 @@ export function startStage(canvas: HTMLCanvasElement, labelHost: HTMLElement | n
   function onRestored() {
     if (dead) return;
     S.dispose();
-    S = buildScene(labelHost, renderer);
+    S = buildScene(renderer);
     resize(); setSun();
     paused = false;
     // the rebuilt body has no name samples: finish the opening sequence instead of replaying it

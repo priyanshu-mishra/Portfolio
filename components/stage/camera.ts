@@ -4,6 +4,7 @@ import { live } from './bridge';
 import { makeCurve, springV3, trackAt, type Curve, type V3 } from './spline';
 import { parseShots, type Detour, type Shots } from './shots';
 import shotsJson from './shots.json';
+import type { FormId } from './forms';
 
 const rad = THREE.MathUtils.degToRad;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -17,21 +18,19 @@ export const KEY = [0, 1, 2, 3, 4].map((p) => {
   return { cam: k.cam, look: k.look, fov: k.lens.fov, rig: k.rig };
 }) as readonly { cam: V3; look: V3; fov: number; rig: [number, number, number, number] }[];
 
-/**
- * The opening pose: close in, square to a plane through `look` at distance INTRO_DIST, no roll.
- * The name's particles are laid on that plane so they cover the overlay's SVG name exactly.
- * ARC bends the pull-back out of a straight line; it is zero at both ends.
- */
+/** Distance in front of the camera at which the opening's dots land on the heading. */
 export const INTRO_DIST = 3.2;
-export const INTRO_FOV = 38;
-export function introPose(wide: boolean) {
-  const look: [number, number, number] = wide ? [0.9, 0.05, 0] : [0, 0.55, 0];
-  return {
-    look, fov: INTRO_FOV,
-    pos: [look[0], look[1], look[2] + INTRO_DIST] as [number, number, number],
-    arc: (wide ? [-0.95, 0.55, 0.7] : [-0.45, 0.7, 0.6]) as [number, number, number],
-  };
-}
+
+/**
+ * How each form sits in front of the camera: pitch, yaw, how far it sways, and whether it turns.
+ * `k` shrinks the wide ones so they sit beside the copy. Used by the hero and the Side section; Work rooms have their own angles below.
+ */
+const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number; k?: number }> = {
+  portrait: { rx: 0, ry: -0.06, sway: 0.2 }, record: { rx: 0.34, ry: -0.85, sway: 0.08, k: 0.76 }, book: { rx: 0.72, ry: 0.95, sway: 0.12, k: 0.64 }, ship: { rx: 0.3, ry: -0.6, sway: 0.16, k: 0.8 },
+  stacks: { rx: 0.4, ry: 0.5, sway: 0.1 }, rails: { rx: 0.4, ry: 0.6, sway: 0.1 }, roots: { rx: 0.05, ry: 0.2, sway: 0.2 }, earth: { rx: 0, ry: 0, sway: 0.34 },
+  waves: { rx: 0.95, ry: 0, sway: 0, spin: 0.05, k: 0.82 }, belt: { rx: 0.1, ry: 0, sway: 0.5 }, iris: { rx: -0.08, ry: 0.5, sway: 0.22 }, table: { rx: 0.62, ry: 0, sway: 0, spin: 0.08 },
+  pages: { rx: 0.72, ry: 0.35, sway: 0.12 }, frame: { rx: 0.08, ry: -0.5, sway: 0.16, k: 0.86 }, line: { rx: 0, ry: 0, sway: 0 },
+};
 
 /** Each project's terrain is seen from its own side. */
 const PROJ_YAW = [0.25, -0.75, -0.1, -1.05, 0.5, 0.95];
@@ -88,9 +87,9 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
   const roomPos = new THREE.Vector3(), roomLook = new THREE.Vector3();
   const camPos = new THREE.Vector3(0, 0, 6.2), camLook = new THREE.Vector3();
   const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3(), home = new THREE.Vector3(), off = new THREE.Vector3(), rigWorld = new THREE.Vector3();
-  const toCam = new THREE.Vector3(), outPos = new THREE.Vector3(), outLook = new THREE.Vector3();
+  const toCam = new THREE.Vector3();
   let fovNow = camera.fov;
-  let spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, dragging = false, lastCity = live.city, frankfurtIdle = 0;
+  let poseX = 0, poseY = 0, swing = 0, size = 1, spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, dragging = false, lastCity = live.city, frankfurtIdle = 0;
 
   function update({ dt, real, t, p: pIn, w, sv, reduced, room }: FrameInput) {
     const [w0, w1, w2, w3] = w;
@@ -101,8 +100,11 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     const k = 1 - Math.exp(-4.5 * real);
     const cine = reduced ? 0.18 : 1;                       // calm keyframes under reduced motion
     const wide = live.wide;
-    // idle spin belongs to About and Side only; wrapped so it can never wind up between visits
-    if (!reduced) spin = wrap(spin + dt * 0.12 * w0 + dt * 0.05 * w3);
+    // each form has its own angle, eased when the form changes; turning ones wrap so they never wind up
+    const P = POSE[w3 > w0 ? live.sideForm : live.heroForm], ke = reduced ? 1 : 1 - Math.exp(-2.6 * real);
+    if (P.spin && !reduced) spin = wrap(spin + dt * P.spin); else spin -= spin * ke;
+    poseX += (P.rx - poseX) * ke; poseY += (P.ry - poseY) * ke; swing += (P.sway - swing) * ke; size += ((P.k ?? 1) - size) * ke;
+    const wf = w0 + w3, turn = poseY + spin + (reduced ? 0 : Math.sin(t * 0.32) * swing);
     if (live.city !== lastCity) { lastCity = live.city; dragYaw = 0; dragPitch = 0; frankfurtIdle = 0; }
     if (!dragging) { const d = Math.exp(-0.45 * real); dragYaw *= d; dragPitch *= d; }
     // Shot 5: gentle bounded orbit after settling on Frankfurt (bounded <= 0.016 rad so aimError stays well within 0.03 rad)
@@ -129,8 +131,8 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     const proj = live.proj;
     const parallax = 1 - 0.75 * w1; // keep the pointer from sliding the pin away from the city
     let rx = rg2 + w1 * cityRx + w1 * dragPitch
-      + w3 * cine * lerp(0.5, -0.18, live.sideT) + live.py * 0.1 * parallax;
-    let ry = rg3 + spin * (1 - w1) + w1 * (cityRy + frankfurtOrbit) + w1 * dragYaw
+      + (poseX * wf - 0.15 * w0 - w3) + w3 * cine * lerp(0.14, -0.1, live.sideT) + live.py * 0.1 * parallax;
+    let ry = rg3 + turn * wf + w1 * (cityRy + frankfurtOrbit) + w1 * dragYaw
       + w2 * cine * (proj >= 0 ? PROJ_YAW[proj] + 0.35 : Math.sin(t * 0.12) * 0.09) + live.px * 0.16 * parallax;
     let rigX = wide ? rg0 : 0;
     let rigY = wide ? rg1 : p > 3.5 ? -0.9 : 1.15;
@@ -145,7 +147,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     rig.rotation.x += reduced ? rx - rig.rotation.x : (rx - rig.rotation.x) * k;
     rig.position.x += (rigX - rig.position.x) * k;
     rig.position.y += (rigY - rig.position.y) * k;
-    rig.scale.setScalar(wide ? 1 : 0.82);
+    rig.scale.setScalar((wide ? 1 : 0.82) * (1 + (size - 1) * wf * (1 - room)));
 
     // blend keyframes, then add the moves that make it feel flown, not placed
     camCurve.at(p, pathTmp); lookCurve.at(p, lookTmp);
@@ -210,25 +212,13 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     roll += (rollGoal - roll) * (reduced ? 1 : k);
     fovNow += (fov - fovNow) * (reduced ? 1 : k);
 
-    // opening sequence: weight 1 holds the intro pose exactly; on the way to 0 the camera pulls back
-    // along an arc, banks a few degrees and breathes its field of view, landing on the normal pose
-    const ik = live.intro.cam;
-    let fovOut = fovNow, rollOut = roll;
-    outPos.copy(camPos); outLook.copy(camLook);
-    if (ik > 0) {
-      const I = introPose(wide), arc = Math.sin(Math.PI * ik);
-      outPos.set(lerp(camPos.x, I.pos[0], ik) + arc * I.arc[0], lerp(camPos.y, I.pos[1], ik) + arc * I.arc[1], lerp(camPos.z, I.pos[2], ik) + arc * I.arc[2]);
-      outLook.set(lerp(camLook.x, I.look[0], ik), lerp(camLook.y, I.look[1], ik), lerp(camLook.z, I.look[2], ik));
-      fovOut = lerp(fovNow, I.fov, ik) + arc * 7;
-      rollOut = roll * (1 - ik) + arc * rad(3.5);
-    }
-    camera.position.copy(outPos);
-    camera.lookAt(outLook);
-    camera.rotateZ(rollOut);
-    if (Math.abs(camera.fov - fovOut) > 0.001) { camera.fov = fovOut; camera.updateProjectionMatrix(); }
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    camera.rotateZ(roll);
+    if (Math.abs(camera.fov - fovNow) > 0.001) { camera.fov = fovNow; camera.updateProjectionMatrix(); }
 
     rig.getWorldPosition(rigWorld);
-    return { subject: outPos.distanceTo(rigWorld), dof: reduced ? 0.3 : lens[2], focusBias: lens[3] };
+    return { subject: camPos.distanceTo(rigWorld), dof: reduced ? 0.3 : lens[2], focusBias: lens[3] };
   }
 
   return {

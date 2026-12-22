@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 import { live, on, setIntroPhase, type IntroPhase } from '@/components/stage/bridge';
 import { MOTION_CHANGE } from '@/lib/prefs';
-import { site } from '@/content/site';
 import './intro.css';
 
 const SEEN = 'intro:seen';
@@ -25,11 +24,10 @@ function markDone() {
 }
 
 /**
- * The opening sequence overlay: the name in SVG, centred, with a hairline that fills while the stage
- * loads. The stage (components/stage/engine.ts) then gathers its particles into the name on top of
- * the SVG, holds, and flies the name onto the page's own heading (#about .hero-name) as the camera
- * pulls back to the About pose; the heading fades in under the particles, they release into the
- * body, and the rest of the page rises in.
+ * The opening sequence overlay: a black page with a hairline that fills while the stage loads. The stage
+ * (components/stage/engine.ts, sky.ts) then draws the night, lets it fall into one point and bursts it into
+ * the white page; some of the dots land on the page's own heading (#about .hero-name), which fades in
+ * under them, and the rest of the page rises.
  * Mount once, as the first child of <body>. Decorative: aria-hidden; the real h1 stays in the page.
  */
 export function Intro() {
@@ -77,8 +75,8 @@ export function Intro() {
     // no stage in time (no WebGL2, slow network, slow device): the SVG name just fades
     later(() => { if (live.intro.phase === 'wait') setIntroPhase('fallback'); }, Math.max(0, STAGE_BUDGET - performance.now()));
     // the stage stalled mid-sequence (e.g. hidden tab): never hold the page back
-    later(() => { const p = live.intro.phase; if (p !== 'land' && p !== 'settle' && p !== 'fallback') skip(); }, Math.max(1500, 5500 - performance.now()));
-    later(finish, Math.max(3000, 8000 - performance.now()));
+    later(() => { const p = live.intro.phase; if (p !== 'land' && p !== 'settle' && p !== 'fallback') skip(); }, Math.max(5500, 8000 - performance.now()));
+    later(finish, Math.max(8000, 10500 - performance.now()));
 
     // any click, key or wheel skips to the end state; so does a resize (the samples would be stale)
     const w0 = window.innerWidth, h0 = window.innerHeight;
@@ -110,13 +108,11 @@ export function Intro() {
       <div ref={ref} className="intro" aria-hidden="true" suppressHydrationWarning>
         <div className="intro-bg" />
         <div className="intro-fg">
-          <svg className="intro-name" focusable="false">
-            <text id="intro-name" x="50%" y="50%" dy=".32em" textAnchor="middle">{site.name}</text>
-          </svg>
           <svg className="intro-rule" viewBox="0 0 100 2" preserveAspectRatio="none" focusable="false">
             <line className="track" x1="0" y1="1" x2="100" y2="1" vectorEffect="non-scaling-stroke" />
             <line className="fill" x1="0" y1="1" x2="100" y2="1" vectorEffect="non-scaling-stroke" />
           </svg>
+          <p className="intro-skip">Click or press any key to skip</p>
         </div>
       </div>
       <script

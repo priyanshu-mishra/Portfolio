@@ -4,15 +4,13 @@
  *
  *   NORM      lines 24-25    safeNormalize, safeNormalize2
  *   CURL      lines 35-42    curl (divergence-free potential, two octaves)
- *   ABOUT     lines 59-60    the shell breathes
+ *   ABOUT     lines 59-60    the body breathes
  *   SWAY      lines 62-64 (+ the sway line only; the per-project terrains moved into the sim target)
  *   SIDE      lines 79-87    ring audio waves
  *   CONTACT   lines 89-94    the ripple along the line (uRipX / uRipAge; splashAt keeps working unchanged)
- *   TONE      line 96        vTone from height and ring radius
+ *   TONE      each form carries its own tone, blended by the simulation (position.w)
  *   DAY       lines 98-100   day/night terminator
- *   INTRO     lines 102-120  the opening sequence, name -> heading. MUST stay identical to classic:
- *                            at uIntro = 1 every particle has ki = 1, so the name and its landing on the
- *                            h1 do not depend on where the simulated body is.
+ *   INTRO     the opening sequence; the classic shader imports this chunk, so there is one copy
  *   REPEL     lines 123-125  pointer repulsion
  *   GRID      lines 127-129  graticule / far side / night factors
  *   DOF       lines 131-133  depth of field
@@ -39,65 +37,74 @@ vec3 curl(vec3 q, float s) {
 `;
 
 export const CHUNK_ABOUT = /* glsl */ `
-  // About: the shell breathes
-  pos += w0 * .11 * safeNormalize(a) * sin(uT * .8 + a.y * 3. + a.x * 2.);
+  // About: the body breathes
+  pos += w0 * uLive.x * safeNormalize(pos) * sin(uT * .8 + pos.y * 3. + pos.x * 2.);
 `;
 
 export const CHUNK_SWAY = /* glsl */ `
   // Work: idle sway (halved from v3); the project terrains are part of the simulated target
-  pos.y += w2 * .04 * sin(pos.x * 3. + uT) * cos(pos.z * 2.5 + uT * .7);
+  pos.y += w2 * uLive.y * sin(pos.x * 3. + uT) * cos(pos.z * 2.5 + uT * .7);
 `;
 
 export const CHUNK_SIDE = /* glsl */ `
   // Side quests: bass drives the inner rings, mids and highs the outer rings
   {
-    float rr = length(p3.xz);
+    float rr = length(pos.xz);
     float inner = 1. - smoothstep(.2, 1.2, rr);
     float outer = smoothstep(.8, 2.2, rr);
     float hi = smoothstep(1.5, 2.24, rr);
     float drive = inner * uBass + outer * mix(uMid, uHigh, hi);
-    pos.y += w3 * (.12 + .3 * uBeat + .55 * drive) * sin(length(pos.xz) * 9. - uT * 2.2);
+    pos.y += w3 * uLive.z * (.12 + .3 * uBeat + .55 * drive) * sin(length(pos.xz) * 9. - uT * 2.2);
   }
 `;
 
 export const CHUNK_CONTACT = /* glsl */ `
   // Contact: a level horizon; a ripple travels along the line from the pointer
   {
-    float dx = abs(p4.x - uRipX);
+    float dx = abs(pos.x - uRipX);
     float front = exp(-pow(dx - uRipAge * 1.6, 2.) * 6.) * exp(-uRipAge * .9);
     pos.y += w4 * .16 * front * sin(dx * 14. - uRipAge * 10.);
   }
 `;
 
 export const CHUNK_TONE = /* glsl */ `
-  vTone = w2 * smoothstep(-.35, .55, pos.y) + w3 * smoothstep(.3, 2.1, length(pos.xz));
+  vTone = q.w * (1. - w1);
 `;
 
 export const CHUNK_DAY = /* glsl */ `
   // Path: day/night terminator from the real sun position
-  float day = smoothstep(-.12, .18, dot(safeNormalize(p1), uSun));
+  float day = smoothstep(-.12, .18, dot(safeNormalize(pos), uSun));
   vTone += w1 * aLand * .55 * day;
 `;
 
 export const CHUNK_INTRO = /* glsl */ `
-  // opening sequence: the name lives in world space (so the camera's flight is felt), the heading in
-  // screen space; both are blended with the body in view space
+  // opening sequence, in view space: stars drift, fall into one point, and burst out of it; then a third
+  // of the dots land on the page heading's letters while the rest become the body.
   vec4 mv = viewMatrix * (modelMatrix * vec4(pos, 1.));
-  float ki = 0., introFade = 1.;
+  float ki = 0., vGleam = 1.; vStar = 0.; vHue = 0.;
   if (uIntro > 0.) {
-    ki = clamp(uIntro * 1.5 - aR * .5, 0., 1.);
-    ki = ki * ki * (3. - 2. * ki);
-    float g = clamp(uGather * 1.6 - aR * .6, 0., 1.);
-    g = g * g * (3. - 2. * g);
-    vec3 nm = aName + uShimmer * .0035 * vec3(sin(uT * 2.3 + aR * 61.), cos(uT * 1.7 + aR * 47.), 0.);
-    vec3 np = mix(aFrom, nm, g) + sin(g * 3.14159) * .3 * curl(aFrom * .8 + aR * 6., uT * .6);
-    vec3 nv = (viewMatrix * vec4(np, 1.)).xyz;
-    float l = clamp(uLand * 1.03 - aR * .03, 0., 1.);
-    l = l * l * (3. - 2. * l);
+    vec3 h = fract(sin((aR + .137) * vec3(1269.5, 3113.7, 7491.3)) * vec3(43758.55, 22578.15, 19642.35));
+    vec3 g = fract(h * vec3(91.7, 57.3, 73.9)); // independent of where the star sits
+    float dep = 1.5 + mod(h.z * 24. - uT * 1.4, 24.);
+    vec3 star = vec3((h.xy * 2. - 1.) * vec2(uAspect, 1.) * dep * .4, -dep), core = vec3(0., 0., -7.);
+    float c = clamp(uCollapse * 1.3 - g.x * .3, 0., 1.); c = c * c * c;
+    float an = c * (1.5 + 4. * g.y), ca = cos(an), sa = sin(an);
+    vec3 v0 = mix(vec3(mat2(ca, -sa, sa, ca) * star.xy, star.z), core, c);
+    if (uBlast >= 0.) {
+      float up = h.x * 2. - 1., az = h.y * 6.28318, sp = sqrt(max(0., 1. - up * up));
+      vec3 rd = vec3(sp * cos(az), up, sp * sin(az));
+      float reach = h.z < .3 ? 5.2 : .6 + 7.5 * pow(aR, 1.4);
+      float s = 1. - exp(-uBlast * (3.4 - 1.6 * aR));
+      v0 = core + rd * reach * s + curl(rd * 1.7 + aR * 3., uT * .5) * .55 * s;
+    }
+    float nm = step(h.y, .34);
+    float back = clamp(uIntro * 1.5 - aR * .5, 0., 1.); back = nm * back * back * (3. - 2. * back);
     vec3 hv = vec3(aHero.x * uNameZ / projectionMatrix[0][0], aHero.y * uNameZ / projectionMatrix[1][1], -uNameZ);
-    nv = mix(nv, hv, l) + sin(l * 3.14159) * .02 * curl(nv * 1.4 + aR * 4., uT * .7);
-    mv.xyz = mix(mv.xyz, nv, ki) + sin(ki * 3.14159) * .45 * curl(mv.xyz * 1.1 + aR * 5., uT * .5 + aR * 8.);
-    introFade = mix(1., .3 + .7 * g, ki); // the scatter is faint; it firms up as it lands in the letters
+    vec3 home = mix(mv.xyz, hv, back) + sin(back * 3.14159) * .3 * curl(mv.xyz + aR * 5., uT * .5);
+    float l = clamp(uLand * 1.5 - h.z * .5, 0., 1.); l = l * l * l * (l * (l * 6. - 15.) + 10.);
+    mv.xyz = mix(v0, home, l) + sin(l * 3.14159) * .7 * curl(v0 * .5 + aR * 4., uT * .4);
+    ki = back * l;
+    vStar = 1. - l; vHue = g.x; vGleam = mix(1., mix(.16, 1.15, pow(g.z, 6.)), (1. - c) * step(uBlast, 0.) * vStar);
   }
 `;
 

@@ -1,6 +1,7 @@
 import { hasCv, site } from '@/content/site';
 import { EmailAction } from './EmailAction';
 import { StressButton } from './StressButton';
+import { NowLine } from '@/components/chrome/NowLine';
 import { TrailerButton } from '@/components/chrome/TrailerButton';
 
 export function Contact() {
@@ -17,6 +18,7 @@ export function Contact() {
         <TrailerButton variant="cta" label="30 s film" />
         <StressButton />
       </p>
+      <p className="rv nowrow"><NowLine /></p>
     </section>
   );
 }

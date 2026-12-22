@@ -28,7 +28,7 @@ export class SimCompute {
   private geo = new THREE.BufferGeometry();
   readonly material: THREE.ShaderMaterial;
 
-  constructor(private renderer: THREE.WebGLRenderer, side: number, targets: THREE.Texture[], uProj: number[]) {
+  constructor(private renderer: THREE.WebGLRenderer, side: number, targets: THREE.Texture[]) {
     this.side = side;
     const mk = () => new THREE.WebGLRenderTarget(side, side, {
       count: 2, type: THREE.FloatType, format: THREE.RGBAFormat,
@@ -45,8 +45,8 @@ export class SimCompute {
         uPos: { value: null }, uVel: { value: null },
         uT0: { value: targets[0] }, uT1: { value: targets[1] }, uT2: { value: targets[2] }, uT3: { value: targets[3] }, uT4: { value: targets[4] },
         uSide: { value: side }, uP: { value: 0 }, uT: { value: 0 }, uDt: { value: 1 / 60 }, uSub: { value: 1 },
+        uN0: { value: targets[0] }, uN2: { value: targets[2] }, uN3: { value: targets[3] }, uN4: { value: targets[4] }, uMix: { value: [1, 1, 1, 1, 1] },
         uSnapFrom: { value: 0 }, uDrift: { value: 0 }, uMelt: { value: 0 },
-        uProj: { value: uProj },
         uEv: { value: evs() }, uEvT: { value: evs() },
       },
       blending: THREE.NoBlending, depthTest: false, depthWrite: false, transparent: false,

@@ -32,26 +32,24 @@ const PICKS = [
 if (PICKS.length !== 28) throw new Error(`expected 28 picks, got ${PICKS.length}`);
 
 // ── intro ──
+// The opening has one name: the page's own heading. It must stay hidden until the dots have landed on it.
 const DOUBLE_NAME_INIT = () => {
-  window.__dbl = { samples: 0, viol: 0, maxBoth: 0, at: [] };
+  window.__dbl = { samples: 0, viol: 0, at: [] };
   const opacity = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
   const loop = () => {
-    const ph = window.__stage?.live?.intro?.phase;
-    if (ph === 'wait' || ph === 'gather' || ph === 'hold' || ph === 'fly') {
-      const svg = document.querySelector('.intro-name'), hero = document.querySelector('#about .hero-name');
-      if (svg && hero) {
-        const a = opacity(svg), b = opacity(hero), both = Math.min(a, b);
-        window.__dbl.samples++;
-        if (a > 0.1 && b > 0.1) { window.__dbl.viol++; window.__dbl.maxBoth = Math.max(window.__dbl.maxBoth, both); if (window.__dbl.at.length < 5) window.__dbl.at.push({ ph, a, b }); }
-      }
+    const ph = window.__stage?.live?.intro?.phase, hero = document.querySelector('#about .hero-name');
+    if (hero && (ph === 'wait' || ph === 'gather' || ph === 'hold' || ph === 'fly')) {
+      const b = opacity(hero);
+      window.__dbl.samples++;
+      if (b > 0.1) { window.__dbl.viol++; if (window.__dbl.at.length < 5) window.__dbl.at.push({ ph, b }); }
     }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 };
 
-// Captures the stage canvas and the SVG name as cell masks on the first frames of `hold`
-// (screenshots are too slow for a ~400 ms phase under software GL).
+// Captures the stage canvas inside the heading's box, and the heading's own glyphs, as cell masks on the first
+// frame of `land` (screenshots are too slow for a ~200 ms phase).
 const HOLD_CAPTURE_INIT = () => {
   const gc = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, attrs) {
@@ -61,7 +59,7 @@ const HOLD_CAPTURE_INIT = () => {
   const CELL = 8;
   const loop = () => {
     const st = window.__stage;
-    if (st && st.live.intro.phase === 'hold' && !window.__hold) {
+    if (st && st.live.intro.phase === 'land' && !window.__hold) {
       window.__holdT = window.__holdT || performance.now();
       if (true) {
         try {
@@ -72,11 +70,14 @@ const HOLD_CAPTURE_INIT = () => {
           const sx = W / innerWidth, cw = Math.ceil(innerWidth / CELL), ch = Math.ceil(innerHeight / CELL);
           const cm = new Array(cw * ch).fill(0);
           for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d2[(y * W + x) * 4 + 3] > 40) cm[Math.floor(y / sx / CELL) * cw + Math.floor(x / sx / CELL)] = 1;
-          const t = document.getElementById('intro-name'), cs = getComputedStyle(t), fs = parseFloat(cs.fontSize);
+          const t = document.querySelector('#about .hero-name'), cs = getComputedStyle(t), fs = parseFloat(cs.fontSize);
+          const rg = document.createRange(); rg.selectNodeContents(t); const box = rg.getBoundingClientRect();
+          for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (x * CELL < box.left - CELL || x * CELL > box.right || y * CELL < box.top - CELL || y * CELL > box.bottom) cm[y * cw + x] = 0;
           const c3 = document.createElement('canvas'); c3.width = innerWidth; c3.height = innerHeight;
           const g3 = c3.getContext('2d', { willReadFrequently: true });
-          g3.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; g3.textAlign = 'center'; g3.textBaseline = 'alphabetic'; g3.fillStyle = '#000';
-          g3.fillText(t.textContent, innerWidth / 2, innerHeight / 2 + 0.32 * fs);
+          g3.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; g3.letterSpacing = cs.letterSpacing; g3.textBaseline = 'alphabetic'; g3.fillStyle = '#000';
+          const m = g3.measureText(t.textContent);
+          g3.fillText(t.textContent, box.left, box.top + (box.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent);
           const d3 = g3.getImageData(0, 0, innerWidth, innerHeight).data, sm = new Array(cw * ch).fill(0);
           for (let y = 0; y < innerHeight; y++) for (let x = 0; x < innerWidth; x++) if (d3[(y * innerWidth + x) * 4 + 3] > 60) sm[Math.floor(y / CELL) * cw + Math.floor(x / CELL)] = 1;
           window.__hold = { canvas: cm, svg: sm, cw, ch, font: cs.fontFamily };
@@ -95,7 +96,7 @@ async function introOnce(browser, mode, { shot = false } = {}) {
   if (shot) {
     await page.waitForFunction(() => window.__hold, null, { timeout: 15000, polling: 100 }).catch(() => {});
     const h = await page.evaluate(() => window.__hold || null);
-    r.firstPhase = h ? 'hold' : 'none';
+    r.firstPhase = h ? 'land' : 'none';
     if (h && h.canvas) r.iou = iou(h.svg, h.canvas);
     else if (h) r.holdError = h.error;
   }
@@ -109,7 +110,7 @@ async function introOnce(browser, mode, { shot = false } = {}) {
 }
 
 async function checkIntro({ browser, mode, check, info, data }) {
-  // run 1: untouched, for timing and the double-name probe. run 2: grab the hold frame (screenshots perturb timing).
+  // run 1: untouched, for timing and the double-name probe. run 2: grab the land frame (screenshots perturb timing).
   await (await introOnce(browser, mode)).page.context().close(); // warm-up: dev compile and caches
   const r = await introOnce(browser, mode);
   await r.page.context().close();
@@ -125,9 +126,9 @@ async function checkIntro({ browser, mode, check, info, data }) {
   if (mode.engine === 'sim') info(`done ${r.doneMs} ms (limit ${limit}, reported only)`);
   else check(ok, `intro done at ${r.doneMs} ms, limit ${limit}`);
   check(!r.events.some((e) => e.phase === 'fallback'), 'intro hit the fallback phase (stage not ready in time)');
-  check(r.dbl && r.dbl.viol === 0, `double name: ${r.dbl && r.dbl.viol} of ${r.dbl && r.dbl.samples} frames had both names > 0.1 opacity ${JSON.stringify(r.dbl && r.dbl.at)}`);
-  if (r.iou == null) check(false, `never captured the hold frame (${r.firstPhase} ${r.holdError || ''})`);
-  else check(r.iou >= T.iou, `hold name IoU ${r.iou.toFixed(3)} < ${T.iou}`);
+  check(r.dbl && r.dbl.viol === 0, `double name: ${r.dbl && r.dbl.viol} of ${r.dbl && r.dbl.samples} frames showed the heading before the dots landed ${JSON.stringify(r.dbl && r.dbl.at)}`);
+  if (r.iou == null) check(false, `never captured the land frame (${r.firstPhase} ${r.holdError || ''})`);
+  else check(r.iou >= T.iou, `landed name IoU ${r.iou.toFixed(3)} < ${T.iou}`);
 }
 
 // ── aim ──

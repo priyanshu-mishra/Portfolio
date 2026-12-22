@@ -19,12 +19,9 @@ export function forcedTier(): Tier | null {
 /**
  * Texture side of the allocation. 384 needs MAX_TEXTURE_SIZE >= 4096, a fine pointer and at least 4 GB
  * (navigator.deviceMemory, when reported); otherwise 256. A forced tier allocates exactly that tier.
- * While the opening sequence is still to play the allocation stays at 256: building 384^2 targets costs
- * about 65 ms (about 540 ms at 6x CPU throttle) and would push the first frame of the intro back.
  */
-export function chooseSide(maxTexture: number, forced: Tier | null, introPending = false): number {
+export function chooseSide(maxTexture: number, forced: Tier | null): number {
   if (forced) return Math.min(TIER_SIDE[forced], maxTexture);
-  if (introPending) return 256;
   let coarse = false, mem: number | undefined;
   try { coarse = matchMedia('(pointer: coarse)').matches; } catch { /* no matchMedia */ }
   try { mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory; } catch { /* unknown */ }

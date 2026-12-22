@@ -16,13 +16,10 @@
 }
 
 /* ── worlds: one set of tokens per world, switched on body[data-world] ── */
-:root { --bg: #EEECE6; --fg: #0E0E0E; --dim: #6B6962; --acc: #0E0E0E; --acc2: #B8432F; --line: rgba(14,14,14,.16); --grid: 0; --grain: 0;
+:root { --bg: #FFFFFF; --fg: #0B0C10; --dim: #5E6068; --acc: #0E0E0E; --acc2: #B8432F; --line: rgba(14,14,14,.16); --grid: 0; --grain: 0;
   --serif: var(--font-instrument-serif), Georgia, serif; --sans: var(--font-geist), system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, monospace; --wide: var(--font-archivo), sans-serif;
   --ease: cubic-bezier(.22,.61,.36,1); }
-:root[data-time="dawn"] { --bg: #EFEAE2; }
-:root[data-time="dusk"] { --bg: #ECE6DD; }
-:root[data-time="night"] { --bg: #E7E5DF; }
 body[data-world="path"], body:has(> main[data-world="path"]) { --bg: #050914; --fg: #E9EEFF; --dim: #8791B4; --acc: #9DB8FF; --line: rgba(233,238,255,.15); --grid: .55; --grain: .025; }
 /* Work accent: the approved apex palette (mint to vermilion); ember kept for a later palette toggle */
 body[data-world="work"], body:has(> main[data-world="work"]) { --bg: #060504; --fg: #F3F0EA; --dim: #8E8A82; --acc: #45E0BC; --acc2: #FF5A45; --line: rgba(243,240,234,.15); --grid: .7; --grain: .025; }
@@ -51,7 +48,6 @@ main:focus { outline: none; }
 .stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease), clip-path .9s var(--ease); clip-path: inset(0 0 0 0); }
 .stage.on { opacity: 1; }
 .stage.room { clip-path: inset(0 0 72vh 0); }
-.poles { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .pole { position: absolute; left: 0; top: 0; padding-left: 14px; font: 400 11px/1 var(--mono); letter-spacing: .02em; color: var(--dim); white-space: nowrap; opacity: 0; will-change: transform, opacity; }
 .pole::before { content: ""; position: absolute; left: 0; top: 50%; width: 9px; height: 1px; background: var(--fg); }
 body.pin-hover { cursor: pointer; }
@@ -72,12 +68,12 @@ body[data-hero="1"] header.bar .who { opacity: 0; transform: translateY(-6px); p
 body[data-hero="1"] header.bar .who:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
 .back { color: var(--dim); transition: color .4s; } .back:hover { color: var(--fg); }
 .rail { display: flex; gap: 22px; }
-.rail a { position: relative; padding-top: 12px; color: var(--dim); transition: color .4s; font-family: var(--mono); font-size: 12.5px; }
+.rail a { position: relative; padding-top: 12px; color: var(--dim); transition: color .4s; font-size: 14px; }
 .rail a::before, .rail a::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 1px; background: var(--line); }
 .rail a::after { background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(.16,1,.3,1); }
 .rail a.on { color: var(--fg); } .rail a.on::after { transform: scaleX(1); }
 .clockwrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-top: 10px; text-align: right; }
-.nowline { max-width: 46ch; }
+.nowrow { margin: 44px auto 0; max-width: 52ch; font-size: 15px; color: var(--dim); } .nowrow a { color: var(--fg); }
 
 /* HUD: bottom right */
 .hud { position: fixed; z-index: 6; right: clamp(20px, 4vw, 56px); bottom: 22px; max-width: min(46vw, 440px); margin: 0; line-height: 1.5; text-align: right; opacity: 0; transition: opacity .5s, color .9s; pointer-events: none; }
@@ -94,45 +90,37 @@ h2.d { font-size: clamp(44px, 6.4vw, 104px); line-height: .96; margin-bottom: 28
 .cta { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 40px; }
 .cta a, .cta .linkish { text-underline-offset: 5px; text-decoration-thickness: 1px; }
 
-/* ── hero: a frosted veil, not a card. Anchored to the left edge, no border or radius, fading to
-   nothing toward the body, which drifts behind it and shows through softened. ── */
-#about .col { width: min(100%, 640px); }
-#about h1.d { font-size: clamp(50px, 7.4vw, 124px); line-height: .94; letter-spacing: -0.01em; }
-#about .lede { max-width: 31em; margin-top: 30px; }
+/* ── hero: name and role on the left, the particles on the right, the index of interests along the bottom ── */
+#about { padding-top: 13vh; padding-bottom: 34px; }
+.hero { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+#about .col { width: min(100%, 620px); margin: auto 0; }
+#about h1.d { font-size: clamp(48px, 6.9vw, 118px); line-height: .94; letter-spacing: -0.015em; }
+#about .lede { max-width: 27em; margin-top: 30px; }
 #about h1.d .hero-name, #about h1.d .roles { display: block; }
+#about h1.d .hero-name { white-space: nowrap; }
+.glimpse { margin: 0 0 18px; max-width: 34em; min-height: 3.1em; display: flex; align-items: flex-end; font-size: 16px; }
+.glimpse a { white-space: nowrap; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.glimpse-in { animation: glimpse .7s var(--ease) both; }
+@keyframes glimpse { from { opacity: 0; transform: translateY(8px); } }
+.glimpse-row { display: flex; align-items: flex-start; gap: 20px; }
+.glimpse-row ul { flex: 1; display: grid; grid-template-columns: repeat(9, 1fr); margin: 0; padding: 0; list-style: none; }
+.glimpse-row button { font: 400 15px/1.3 var(--sans); color: var(--dim); background: none; border: 0; padding: 12px 0; cursor: pointer; text-align: left; transition: color .35s; }
+.glimpse-row li button { position: relative; width: 100%; border-top: 1px solid var(--line); }
+.glimpse-row li button::before { content: ""; position: absolute; top: -1px; left: 0; width: 100%; height: 2px; background: #D23A1C; transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+.glimpse-row li button[aria-pressed="true"]::before { transform: scaleX(1); }
+.glimpse-row li button[data-run]::before { animation: dwell 5.2s linear both; }
+@keyframes dwell { from { transform: scaleX(0); } }
+.glimpse-row button:hover, .glimpse-row button[aria-pressed="true"] { color: var(--fg); }
+.glimpse-auto { width: 52px; border-top: 1px solid transparent !important; }
 /* role rotator: one clipped cell per glyph; words never break, the phrase wraps only at spaces */
 .rr-w { display: inline-block; white-space: nowrap; }
 .rr-c { position: relative; display: inline-block; vertical-align: baseline; white-space: pre; clip-path: inset(-.04em -.1em -.24em -.1em); }
 .roles.stack .rr-w { display: block; width: fit-content; }
 .rr-g { display: inline-block; white-space: pre; will-change: transform; }
 .rr-in { position: absolute; left: 0; top: 1.5em; }
-/* the meta row: three cells under one hairline */
-.heromet { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) auto; gap: 0 28px; align-items: start; margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); }
-.heromet p { margin: 0; }
-.hm-k { font-size: 14px; line-height: 1.4; }
-.heromet .mono { display: block; margin-top: 6px; font-size: 11.5px; }
-.hthreads { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 0; padding: 0; list-style: none; }
-.hthread { font-size: 11.5px; line-height: 1.4; padding: 3px 0; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; transition: color .4s, text-decoration-color .4s; }
-.hthread:hover { color: var(--fg); text-decoration-color: currentColor; }
-.scrollbadge { display: block; width: 96px; height: 96px; margin-top: -4px; color: var(--fg); text-decoration: none; }
-.scrollbadge svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.scrollbadge text { font: 400 9.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; fill: currentColor; }
-.scrollbadge-ring { transform-box: view-box; transform-origin: 48px 48px; animation: badge-turn 18s linear infinite; }
-.scrollbadge:hover .scrollbadge-ring { animation-duration: 9s; }
-@keyframes badge-turn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .scrollbadge-ring { animation: none; } }
-:root[data-motion="reduce"] .scrollbadge-ring { animation: none; }
-#about .cta { margin-top: 32px; }
-#about::after { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0 auto 0 0; width: min(64vw, 980px);
-  background: linear-gradient(to right, color-mix(in srgb, var(--bg) 78%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 62%, color-mix(in srgb, var(--bg) 0%, transparent) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(.85); backdrop-filter: blur(18px) saturate(.85);
-  -webkit-mask-image: linear-gradient(to right, #000 58%, transparent); mask-image: linear-gradient(to right, #000 58%, transparent); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  #about::after { background: linear-gradient(to right, color-mix(in srgb, var(--bg) 92%, transparent) 55%, transparent); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  #about::after { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(to right, var(--bg) 55%, transparent); }
-}
+#about .cta { margin-top: 28px; }
+/* text never fights the dots: the page's own colour fades in behind the copy */
+#about::after { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0 auto 0 0; width: min(56vw, 860px); background: linear-gradient(to right, var(--bg) 45%, transparent); opacity: .86; }
 .linkish { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 .status { margin-left: -14px; }
 
@@ -251,11 +239,12 @@ dialog.pal::backdrop { background: color-mix(in srgb, var(--bg) 72%, transparent
   .placebtn { white-space: normal; }
   /* the Work scrim must not reach past the 20px gutter: at -12vw it overflowed phones by ~25px */
   #work .wide::before { inset: -8vh 0; }
-  /* phones: the body sits above the text, so the veil rises from the bottom instead */
-  #about::after { inset: 30vh 0 0 0; width: auto; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14vh); mask-image: linear-gradient(to bottom, transparent, #000 14vh); }
-  .heromet { grid-template-columns: minmax(0, 1fr) auto; gap: 18px 20px; }
-  .heromet > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
-  .scrollbadge { width: 80px; height: 80px; grid-column: 2; grid-row: 1; }
+  /* phones: the particles sit above the copy, so the page colour rises from below instead */
+  #about::before { height: 34vh; } #about { padding-bottom: 20px; }
+  #about h1.d .hero-name { white-space: normal; }
+  #about::after { inset: 38vh 0 0 0; width: auto; background: linear-gradient(to bottom, transparent, var(--bg) 14vh); opacity: .92; }
+  .hero { gap: 26px; }
+  .glimpse-row ul { grid-template-columns: repeat(3, 1fr); gap: 0 14px; } .glimpse-row button { padding: 11px 0; } .glimpse-auto { display: none; }
   header.bar { flex-wrap: wrap; }
   .whowrap { order: 2; flex-basis: 100%; align-items: center; } .back { font-size: 11px; }
 }
@@ -396,3 +385,4 @@ dialog.trailer-dialog::backdrop { background: color-mix(in srgb, var(--bg) 78%, 
 .trailer-foot { border-top: 1px solid var(--line); }
 .trailer-foot a { color: var(--fg); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 dialog.trailer-dialog video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+

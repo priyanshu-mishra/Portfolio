@@ -4,12 +4,14 @@ import { grammar, live, setVerb, type EventVerb } from '../bridge';
 import type { Body, FrameStep } from '../body';
 import { GpuTimer, SimCompute } from './compute';
 import { chooseSide, forcedTier, TIER_N, TierController, type Tier } from './tiers';
-import { createTargets } from './targets';
+import { createTargets, formTexture } from './targets';
 import { renderVert } from './shaders/render.vert';
 import { renderFrag } from './shaders/render.frag';
 
 const CLASSIC_N = 26000;
 const FADE_S = 0.8;
+/** Seconds for one form to become another. */
+const MORPH_S = 1.25;
 const EV_TYPE: Record<EventVerb, number> = { splash: 0, gather: 1, scan: 2 };
 const ease = (x: number) => x * x * (3 - 2 * x);
 /** Density compensation exponents on alpha (normal, additive); tuned so mean luminance matches classic. */
@@ -42,7 +44,7 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
   if (!renderer.capabilities.isWebGL2 || !gl.getExtension('EXT_color_buffer_float')) return null;
   if ((gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) as number) < 4) return null;
   const forced = forcedTier();
-  const side = chooseSide(gl.getParameter(gl.MAX_TEXTURE_SIZE) as number, forced, live.intro.phase === 'wait');
+  const side = chooseSide(gl.getParameter(gl.MAX_TEXTURE_SIZE) as number, forced);
   if (side < 162) return null;
 
   const T0 = performance.now();
@@ -68,8 +70,6 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
     geo.setAttribute('position', new THREE.BufferAttribute(uvs, 2));
     geo.setAttribute('aR', new THREE.BufferAttribute(tg.aR, 1));
     geo.setAttribute('aLand', new THREE.BufferAttribute(tg.aLand, 1));
-    geo.setAttribute('aName', new THREE.BufferAttribute(new Float32Array(capacity * 3), 3));
-    geo.setAttribute('aFrom', new THREE.BufferAttribute(new Float32Array(capacity * 3), 3));
     geo.setAttribute('aHero', new THREE.BufferAttribute(new Float32Array(capacity * 2), 2));
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 8);
     disposables.push(() => geo.dispose());
@@ -81,7 +81,7 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
     const evT = () => [0, 1, 2, 3].map(() => new THREE.Vector4(0, 1, -1, 1));
     const uniforms = Object.assign(base.uniforms, {
       uPosTex: { value: null as THREE.Texture | null },
-      uT0: { value: tg.tex[0] }, uT1: { value: tg.tex[1] }, uT3: { value: tg.tex[3] },
+      uLive: { value: new THREE.Vector3(0.02, 0.04, 1) }, uBand: { value: 1 },
       uDensity: { value: CLASSIC_N / TIER_N[startTier] }, uDensPow: { value: 0.2 }, uSizePow: { value: 0.5 }, uBoost: { value: 0.3 }, uNameK: { value: 1 }, uDpr: { value: 1 }, uSide: { value: side },
       uFadeLo: { value: 0 }, uFadeHi: { value: 0 }, uFadeK: { value: 1 },
       uEv: { value: evs() }, uEvT: { value: evT() }, uEvAx: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1, 0, 0)) },
@@ -95,7 +95,7 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
     const points = new THREE.Points(geo, material);
     points.frustumCulled = false;
 
-    const compute = new SimCompute(renderer, side, tg.tex, uniforms.uProj.value);
+    const compute = new SimCompute(renderer, side, tg.tex);
     disposables.push(() => compute.dispose());
     const timer = new GpuTimer(gl);
     disposables.push(() => timer.dispose());
@@ -128,10 +128,26 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
     const evA = evs(), evB = evT(), axes = [0, 1, 2, 3].map(() => new THREE.Vector3(1, 0, 0));
     const tmpAxis = new THREE.Vector3();
 
+    // forms: each section keeps an old and a new shape, and a 0..1 morph between them
+    const forms = new Map<string, THREE.DataTexture>();
+    const SLOT = { 0: ['uT0', 'uN0'], 2: ['uT2', 'uN2'], 3: ['uT3', 'uN3'], 4: ['uT4', 'uN4'] } as const;
+    const mix = compute.material.uniforms.uMix.value as number[];
+    const base0 = { 0: tg.tex[0], 2: tg.tex[2], 3: tg.tex[3], 4: tg.tex[4] };
+    disposables.push(() => forms.forEach((t) => t.dispose()));
+
     geo.setDrawRange(0, shown);
     const body: Body = {
       kind: 'sim', points, geo, material, uniforms: uniforms as unknown as Body['uniforms'],
       capacity, count: n, tier: startTier, shell: tg.shell,
+      perm: tg.perm,
+      setForm(slot, id, data, instant) {
+        let t = id === null ? base0[slot] : forms.get(id);
+        if (!t) { if (!data) return false; t = formTexture(data, side); renderer.initTexture(t); forms.set(id!, t); }
+        const U = compute.material.uniforms, [from, to] = SLOT[slot];
+        if (U[to].value === t) return true;
+        U[from].value = U[to].value; U[to].value = t; mix[slot] = instant ? 1 : 0;
+        return true;
+      },
       step(r, f) { stepBody(r, f); },
       dispose() {
         document.removeEventListener('visibilitychange', onVis);
@@ -207,6 +223,7 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
 
       // the pass itself (includes Shot 6 dive melt when transitioning globe -> Work)
       const dt = f.reduced ? 0 : f.dt;
+      for (let i = 0; i < 5; i++) mix[i] = f.reduced ? 1 : Math.min(1, mix[i] + f.dt / MORPH_S);
       const pNow = U.uP.value as number;
       const diveMelt = !f.reduced && live.mode === 'hub' && live.shotsMode !== 'legacy' && pNow > 1.15 && pNow < 1.85
         ? 0.45 * Math.pow(Math.sin(Math.PI * ((pNow - 1.15) / 0.7)), 2)

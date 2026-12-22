@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LAND_MASK_B64 } from './land-mask';
+import { isLand } from './land';
 import { particlesVert } from './shaders/particles.vert';
 import { particlesFrag } from './shaders/particles.frag';
 
@@ -7,15 +7,6 @@ export const GLOBE_R = 1.55;
 export const N = 26000;
 export const LINE_HALF = 2.8;
 const rad = (d: number) => (d * Math.PI) / 180;
-
-let mask: Uint8Array | null = null;
-export function isLand(lat: number, lon: number) {
-  mask ??= Uint8Array.from(atob(LAND_MASK_B64), (c) => c.charCodeAt(0));
-  const j = Math.min(179, Math.max(0, Math.floor(90 - lat)));
-  const i = ((Math.floor(lon + 180) % 360) + 360) % 360;
-  const k = j * 360 + i;
-  return (mask[k >> 3] >> (k & 7)) & 1;
-}
 
 export const onSphere = (lat: number, lon: number, r = GLOBE_R): [number, number, number] => [
   r * Math.cos(rad(lat)) * Math.sin(rad(lon)),
@@ -70,9 +61,7 @@ export function buildGeometry() {
   ['p0', 'p1', 'p2', 'p3', 'p4'].forEach((n, i) => geo.setAttribute(n, new THREE.BufferAttribute(P[i], 3)));
   geo.setAttribute('aR', new THREE.BufferAttribute(rnd, 1));
   geo.setAttribute('aLand', new THREE.BufferAttribute(landA, 1));
-  // opening sequence targets; filled by the engine from the rendered name (intro.ts) when it plays
-  geo.setAttribute('aName', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
-  geo.setAttribute('aFrom', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  // opening sequence: where a dot sits on the page heading; filled by the engine (intro.ts)
   geo.setAttribute('aHero', new THREE.BufferAttribute(new Float32Array(N * 2), 2));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 8);
   return { geo, shell: P[0] };
@@ -86,7 +75,8 @@ export function buildMaterial() {
     uColor: { value: new THREE.Color('#0E0E0E') }, uColor2: { value: new THREE.Color('#0E0E0E') },
     uPtr: { value: new THREE.Vector2(9, 9) }, uSun: { value: new THREE.Vector3(1, 0, 0) },
     uProj: { value: [0, 0, 0, 0, 0, 0] },
-    uIntro: { value: 0 }, uGather: { value: 1 }, uShimmer: { value: 0 }, uNameSize: { value: 1 }, uLand: { value: 0 }, uNameZ: { value: 3.2 },
+    uIntro: { value: 0 }, uCollapse: { value: 0 }, uBlast: { value: -1 }, uNameSize: { value: 1 }, uLand: { value: 0 }, uNameZ: { value: 3.2 },
+    uWipe: { value: new THREE.Vector4(0, 0, 0, 0) }, uRes: { value: new THREE.Vector2(1, 1) },
   };
   const material = new THREE.ShaderMaterial({
     uniforms, vertexShader: particlesVert, fragmentShader: particlesFrag,

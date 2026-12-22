@@ -1,13 +1,15 @@
+import { STAR_GLSL } from '../../shaders/particles.frag';
+
 /**
  * Sim body fragment shader: matches classic particles.frag.ts identically at rest,
  * adding shutter motion-blur stretch along vVel and event-only bloom on scan/splash (Phase 3 P5).
  * Guardrails: every smoothstep has literal edge0 < edge1; no unguarded normalize.
  */
 export const renderFrag = /* glsl */ `
-uniform vec3 uColor, uColor2; uniform float uAlpha;
+uniform vec3 uColor, uColor2; uniform float uAlpha, uBand;
 varying float vFade; varying float vTone; varying float vH; varying vec2 vShape;
 varying vec2 vVel; varying float vEvent;
-
+${STAR_GLSL}
 void main() {
   vec2 c = gl_PointCoord - .5;
   float vLen = length(vVel);
@@ -23,14 +25,14 @@ void main() {
   float a = mix(mix(round_, square, sq), ring, rg);
   if (a < .01) discard;
 
-  // Work: elevation contour bands on the terrain
+  // Work: elevation contour bands, on the resting terrain only (uBand); data forms carry their own tone
   float cl = abs(fract(vH * 7.) - .5);
-  float band = 1. - smoothstep(.07, .17, cl);
-  float tone = clamp(vTone + sq * .25 * band + vEvent * .35, 0., 1.);
+  float band = mix(1., 1. - smoothstep(.07, .17, cl), uBand);
+  float tone = clamp(vTone + sq * .25 * band * uBand + vEvent * .35, 0., 1.);
   float contour = 1. - sq * .4 * (1. - band);
   vec3 col = mix(uColor, uColor2, tone);
   col += col * (.45 * vEvent);
 
-  gl_FragColor = vec4(col, uAlpha * vFade * a * contour * (1. + .25 * vEvent));
+  gl_FragColor = starlight(vec4(col, uAlpha * vFade * a * contour * (1. + .25 * vEvent)), round_);
 }
 `;

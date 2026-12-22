@@ -14,6 +14,6 @@ export function worldLook(world: World, palette: WorkPalette = 'apex'): WorldLoo
     case 'path': return { c: '#9DB8FF', c2: '#FFFFFF', alpha: 1, size: 13, add: true };
     case 'work': return { ...WORK_PALETTES[palette], alpha: 1, size: 13, add: true };
     case 'side': return { c: '#2A1426', c2: '#B8432F', alpha: 0.95, size: 19, add: false };
-    default: return { c: '#0E0E0E', c2: '#0E0E0E', alpha: 0.9, size: 17, add: false };
+    default: return { c: '#0B0C10', c2: '#D23A1C', alpha: 0.9, size: 15, add: false };
   }
 }
