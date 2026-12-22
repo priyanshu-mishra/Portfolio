@@ -176,6 +176,13 @@ export function setWorkCtrl(patch: Partial<typeof live.workCtrl>) {
   emit('hud');
 }
 
+/** The playground's drum pattern, tempo and swing. */
+export function setBeat(p: { seq?: number[]; bpm?: number; swing?: number }) {
+  if (p.seq) live.toy.seq.set(p.seq);
+  live.toy.bpm = p.bpm ?? live.toy.bpm;
+  live.toy.swing = p.swing ?? live.toy.swing;
+}
+
 type Events = {
   /** The globe should fly to PLACES[index]. */
   city: number;

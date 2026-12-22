@@ -88,43 +88,34 @@ async function main() {
       null,
       { timeout: 12000, polling: 80 },
     );
-    await sleep(900);
+    await sleep(600);
 
-    // 2. Path globe flight: Abu Dhabi -> New York -> Frankfurt (~9.6s)
-    await scrollToSectionId(page, 'path', 1200);
-    await page.evaluate(() => window.__stage.flyTo(1)); // Abu Dhabi
-    await sleep(3000);
-    await page.evaluate(() => window.__stage.flyTo(2)); // New York
-    await sleep(3000);
-    await page.evaluate(() => window.__stage.flyTo(4)); // Frankfurt
-    await sleep(2700);
+    // 2. Path: Abu Dhabi -> New York -> Frankfurt (~7.5s)
+    await scrollToSectionId(page, 'path', 1000);
+    for (const city of [1, 2, 4]) { await page.evaluate((c) => window.__stage.flyTo(c), city); await sleep(2150); }
 
-    // 3. Work districts: Aegis risk -> Apex Arena -> Aegis credit (~6.8s)
-    await scrollToSectionId(page, 'work', 1200);
-    await sleep(300);
-    const selectRow = async (idx, waitMs) => {
-      const y = await page.evaluate((i) => {
-        const rows = document.querySelectorAll('#work .row');
-        const el = rows[i];
-        if (!el) return null;
-        return Math.max(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.34);
-      }, idx);
-      if (y === null) return;
-      await smoothScrollTo(page, y, 450);
-      await page.locator('#work .row').nth(idx).hover({ force: true });
-      await sleep(waitMs);
+    // 3. Three project screens (~6.5s)
+    for (const slug of ['aegis', 'apex-arena', 'aegis-credit']) { await scrollToSectionId(page, `work-${slug}`, 750); await sleep(1400); }
+
+    // 4. The playground: each toy in turn (~7s)
+    await scrollToSectionId(page, 'side', 900);
+    // raw mouse moves: a locator click may scroll the page while the panel is still animating
+    const press = async (sel, holdMs) => {
+      const r = await page.locator(sel).first().boundingBox();
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 8 });
+      await page.mouse.down(); await sleep(holdMs); await page.mouse.up();
     };
-    await selectRow(0, 1500); // Aegis: risk
-    await selectRow(2, 1500); // Apex Arena
-    await selectRow(1, 1700); // Aegis: credit
+    await sleep(700);
+    for (const n of [2, 3, 4, 5]) {
+      await press(`.toy-names li:nth-child(${n}) button`, 40);
+      await sleep(650);
+      await press('.toy .btn', n === 2 ? 800 : 40);
+      await sleep(n === 2 ? 200 : 850);
+    }
 
-    // 4. Side quests rings + Contact constellations + Stress recovery (~8.2s)
-    await scrollToSectionId(page, 'side', 1200);
-    await sleep(2200);
-    await scrollToSectionId(page, 'contact', 1100);
-    await sleep(900);
-    await page.evaluate(() => window.dispatchEvent(new Event('stage:stress')));
-    await sleep(2800);
+    // 5. Contact (~3s)
+    await scrollToSectionId(page, 'contact', 1000);
+    await sleep(3000);
 
     const video = page.video();
     await ctx.close();

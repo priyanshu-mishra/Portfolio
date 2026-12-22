@@ -155,7 +155,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     let rigX = wide ? rg0 + w1 * 0.32 : 0; // the globe keeps clear of the Path copy
     let rigY = wide ? (W ? lerp(rg1, W.y, w2) : rg1) : p > 3.5 ? -0.9 : 1.15;
     if (wide && W) rigX += w2 * 0.95;
-    rigY -= w[4] * (wide ? 1.0 : 0.9) * (1 - room); // Contact: the line lies under the words
+    rigY -= w[4] * (wide ? 1.0 : 1.15) * (1 - room); // Contact: the line lies under the words
     if (wide) rigX += w3 * 0.62; // the playground's objects stay whole
     const R = room > 0 ? roomPose(live.roomShape, proj, t, ry, reduced, scroll) : null;
     if (R) {

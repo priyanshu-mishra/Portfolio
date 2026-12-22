@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PAGES, READING_ROOM_URL, type ToyId } from '@/content/side';
-import { live, setVerb, verb } from '@/components/stage/bridge';
+import { live, setBeat, setVerb, verb } from '@/components/stage/bridge';
 import { STEPS, TRACKS, createSynth } from './synth';
 
 const Slider = ({ label, value, min, max, step, text, onChange }: { label: string; value: number; min: number; max: number; step: number; text: string; onChange: (v: number) => void }) => (
@@ -10,8 +10,9 @@ const Slider = ({ label, value, min, max, step, text, onChange }: { label: strin
 );
 
 function Music() {
-  const [, tick] = useState(0), [on, setOn] = useState(false), synth = useRef<ReturnType<typeof createSynth> | null>(null), T = live.toy;
-  const make = () => (synth.current ??= createSynth()), again = () => tick((n) => n + 1);
+  // React keeps its own copy: the compiler caches reads of live.toy and would never repaint them
+  const [T, setT] = useState(() => ({ seq: Array.from(live.toy.seq), bpm: live.toy.bpm, swing: live.toy.swing })), [on, setOn] = useState(false), synth = useRef<ReturnType<typeof createSynth> | null>(null);
+  const make = () => (synth.current ??= createSynth()), put = (p: Partial<typeof T>) => { setBeat(p); setT({ ...T, ...p }); };
   const heads = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => () => { synth.current?.close(); }, []);
   // the playhead moves without re-rendering
@@ -21,14 +22,14 @@ function Music() {
       <div className="seq" role="group" aria-label="Beat grid: four sounds, eight steps">
         {TRACKS.map((name, k) => (
           <div key={name} className="seq-row"><span>{name}</span>
-            {Array.from({ length: STEPS }, (_, s) => { const i = k * STEPS + s; return <button key={s} ref={(el) => { heads.current[i] = el; }} type="button" aria-pressed={!!T.seq[i]} aria-label={`${name}, step ${s + 1}`} onClick={() => { T.seq[i] = T.seq[i] ? 0 : 1; if (T.seq[i] && !on) make().hit(k, s); again(); }} />; })}
+            {Array.from({ length: STEPS }, (_, s) => { const i = k * STEPS + s; return <button key={s} ref={(el) => { heads.current[i] = el; }} type="button" aria-pressed={!!T.seq[i]} aria-label={`${name}, step ${s + 1}`} onClick={() => { const v = T.seq[i] ? 0 : 1; if (v && !on) make().hit(k, s); put({ seq: T.seq.with(i, v) }); }} />; })}
           </div>
         ))}
       </div>
-      <Slider label="Swing" min={0} max={0.6} step={0.02} value={T.swing} text={`${Math.round(T.swing * 100)}%`} onChange={(v) => { T.swing = v; again(); }} />
-      <Slider label="Tempo" min={60} max={150} step={1} value={T.bpm} text={`${T.bpm}`} onChange={(v) => { T.bpm = v; again(); }} />
       <div className="toy-row"><button type="button" className="btn" onClick={() => { if (on) make().stop(); else void make().start(); setOn(!on); }}>{on ? 'Stop' : 'Play'}</button>
-        <button type="button" className="toy-link" onClick={() => { T.seq.fill(0); again(); }}>Clear</button></div>
+        <button type="button" className="toy-link" onClick={() => put({ seq: T.seq.map(() => 0) })}>Clear</button></div>
+      <Slider label="Swing" min={0} max={0.6} step={0.02} value={T.swing} text={`${Math.round(T.swing * 100)}%`} onChange={(v) => put({ swing: v })} />
+      <Slider label="Tempo" min={60} max={150} step={1} value={T.bpm} text={`${T.bpm}`} onChange={(v) => put({ bpm: v })} />
     </>
   );
 }

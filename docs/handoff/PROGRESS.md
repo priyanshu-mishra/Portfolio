@@ -1,3 +1,5 @@
+> Closed on 22 December 2026. Newer work is in `BUILD_LOG.md`.
+
 # Progress log
 
 The running record of the work. **Read the latest entry at the start of every session; add an entry at the end of every session** (and before any long pause). Newest entry at the top. Keep each entry short and factual. Never delete old entries.

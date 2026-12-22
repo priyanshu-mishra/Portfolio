@@ -23,7 +23,8 @@ At the end of a phase only (it replaces the dev server's build output, so do it 
 Greps:
 - `grep -rn 'href="#"' app components content` prints nothing.
 - `grep -rn "—" content/` prints nothing.
-- `site.email` in `content/site.ts` is still undefined unless the owner supplied it.
+
+Click every control you touched and confirm that the scene and its text both change.
 
 Visual audit (a cheap model is fine): screenshots at 1440, 390 and 320 px of each changed page. Check horizontal overflow, overlapping text, clipped labels, contrast ≥ 4.5:1, visible focus rings, console errors, hydration warnings. Ignore the Next dev badge.
 

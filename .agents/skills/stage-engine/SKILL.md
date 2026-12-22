@@ -5,7 +5,7 @@ description: Use before changing anything in components/stage/ (particles, shade
 
 # Changing the particle stage safely
 
-Read first: `docs/handoff/HANDOFF.md` §4–5 and `docs/research/phase2-blueprint.md` (contracts).
+Read first: `docs/handoff/HANDOFF.md` and `docs/research/phase2-blueprint.md` (contracts).
 
 ## Contracts you must not break
 - `bridge.ts`: `live`, `flyTo`, `holdWhileScrolling`, `splashAt(x01)`, `verb(v, opts)`, `setVerb(v, level)`, `grammar`. Verbs are no-ops under reduced motion or when the stage is not running.
@@ -15,6 +15,8 @@ Read first: `docs/handoff/HANDOFF.md` §4–5 and `docs/research/phase2-blueprin
 - `camera.ts`: one `rigAt(p)` feeds both the rig pose and the city aim solve; the rig stays piecewise-linear. `KEY` stays exported. `?camera=linear` is the legacy camera.
 - The intro block exists twice (classic `shaders/particles.vert.ts` and `sim/shaders/chunks.ts`). Change both or neither.
 - Director code loads only inside `process.env.NODE_ENV !== 'production'` with `?director`.
+
+- Components must copy `live.*` into React state before rendering it: the React Compiler caches direct reads and never repaints them.
 
 ## GLSL rules
 - `smoothstep` edges are literals with edge0 < edge1. Run `npm run check-glsl`.

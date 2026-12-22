@@ -1,7 +1,7 @@
 # Build log: the-record
 
 Branch `the-record`. Newest entry last. One entry per commit: what changed, why, how it was checked, what is left.
-Brief: the owner's message of 22 Dec 2026 (quoted in `docs/handoff/HANDOFF.md`). Spec: `docs/specs/2026-12-22-the-record.md`.
+Brief: the owner's message of 22 Dec 2026 (summarised in `docs/handoff/HANDOFF.md`). Spec: `docs/specs/2026-12-22-the-record.md`.
 
 ## 0. Prototypes (before this branch)
 
@@ -43,3 +43,34 @@ All in `prototypes/the-record/`, static, served with the `specimen` entry in `.c
 - **Checked**: `qa:stage` aim (worst 0.0005 rad, limit 0.03), pin, terrain, pickhold and routes; 1440 and 390 px by eye.
 - **Test changes**: `--gpu` uses the real graphics chip, `--vp=desktop|mobile` splits the two-minute aim check, a retried check now prints its first error, and the room check expects project scenes to fill the screen. The aim "crash" was a 110-second shell timeout killing the browser, not a site fault.
 - **Trap**: the dev server sometimes keeps serving old CSS after a scripted edit. Append a newline to `globals.css` to force a rebuild.
+
+## 4. Side quests: the playground
+
+- Six toys share one component on the hub and on `/side` (`components/side/`). Each has its own page colours, particle shape, solid object (`toys.ts`) and one thing to do:
+  - Music: a four-track, eight-step drum machine with swing and tempo. Sound is synthesised, and the blocks and rings follow it.
+  - Jiu-jitsu: a belt tied in a trefoil. Press and hold, and it buckles.
+  - Photography: a working iris with depth of field. The shutter saves the visitor's own picture of the scene.
+  - Teaching: thirty seats. A question runs round the table.
+  - Reading: a book whose pages turn, showing lines from this site.
+  - Interfaces: the page itself. Change its hue, type width, weight and grid.
+- On phones the toy names stick under the header and the object sits above its controls.
+- **Removed**: `side-set.ts`, `audio.ts`, `SideMixer`, `PlayButton`.
+
+## 5. Corrections and drafts
+
+- Apex: the live demo is a JavaScript port, and the proof comes from the Rust kernel, native or WebAssembly (checked against the project's README, 22 December).
+- Colophon and `llms.txt` describe the site as it is now.
+- The sourced-figures layer drew lines to one arbitrary point. It now outlines the figures. Its shortcut moved from `R` to `Shift+R`.
+- All internet city photos, their depth maps and the portrait photograph are deleted from `public/depth/`. They remain in git history.
+- Small text raised to 13 px, except phone navigation (12 px) and sidenote numbers (11 px).
+- Contact: the line of forecasts now lies under the words instead of through them.
+- Three draft notes and six draft lines, hidden from production builds.
+
+## 6. Audit
+
+- **Found by clicking every control**: project readouts never changed, although the scenes did. Cause: the React Compiler caches reads of `live.workCtrl`. Fixed in `WorkDeck.tsx`; the drum grid had the same fault.
+- **Passed**: types, lint, 65 `smoothstep` calls, camera, VaR and log checks. `qa:stage` on the new engine, all ten checks; on the classic engine, intro, reduced, routes, terrain, console and overflow. Worst globe aim 0.0005 rad (limit 0.03). Internal links on six pages. Production build, with no drafts in it.
+- **Speed** on an Apple M4 Pro, production build: frame work p90 1.7 to 5.0 ms, graphics time 2.1 to 2.9 ms.
+- **Contrast**: the five fixed toy schemes measure 4.6:1 or better. Interfaces changes colour with the visitor's slider and was not measured.
+- **Film**: the 30-second film was recorded again from the new design.
+- **Not tested**: real phones, Safari, Firefox, screen readers.

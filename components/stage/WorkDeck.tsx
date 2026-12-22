@@ -14,21 +14,20 @@ const VAR_METHODS: { id: 'aci' | 'dtaci' | 'gaussian' | 'garch' | 'hist'; label:
 ];
 
 export function WorkDeck({ proj }: { proj: number }) {
-  const [hudTick, setHudTick] = useState(0);
+  // a copy, not live.workCtrl itself: the React Compiler caches reads of a module object and would never repaint
+  const [wc, setWc] = useState(() => ({ ...live.workCtrl }));
   const holdRaf = useRef<number | null>(null);
   const holding = useRef(false);
 
-  useEffect(() => on('hud', () => setHudTick((n) => n + 1)), []);
+  useEffect(() => on('hud', () => setWc({ ...live.workCtrl })), []);
   useEffect(() => () => { if (holdRaf.current !== null) cancelAnimationFrame(holdRaf.current); }, []);
-  void hudTick;
 
   const active = proj;
-  const wc = live.workCtrl;
 
   function startHold() {
-    if (holding.current || wc.creditState === 'approved') return;
+    if (holding.current || live.workCtrl.creditState === 'approved') return;
     holding.current = true;
-    const t0 = performance.now() - wc.creditHold * 900;
+    const t0 = performance.now() - live.workCtrl.creditHold * 900;
     const step = () => {
       if (!holding.current) return;
       const p = Math.min(1, (performance.now() - t0) / 900);
@@ -48,7 +47,7 @@ export function WorkDeck({ proj }: { proj: number }) {
       cancelAnimationFrame(holdRaf.current);
       holdRaf.current = null;
     }
-    if (wc.creditHold < 0.98 && wc.creditState !== 'approved') {
+    if (live.workCtrl.creditHold < 0.98 && live.workCtrl.creditState !== 'approved') {
       setWorkCtrl({ creditHold: 0 });
     }
   }
