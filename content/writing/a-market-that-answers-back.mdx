@@ -1,0 +1,25 @@
+---
+title: A market that answers back
+date: 2026-12-22
+summary: A backtest cannot tell you what your own order does to the price. Apex Arena is my attempt at a market that can.
+threads: [risk, realtime]
+draft: true
+---
+
+A backtest replays price history. History does not move when your agent trades. An agent can look safe on a replay and still be the order that empties the book.
+
+Apex Arena is a simulated market built around that gap. Every order goes into a live order book<Sidenote>An order book lists every bid and offer waiting to trade. This one fills orders at the same price in the order they arrived.</Sidenote> and changes what the next agent sees.
+
+## Crashes on request
+
+The market can switch into regimes where one trade makes the next more likely. In one of them, about 350 bps of liquidity evaporates. An agent is scored on whether it survives that, not only on what it earned before. If it breaches the 5% maintenance margin, its score is 0.
+
+## The same crash, twice
+
+A crash you cannot repeat is a story, not a test. With seed 42 the Rust kernel replays to the same SHA-256 hash across 5 runs, so two agents can be put through exactly the same bad day.
+
+The live simulation on the web page is a JavaScript port with its own digest. The proof belongs to the Rust kernel.
+
+## What it does not show
+
+It is a simulation. Nothing connects to a live venue or a wallet, and surviving this market is not evidence about a real one. The project is in progress.

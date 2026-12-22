@@ -41,9 +41,9 @@ void main() {
 }
 `;
 
-type Box = { x: number; y: number; z: number; w: number; h: number; d: number; t: number; c: THREE.Color };
-function solids(list: Box[], edge = 0.35) {
-  const geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), aT = new Float32Array(list.length);
+export type Box = { x: number; y: number; z: number; w: number; h: number; d: number; t: number; c: THREE.Color };
+export function solids(list: Box[], edge = 0.35, geo: THREE.BufferGeometry = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)) {
+  const aT = new Float32Array(list.length);
   const U = { uHead: { value: 2 }, uUp: { value: 1 }, uOpacity: { value: 0 }, uEdge: { value: edge }, uFlash: { value: 0 } };
   const mesh = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({ uniforms: U, vertexShader: solidVert, fragmentShader: solidFrag, transparent: true }), list.length);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3();

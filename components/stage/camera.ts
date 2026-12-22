@@ -28,8 +28,8 @@ export const INTRO_DIST = 3.2;
 const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number; k?: number }> = {
   portrait: { rx: 0, ry: -0.06, sway: 0.2 }, record: { rx: 0.34, ry: -0.85, sway: 0.08, k: 0.76 }, book: { rx: 0.72, ry: 0.95, sway: 0.12, k: 0.64 }, ship: { rx: 0.3, ry: -0.6, sway: 0.16, k: 0.8 },
   stacks: { rx: 0.4, ry: 0.5, sway: 0.1 }, rails: { rx: 0.4, ry: 0.6, sway: 0.1 }, roots: { rx: 0.05, ry: 0.2, sway: 0.2 }, earth: { rx: 0, ry: 0, sway: 0.34 },
-  waves: { rx: 0.95, ry: 0, sway: 0, spin: 0.05, k: 0.82 }, belt: { rx: 0.1, ry: 0, sway: 0.5 }, iris: { rx: -0.08, ry: 0.5, sway: 0.22 }, table: { rx: 0.62, ry: 0, sway: 0, spin: 0.08 },
-  pages: { rx: 0.72, ry: 0.35, sway: 0.12 }, frame: { rx: 0.08, ry: -0.5, sway: 0.16, k: 0.86 }, line: { rx: 0, ry: 0, sway: 0 },
+  waves: { rx: 0.95, ry: 0, sway: 0, spin: 0.05, k: 0.82 }, belt: { rx: 0.1, ry: 0, sway: 0.5 }, iris: { rx: -0.08, ry: 0.5, sway: 0.22, k: 0.86 }, table: { rx: 0.62, ry: 0, sway: 0, spin: 0.08, k: 0.74 },
+  pages: { rx: 0.72, ry: 0.35, sway: 0.12, k: 0.76 }, frame: { rx: 0.08, ry: -0.5, sway: 0.16, k: 0.78 }, line: { rx: 0, ry: 0, sway: 0 },
 };
 
 /** Work on the hub: each project's model has its own angle, height and size beside the copy. */
@@ -155,6 +155,8 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     let rigX = wide ? rg0 + w1 * 0.32 : 0; // the globe keeps clear of the Path copy
     let rigY = wide ? (W ? lerp(rg1, W.y, w2) : rg1) : p > 3.5 ? -0.9 : 1.15;
     if (wide && W) rigX += w2 * 0.95;
+    rigY -= w[4] * (wide ? 1.0 : 0.9) * (1 - room); // Contact: the line lies under the words
+    if (wide) rigX += w3 * 0.62; // the playground's objects stay whole
     const R = room > 0 ? roomPose(live.roomShape, proj, t, ry, reduced, scroll) : null;
     if (R) {
       rx = lerp(rx, R.rx, room);

@@ -4,7 +4,7 @@ title: The title of the note
 date: 2026-12-01
 summary: One sentence that says what the note argues.
 threads: [risk]        # any of: risk, networks, realtime, interfaces
-draft: true            # drafts build nowhere; set to false to publish
+draft: true            # drafts show on /writing in development only; set to false to publish
 ---
 
 The body is MDX. Paragraphs, `## headings`, links and the room components work here:

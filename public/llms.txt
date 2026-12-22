@@ -33,7 +33,7 @@
 3. **Apex Arena** (`/work/apex-arena`)
    - Rust fixed-point L3 central limit order book (price-time FIFO) + embedded revm x·y=k pool (30 bps fee) with Markov-switching Hawkes flash-crash and whale regimes for stress-testing AI trading agents.
    - 5/5 SHA-256 deterministic replay hashes on the Rust kernel (seed 42); Python/MCP SDK with 7 tools.
-   - Caveats: browser 3D canyon demo runs a JavaScript port with its own digest; simulation only (no live venue/wallet); portfolio canyon preview (`?qa`) is a deterministic JS replay.
+   - Caveats: the live browser simulation is a JavaScript port with its own digest, while the SHA-256 proof comes from the Rust kernel (native or compiled to WebAssembly); simulation only (no live venue/wallet).
    - Live demo: https://priyanshu-mishra.github.io/Apex-Arena/ | Code: https://github.com/priyanshu-mishra/Apex-Arena
 
 4. **Naval telemetry** (`/work/naval-telemetry`)
@@ -51,7 +51,7 @@
 
 ## Side Quests & Links
 
-- **Side rooms** (`/side`): photography contact sheet & local Path depth plates, placeholder 3-band synth mixer, blue belt Brazilian jiu-jitsu notes, public reading room (https://priyanshum.notion.site/Priyanshu-Mishra-s-Reading-Room-e42e8da3e9cf4a4c83a5a6da99c96625), and facilitating a 30-person AI safety cohort at Lens Academy.
+- **Playground** (`/side`): six interactive toys for music, jiu-jitsu (blue belt), photography, teaching, reading and interfaces; public reading room (https://priyanshum.notion.site/Priyanshu-Mishra-s-Reading-Room-e42e8da3e9cf4a4c83a5a6da99c96625); leads a 30-person AI safety cohort at Lens Academy.
 - **Writing**: `/writing` and `/writing/what-a-99-var-promises`
 - **Now log**: `/now`
 - **Colophon**: `/colophon`

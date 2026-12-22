@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { publishedNotes } from '@/lib/content';
+import { draftNotes, publishedNotes } from '@/lib/content';
 import { RoomIntent } from '@/components/room/RoomIntent';
 import { site } from '@/content/site';
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default function Writing() {
-  const notes = publishedNotes();
+  const notes = publishedNotes(), drafts = draftNotes();
   return (
     <main id="main-content" tabIndex={-1} className="room" data-world="about">
       <RoomIntent world="about" shape={4} />
@@ -39,6 +39,15 @@ export default function Writing() {
               </li>
             ))}
           </ul>
+        )}
+        {drafts.length > 0 && (
+          <>
+            <h2>Drafts</h2>
+            <p>Placeholder writing. These appear only while the site is being built.</p>
+            <ul className="index">
+              {drafts.map((n) => <li key={n.slug}><span className="mono">Draft</span><Link href={`/writing/${n.slug}`}><b>{n.title}</b></Link><span>{n.summary}</span></li>)}
+            </ul>
+          </>
         )}
       </div></article>
     </main>

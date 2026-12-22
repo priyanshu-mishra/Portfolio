@@ -130,7 +130,7 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
                 <span>Stress-test this page</span><span className="mono">Shift+S</span>
               </Command.Item>
               <Command.Item value="receipts layer provenance links" onSelect={receipts}>
-                <span>Toggle 3D receipts layer</span><span className="mono">R</span>
+                <span>Mark the sourced figures</span><span className="mono">Shift+R</span>
               </Command.Item>
               <Command.Item value="watch 30s site film trailer video" onSelect={trailer}>
                 <span>Watch 30 s site film</span><span className="mono">video · 720p</span>

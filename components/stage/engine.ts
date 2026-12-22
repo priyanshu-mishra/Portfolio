@@ -17,7 +17,7 @@ import { sampleHero } from './intro';
 import { createFormLoader } from './form-loader';
 import { createSky } from './sky';
 import { createWorkModels } from './work-models';
-import { createSideSet } from './side-set';
+import { createToys } from './toys';
 import { worldLook, type WorkPalette } from './worlds';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
 
@@ -49,10 +49,10 @@ function buildScene(renderer: THREE.WebGLRenderer) {
   const forms = createFormLoader(body);
   const sky = createSky(scene, uniforms);
   const models = createWorkModels(rig);
-  const sideSet = createSideSet(rig);
+  const toys = createToys(rig);
   const cam = createCameraRig(camera, rig);
-  const dispose = () => { forms.dispose(); sky.dispose(); body.dispose(); globe.dispose(); models.dispose(); sideSet.dispose(); };
-  return { scene, camera, rig, body, geo, material, uniforms, forms, sky, globe, models, sideSet, cam, dispose };
+  const dispose = () => { forms.dispose(); sky.dispose(); body.dispose(); globe.dispose(); models.dispose(); toys.dispose(); };
+  return { scene, camera, rig, body, geo, material, uniforms, forms, sky, globe, models, toys, cam, dispose };
 }
 
 export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
@@ -268,7 +268,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     prevCamPos.copy(S.camera.position);
     hasPrevCam = true;
 
-    const W = worldLook(live.world, live.palette, live.proj);
+    const W = worldLook(live.world, live.palette, live.proj, live.sideForm);
     U.uColor.value.lerp(tmpC.set(W.c), k * 0.8);
     U.uColor2.value.lerp(tmpC.set(W.c2), k * 0.8);
     const seen = live.wide || inRoom ? 1 : live.seen;
@@ -287,7 +287,8 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     U.uHigh.value += (live.high - U.uHigh.value) * kb;
     const focusGoal = subject + focusBias - (live.proj >= 0 ? 0.6 * w[2] : 0);
     U.uFocus.value += (focusGoal - U.uFocus.value) * k;
-    U.uDof.value = dof;
+    // the playground's lens: wide open blurs, stopped down keeps everything sharp
+    U.uDof.value = live.sideForm === 'iris' ? dof * (1 + w[3] * (2.4 * (1 - live.toy.stop) - 0.9)) : dof;
     U.uRepel.value = reduced ? 0 : 1 - room;
     U.uNameZ.value = INTRO_DIST;
     U.uNameSize.value = (heroDot * dpr * INTRO_DIST) / Math.max(1e-3, U.uSize.value * U.uPx.value);
@@ -318,12 +319,13 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
       pinFlag.style.opacity = '0';
     }
     S.models.update(w[2] * (1 - nameVis), real, t, reduced);
-    S.sideSet.update(w[3] * (1 - nameVis), t, room, reduced, live.shotsMode !== 'legacy');
+    S.toys.update(w[3] * (1 - nameVis), real, t, reduced);
     // while the overlay waits for the name to be sampled, draw nothing: the SVG name is the picture
     S.body.step(renderer, { dt, real, t, reduced, introRunning: introRunning(live.intro.phase), additive: W.add });
     // once a project's article covers the scene there is nothing to draw
     if (hero && vy > height * 1.15) { /* covered */ } else if (live.intro.phase !== 'wait') renderer.render(S.scene, viewCam ?? S.camera);
     else renderer.clear();
+    if (live.snap) { live.snap(canvas); live.snap = null; }
 
     const D = live.debug;
     if (D.on) {

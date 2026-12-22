@@ -29,9 +29,8 @@ export default function Colophon() {
 
         <h2>One body</h2>
         <p>
-          Everything that moves is one WebGL particle system of 26,000 points, mounted once for the whole visit.
-          It morphs between five target shapes: a shell for About, a globe for Path, a terrain for Work, rings for Side quests and a line for Contact, Writing and this page.
-          The terrain re-forms per project, and the point sprite crossfades between a round dot, a square data pixel and a hollow ring.<Sidenote>Pages never touch three.js. They write small scene intents to a shared bridge; the frame loop reads them, so nothing re-renders at 60 fps.</Sidenote>
+          Everything that moves is one WebGL particle system, mounted once for the whole visit. It uses between 26,000 and 262,000 points, depending on what your graphics chip can hold.
+          The same points become a portrait, a globe, six project scenes, six toys and a line. Inside most of the scenes stands a solid object, built from the same data as the points around it.<Sidenote>Pages never touch three.js. They write small scene intents to a shared bridge; the frame loop reads them, so nothing re-renders at 60 fps.</Sidenote>
         </p>
 
         <h2>The coastline</h2>
@@ -60,8 +59,9 @@ export default function Colophon() {
 
         <h2>Instruments, sound and accessibility</h2>
         <p>
-          Depth maps for the opening silhouette and globe city dioramas are pre-computed locally with Depth Anything V2 Small; no depth model ships to visitors.
-          Press <code>R</code> to toggle the provenance receipts layer linking visible metrics back to their stage sets, or <code>Shift+S</code> to trigger the 3D stress test.
+          The relief in the opening portrait comes from a depth map computed once with Depth Anything V2 Small; no depth model ships to visitors.
+          Press <code>Shift+R</code> to mark the figures that come from a source, or <code>Shift+S</code> to stress-test the page.
+          The drum machine in the playground is synthesised in your browser, with no samples.
           The Web Audio soundscape stays off until you switch it on in the header or palette; Android devices use the Vibration API on key triggers, while iOS Safari exposes no web haptics.
           An agent-readable summary of all sourced facts and caveats lives at <a href="/llms.txt">/llms.txt</a>, and an auto-generated 30 s capture of the WebGL stage sits at <a href="/trailer.mp4">/trailer.mp4</a> (<TrailerButton variant="cta" label="watch the 30 s film" />).
         </p>

@@ -2,7 +2,7 @@
 title: Apex Arena
 order: 3
 summary: A simulated market that reacts to every order, crashes on cue and replays exactly. AI trading agents are scored on survival, not profit.
-caveat: The browser demo is a JavaScript port; only the Rust kernel carries the SHA-256 proof.
+caveat: The live demo is a JavaScript port. The SHA-256 proof comes from the Rust kernel.
 label: Rust / in progress
 ribbon: "Rust fixed-point L3 CLOB · revm EVM · 5/5 SHA-256 deterministic"
 thesis: An AI trading agent should be tested against a market that reacts to its orders, not against replayed prices.
@@ -30,4 +30,4 @@ Determinism is the point of the design. With seed 42 the kernel replays to ident
 
 ## What didn’t work
 
-These are limits the project states itself. The browser demo runs a JavaScript port with its own digest; only the Rust kernel carries the SHA-256 proof. It is simulation only: nothing connects to a live venue or a wallet. Sign-in is not built. The project is in progress.
+These are limits the project states itself. The live simulation in the browser is a JavaScript port with its own digest. The SHA-256 proof always comes from the Rust kernel, either the native binary or the same code compiled to WebAssembly on the demo’s Proof page. It is simulation only: nothing connects to a live venue or a wallet. Sign-in is not built. The project is in progress.

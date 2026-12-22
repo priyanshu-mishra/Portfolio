@@ -19,7 +19,6 @@ export function SoundToggle() {
       type="button"
       className="kbd sound-toggle"
       aria-pressed={on}
-      aria-label={on ? 'Mute stage soundscape' : 'Enable stage soundscape'}
       onClick={() => { toggleSound(); }}
     >
       Sound {on ? 'on' : 'off'}

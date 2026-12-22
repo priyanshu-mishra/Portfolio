@@ -104,9 +104,12 @@ export const live = {
   roomK: 0,
   /** Work world colours; switched from the palette. */
   palette: 'apex' as WorkPaletteId,
-  /** Stage stress-test envelope (0..1) and Side focus selector (Phase 5). */
+  /** Stage stress-test envelope (0..1). */
   stress: 0,
-  sideFocus: 'all' as 'all' | 'music' | 'bjj' | 'teaching' | 'photography',
+  /** What the playground's toys (components/side/Toy.tsx) are set to. */
+  toy: { seq: Uint8Array.from('10001000' + '00100010' + '11011011' + '10010100', Number), step: -1, bpm: 96, swing: 0.24, press: 0, stop: 0.29, ask: 0, page: 0 },
+  /** One-shot: called with the canvas right after the next frame is drawn. */
+  snap: null as null | ((canvas: HTMLCanvasElement) => void),
   /** Opt-in event soundscape state (default off until user enables). */
   soundEnabled: false,
   /** Telemetry for the debug pill; written by the frame loop only while `on`. */
@@ -167,12 +170,6 @@ export function setProj(k: number) {
   emit('hud');
 }
 
-/** Set active Side room focus (all/music/bjj/teaching/photography). */
-export function setSideFocus(f: typeof live.sideFocus) {
-  live.sideFocus = f;
-  emit('hud');
-}
-
 /** Merge interactive Phase 4 district state and notify HUD listeners. */
 export function setWorkCtrl(patch: Partial<typeof live.workCtrl>) {
   Object.assign(live.workCtrl, patch);
@@ -209,7 +206,7 @@ export function on<K extends keyof Events>(event: K, fn: Handler<Events[K]>) {
 
 /** Hub on `/`, a quiet horizon strip on every inner route. */
 export function setMode(pathname: string) {
-  live.mode = pathname === '/' ? 'hub' : 'room';
+  live.mode = pathname === '/' || pathname === '/side' ? 'hub' : 'room'; // /side is the hub's fourth stop, held still
   return live.mode;
 }
 

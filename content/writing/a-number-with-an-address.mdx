@@ -1,0 +1,25 @@
+---
+title: A number with an address
+date: 2026-12-21
+summary: A language model can write a credit memo. It should not be allowed to supply the numbers.
+threads: [risk, interfaces]
+draft: true
+---
+
+A credit memo is prose wrapped around a few ratios. A language model writes the prose well. It also rounds, mixes reporting dates, and glosses over the gap between US-GAAP and IFRS.
+
+So in Aegis: credit the model never produces a number. Python computes each ratio from the filing and stamps it with an id. The memo has to cite that id, and a verifier checks that it does.
+
+## Missing means missing
+
+When a figure is not in the filing, it stays empty and reads “n/a”. It is never turned into zero. A zero looks like an answer. A blank asks a question.
+
+## The bug that real data found
+
+For UPS, one tag in the filings holds a flat 2,300m for depreciation and amortisation. The cash-flow statement says 2,930m and 2,774m. Correcting it moved gross leverage<Sidenote>A company’s debt compared with its earnings before interest, tax, depreciation and amortisation.</Sidenote> for Q3 FY2026 from 2.74x to 2.50x. Synthetic tests could not have caught this.
+
+## Who signs
+
+The memo waits for a person. Approval is tied to the hash of that exact revision, so approving an old version returns a conflict.
+
+Much is not done. Of the 62 items in the acceptance file, 24 are true.
