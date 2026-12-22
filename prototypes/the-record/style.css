@@ -1,0 +1,14 @@
+@font-face { font-family: Instrument; src: url(../../assets/fonts/InstrumentSerif-Regular.ttf); }
+@font-face { font-family: GMono; src: url(../../assets/fonts/GeistMono-Regular.ttf); }
+* { box-sizing: border-box; } body { margin: 0; overflow: hidden; background: var(--bg); color: var(--fg); font: 16px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+canvas { position: fixed; inset: 0; display: block; }
+body { --bg: #EEECE6; --fg: #14151A; --dim: #5d5c57; } body.dark { --bg: #060A16; --fg: #EEF1FA; --dim: #97A3C2; }
+h1 { font: 400 clamp(44px, 6.4vw, 104px)/.96 Instrument, serif; letter-spacing: -.015em; margin: 0; }
+.copy h1 { max-width: 6.2em; } .copy { position: fixed; left: clamp(20px, 4vw, 56px); top: 11vh; z-index: 2; max-width: 34em; transition: opacity .6s; } .copy p { max-width: 27em; font-size: 18px; margin: 18px 0 0; }
+.fig { position: fixed; left: clamp(20px, 4vw, 56px); bottom: 74px; z-index: 2; max-width: 20em; } .fig b { display: block; font: 400 44px/1 Instrument, serif; } .fig span { font-size: 14px; color: var(--dim); }
+nav { position: fixed; left: clamp(20px, 4vw, 56px); right: clamp(20px, 4vw, 56px); bottom: 22px; z-index: 3; display: flex; gap: 18px; align-items: center; font-size: 14px; }
+nav a, nav button { font: inherit; color: var(--dim); background: none; border: 0; padding: 4px 0; text-decoration: none; cursor: pointer; } nav a[aria-current], nav button[aria-pressed=true] { color: var(--fg); border-bottom: 1px solid; }
+#scrub { flex: 1; accent-color: var(--fg); min-width: 60px; } :focus-visible { outline: 2px solid #D9482B; outline-offset: 3px; }
+@media (max-width: 800px) { .copy { top: 5vh; right: 20px; } .copy p { font-size: 16px; margin-top: 10px; } nav { flex-wrap: wrap; gap: 4px 14px; bottom: 12px; } #scrub { flex-basis: 100%; order: -1; } .fig { bottom: 124px; right: 20px; } }
+.pin { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; font-size: 14px; line-height: 1.3; white-space: nowrap; padding-left: 12px; opacity: 0; transition: opacity .3s; } .pin.red { color: #ff7a5c; } nav select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--dim); border-radius: 3px; padding: 4px; max-width: 220px; }
+body.dark::after { content: ""; position: fixed; inset: auto 0 0 0; height: 34vh; z-index: 1; pointer-events: none; background: linear-gradient(transparent, #050914e6 70%); }

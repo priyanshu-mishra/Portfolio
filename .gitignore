@@ -49,3 +49,6 @@ next-env.d.ts
 /graphify-out/
 /.claude/settings.local.json
 /.venv/
+
+# source photo: only the stylised dots are published
+/prototypes/the-record/data/portrait.png
