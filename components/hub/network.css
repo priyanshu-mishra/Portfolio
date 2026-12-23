@@ -1,0 +1,21 @@
+/* Labels of the hero's network. The stage sets each one's transform and opacity. */
+.net { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.net[hidden] { display: none; }
+.net ul { margin: 0; padding: 0; list-style: none; }
+/* the anchor's origin is its node: the hit area covers the node and the name beside it */
+.net [data-node] { position: absolute; left: -26px; top: -22px; box-sizing: border-box; height: 44px; padding: 0 8px 0 40px; display: flex; align-items: center; white-space: nowrap; opacity: 0;
+  font: 400 15px/1 var(--sans); color: var(--fg); text-decoration: none; will-change: transform; }
+.net[data-on="1"] [data-node] { pointer-events: auto; }
+.net [data-kind="thread"] { font: 400 21px/1 var(--serif); padding-left: 44px; }
+.net :is([data-kind="place"], [data-kind="trip"], [data-kind="room"], [data-kind="toy"]) { font-size: 14px; }
+.net [data-node]::after { content: ""; position: absolute; left: 40px; right: 8px; bottom: 11px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .22s cubic-bezier(.23, 1, .32, 1); }
+.net span[data-node] { cursor: default; }
+.net a.hot::after { transform: scaleX(1); }
+.net a:focus-visible { opacity: 1 !important; outline: 2px solid #D23A1C; outline-offset: -4px; }
+@media (max-width: 860px) { .net [data-node] { font-size: 13px; } .net [data-kind="thread"] { font-size: 17px; } .net[data-on="1"] [data-node]:not([data-kind="thread"]) { pointer-events: none; } }
+
+#about .glimpse-row ul { grid-template-columns: repeat(10, 1fr); }
+@media (max-width: 860px) { #about .glimpse-row ul { grid-template-columns: repeat(4, 1fr); } }
+#about .glimpse-row li button[data-run]::before { animation-duration: var(--dwell, 5.2s); }
+.net [data-node].flip { padding: 0 40px 0 8px; } .net [data-node].flip::after { left: 8px; right: 40px; transform-origin: right; }
+.net [data-node] { text-shadow: 0 0 5px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg), 0 0 12px var(--bg); }

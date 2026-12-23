@@ -25,8 +25,8 @@ export const INTRO_DIST = 3.2;
  * How each form sits in front of the camera: pitch, yaw, how far it sways, and whether it turns.
  * `k` shrinks the wide ones so they sit beside the copy. Used by the hero and the Side section; Work rooms have their own angles below.
  */
-const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number; k?: number }> = {
-  portrait: { rx: 0, ry: -0.06, sway: 0.2 }, record: { rx: 0.34, ry: -0.85, sway: 0.08, k: 0.76 }, book: { rx: 0.72, ry: 0.95, sway: 0.12, k: 0.64 }, ship: { rx: 0.3, ry: -0.6, sway: 0.16, k: 0.8 },
+const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number; k?: number; x?: number }> = {
+  network: { rx: 0.04, ry: -0.12, sway: 0.2, x: 0.3 }, portrait: { rx: 0, ry: -0.06, sway: 0.2 }, record: { rx: 0.34, ry: -0.85, sway: 0.08, k: 0.76 }, book: { rx: 0.72, ry: 0.95, sway: 0.12, k: 0.64 }, ship: { rx: 0.3, ry: -0.6, sway: 0.16, k: 0.8 },
   stacks: { rx: 0.4, ry: 0.5, sway: 0.1 }, rails: { rx: 0.4, ry: 0.6, sway: 0.1 }, roots: { rx: 0.05, ry: 0.2, sway: 0.2 }, earth: { rx: 0, ry: 0, sway: 0.34 },
   waves: { rx: 0.95, ry: 0, sway: 0, spin: 0.05, k: 0.82 }, belt: { rx: 0.1, ry: 0, sway: 0.5 }, iris: { rx: -0.08, ry: 0.5, sway: 0.22, k: 0.86 }, table: { rx: 0.62, ry: 0, sway: 0, spin: 0.08, k: 0.74 },
   pages: { rx: 0.72, ry: 0.35, sway: 0.12, k: 0.76 }, frame: { rx: 0.08, ry: -0.5, sway: 0.16, k: 0.78 }, line: { rx: 0, ry: 0, sway: 0 },
@@ -57,6 +57,8 @@ export interface FrameInput {
   room: number;
   /** Page scroll in screens, 0..1. */
   scroll: number;
+  /** In a room: how far through the article the reader is, 0..1. */
+  read: number;
 }
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -65,10 +67,12 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
  * Calm poses for the quiet strip on inner routes. The engine shifts the view so the look-at
  * point sits in the middle of the top 28vh; these frame each shape for that strip.
  */
-function roomPose(shape: number, proj: number, t: number, hubYaw: number, reduced: boolean, scroll: number) {
+function roomPose(shape: number, proj: number, t: number, hubYaw: number, reduced: boolean, scroll: number, read: number) {
   if (shape === 2) {
     const S = ROOM_SHOT[Math.max(0, proj)], u = reduced ? 0 : scroll * scroll * (3 - 2 * scroll), m = (a: V3, b: V3): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
-    return { cam: m(S.from, S.to), look: m(S.at, S.at2), fov: live.wide ? S.fov : S.fov * 1.35, rx: 0, ry: reduced ? 0 : Math.sin(t * 0.13) * 0.09 * (1 - u) + live.px * 0.1 };
+    // then, as the article is read, the camera rises out of the close shot and crosses to the other side
+    const r = reduced ? 0 : read * read * (3 - 2 * read), over = (a: V3, b: V3): V3 => [lerp(a[0], b[0], r), lerp(a[1], b[1], r), lerp(a[2], b[2], r)];
+    return { cam: over(m(S.from, S.to), [-S.from[0] * 0.95, S.from[1] + 0.9, S.from[2] * 1.12]), look: over(m(S.at, S.at2), S.at), fov: live.wide ? S.fov : S.fov * 1.35, rx: 0, ry: reduced ? 0 : Math.sin(t * 0.13) * 0.09 * (1 - u) + live.px * 0.1 };
   }
   if (shape === 3) return { cam: [0, 0.15, 8.6], look: [0, 0, 0], fov: 34, rx: 0.28, ry: hubYaw };
   return { cam: [0, 0, 7.4], look: [0, 0, 0], fov: 38, rx: 0, ry: 0 };
@@ -106,9 +110,9 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
   const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3(), home = new THREE.Vector3(), off = new THREE.Vector3(), rigWorld = new THREE.Vector3();
   const toCam = new THREE.Vector3();
   let fovNow = camera.fov;
-  let poseX = 0, poseY = 0, swing = 0, size = 1, workK = 1, spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, dragging = false, lastCity = live.city, frankfurtIdle = 0;
+  let poseX = 0, poseY = 0, swing = 0, side = POSE[live.heroForm].x ?? 0, size = 1, workK = 1, spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, spinY = 0, spinX = 0, idle = 9, dragging = false, lastCity = live.city, frankfurtIdle = 0;
 
-  function update({ dt, real, t, p: pIn, w, sv, reduced, room, scroll }: FrameInput) {
+  function update({ dt, real, t, p: pIn, w, sv, reduced, room, scroll, read }: FrameInput) {
     const [w0, w1, w2, w3] = w;
     const p = scrub.p ?? pIn;
     // raw 0..4 world segment for the dolly-zoom and world weights (not the sub-knots)
@@ -120,10 +124,15 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     // each form has its own angle, eased when the form changes; turning ones wrap so they never wind up
     const P = POSE[w3 > w0 ? live.sideForm : live.heroForm], ke = reduced ? 1 : 1 - Math.exp(-2.6 * real);
     if (P.spin && !reduced) spin = wrap(spin + dt * P.spin); else spin -= spin * ke;
-    poseX += (P.rx - poseX) * ke; poseY += (P.ry - poseY) * ke; swing += (P.sway - swing) * ke; size += ((P.k ?? 1) - size) * ke;
+    poseX += (P.rx - poseX) * ke; poseY += (P.ry - poseY) * ke; swing += (P.sway - swing) * ke; size += ((P.k ?? 1) - size) * ke; side += ((P.x ?? 0) - side) * ke;
     const wf = w0 + w3, turn = poseY + spin + (reduced ? 0 : Math.sin(t * 0.32) * swing);
-    if (live.city !== lastCity) { lastCity = live.city; dragYaw = 0; dragPitch = 0; frankfurtIdle = 0; }
-    if (!dragging) { const d = Math.exp(-0.45 * real); dragYaw *= d; dragPitch *= d; }
+    if (live.city !== lastCity) { lastCity = live.city; dragYaw = 0; dragPitch = 0; spinY = 0; spinX = 0; frankfurtIdle = 0; }
+    // let go and the globe keeps turning, slows, rests a moment, then drifts back to its place
+    if (!dragging) {
+      dragYaw += spinY * real; dragPitch = Math.max(-0.7, Math.min(0.7, dragPitch + spinX * real));
+      const f = Math.exp(-1.5 * real); spinY *= f; spinX *= f; idle += real;
+      if (idle > 2.6) { dragYaw = wrap(dragYaw); const d = Math.exp(-Math.min(0.9, (idle - 2.6) * 0.5) * real); dragYaw *= d; dragPitch *= d; }
+    } else { const f = Math.exp(-9 * real); spinY *= f; spinX *= f; }
     // Shot 5: gentle bounded orbit after settling on Frankfurt (bounded <= 0.016 rad so aimError stays well within 0.03 rad)
     if (!reduced && !dragging && w1 > 0.7 && live.city === FRANKFURT_IDX && live.transit < 0.02 && live.shotsMode !== 'legacy') {
       frankfurtIdle += dt;
@@ -156,8 +165,8 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     let rigY = wide ? (W ? lerp(rg1, W.y, w2) : rg1) : p > 3.5 ? -0.9 : 1.15;
     if (wide && W) rigX += w2 * 0.95;
     rigY -= w[4] * (wide ? 1.0 : 1.15) * (1 - room); // Contact: the line lies under the words
-    if (wide) rigX += w3 * 0.62; // the playground's objects stay whole
-    const R = room > 0 ? roomPose(live.roomShape, proj, t, ry, reduced, scroll) : null;
+    if (wide) rigX += w3 * 0.62 + side * w0; // the playground's objects stay whole
+    const R = room > 0 ? roomPose(live.roomShape, proj, t, ry, reduced, scroll, read) : null;
     if (R) {
       rx = lerp(rx, R.rx, room);
       ry += wrap(R.ry - ry) * room;
@@ -244,10 +253,12 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
 
   return {
     update,
-    dragStart() { dragging = true; },
-    dragBy(dx: number, dy: number) { dragYaw += dx * 0.006; dragPitch = Math.max(-0.7, Math.min(0.7, dragPitch + dy * 0.004)); },
-    dragEnd() { dragging = false; },
-    resetDrag() { dragYaw = 0; dragPitch = 0; },
+    dragStart() { dragging = true; spinY = 0; spinX = 0; },
+    dragBy(dx: number, dy: number, sec: number) {
+      const s = 1 / Math.max(0.008, sec); spinY += (Math.max(-5, Math.min(5, dx * 0.006 * s)) - spinY) * 0.4; spinX += (Math.max(-2, Math.min(2, dy * 0.004 * s)) - spinX) * 0.4;
+      dragYaw += dx * 0.006; dragPitch = Math.max(-0.7, Math.min(0.7, dragPitch + dy * 0.004)); },
+    dragEnd() { dragging = false; idle = 0; },
+    resetDrag() { dragYaw = 0; dragPitch = 0; spinY = 0; spinX = 0; },
     shots: { get: () => shots, set: setShots },
     setDetour(d: Detour | null) { detour = d; },
     getDetour() { return detour; },

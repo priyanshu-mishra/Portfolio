@@ -68,7 +68,7 @@ export const CHUNK_CONTACT = /* glsl */ `
 `;
 
 export const CHUNK_TONE = /* glsl */ `
-  vTone = q.w * (1. - w1);
+  vTone = max(q.w, 0.) * (1. - w1);
 `;
 
 export const CHUNK_DAY = /* glsl */ `
@@ -78,33 +78,39 @@ export const CHUNK_DAY = /* glsl */ `
 `;
 
 export const CHUNK_INTRO = /* glsl */ `
-  // opening sequence, in view space: stars drift, fall into one point, and burst out of it; then a third
-  // of the dots land on the page heading's letters while the rest become the body.
+  // opening sequence, in view space: a flight through a field of stars into a spiral of dust (uFlight is the
+  // distance covered, uWarp the speed), then every dot finds its place in the page's shape (uGather) and a
+  // third of them cross to the page heading's letters (uLand); uIntro lets the letters go.
   vec4 mv = viewMatrix * (modelMatrix * vec4(pos, 1.));
-  float ki = 0., vGleam = 1.; vStar = 0.; vHue = 0.;
+  float ki = 0., vGleam = 1.; vStar = 0.; vHue = 0.; vec2 streak = vec2(0.);
   if (uIntro > 0.) {
     vec3 h = fract(sin((aR + .137) * vec3(1269.5, 3113.7, 7491.3)) * vec3(43758.55, 22578.15, 19642.35));
     vec3 g = fract(h * vec3(91.7, 57.3, 73.9)); // independent of where the star sits
-    float dep = 1.5 + mod(h.z * 24. - uT * 1.4, 24.);
-    vec3 star = vec3((h.xy * 2. - 1.) * vec2(uAspect, 1.) * dep * .4, -dep), core = vec3(0., 0., -7.);
-    float c = clamp(uCollapse * 1.3 - g.x * .3, 0., 1.); c = c * c * c;
-    float an = c * (1.5 + 4. * g.y), ca = cos(an), sa = sin(an);
-    vec3 v0 = mix(vec3(mat2(ca, -sa, sa, ca) * star.xy, star.z), core, c);
-    if (uBlast >= 0.) {
-      float up = h.x * 2. - 1., az = h.y * 6.28318, sp = sqrt(max(0., 1. - up * up));
-      vec3 rd = vec3(sp * cos(az), up, sp * sin(az));
-      float reach = h.z < .3 ? 5.2 : .6 + 7.5 * pow(aR, 1.4);
-      float s = 1. - exp(-uBlast * (3.4 - 1.6 * aR));
-      v0 = core + rd * reach * s + curl(rd * 1.7 + aR * 3., uT * .5) * .55 * s;
+    vec3 v0;
+    if (g.y < .5) {
+      float u = pow(h.x, .8), r = .12 + 7. * u, arm = floor(h.y * 2.) * 3.14159;
+      float a = arm + 2.6 * log(r + .4) + (g.z + h.z - 1.) * (1.5 - .8 * u) - uT * .7 / (r + .8);
+      float thick = .75 * exp(-r * 1.1) + .09;
+      vec3 d = vec3(r * cos(a), (g.x + fract(h.y * 2.) - 1.) * thick, r * sin(a));
+      float ti = 1.02 - uFlight * .012, ct = cos(ti), st = sin(ti);
+      d = vec3(d.x, d.y * ct - d.z * st, d.y * st + d.z * ct); d.xy = mat2(.94, .34, -.34, .94) * d.xy;
+      v0 = d + vec3(0., 0., uFlight - 37.);
+      vHue = mix(.98, .04, smoothstep(.02, .34, u + (g.x - .5) * .22));
+      vGleam = mix(.34, 1.25, pow(g.z, 3.)) * (1. - .4 * u);
+    } else {
+      float dep = mod(h.z * 46. - uFlight * 1.3, 46.);
+      v0 = vec3((h.xy * 2. - 1.) * vec2(11. * max(uAspect, 1.), 11.), -dep);
+      vHue = g.x; vGleam = mix(.42, 1.35, pow(g.z, 4.)) * (1. - smoothstep(34., 46., dep));
+      streak = safeNormalize2(vec2(v0.x, -v0.y)) * uWarp * min(1.7, 10. / max(dep, .5));
     }
-    float nm = step(h.y, .34);
-    float back = clamp(uIntro * 1.5 - aR * .5, 0., 1.); back = nm * back * back * (3. - 2. * back);
-    vec3 hv = vec3(aHero.x * uNameZ / projectionMatrix[0][0], aHero.y * uNameZ / projectionMatrix[1][1], -uNameZ);
-    vec3 home = mix(mv.xyz, hv, back) + sin(back * 3.14159) * .3 * curl(mv.xyz + aR * 5., uT * .5);
-    float l = clamp(uLand * 1.5 - h.z * .5, 0., 1.); l = l * l * l * (l * (l * 6. - 15.) + 10.);
-    mv.xyz = mix(v0, home, l) + sin(l * 3.14159) * .7 * curl(v0 * .5 + aR * 4., uT * .4);
-    ki = back * l;
-    vStar = 1. - l; vHue = g.x; vGleam = mix(1., mix(.16, 1.15, pow(g.z, 6.)), (1. - c) * step(uBlast, 0.) * vStar);
+    v0.xy += projectionMatrix[2].xy * -v0.z / vec2(projectionMatrix[0][0], projectionMatrix[1][1]); // dead ahead, whatever the view is shifted by
+    float l = clamp(uGather * 1.6 - h.z * .6, 0., 1.); l = l * l * l * (l * (l * 6. - 15.) + 10.);
+    float nm = step(g.x, .34), b = clamp(uLand * 1.5 - h.y * .5, 0., 1.), off = clamp(uIntro * 1.5 - aR * .5, 0., 1.);
+    b = nm * b * b * b * (b * (b * 6. - 15.) + 10.) * off * off * (3. - 2. * off);
+    vec3 hv = vec3((aHero.x + projectionMatrix[2][0]) * uNameZ / projectionMatrix[0][0], (aHero.y + projectionMatrix[2][1]) * uNameZ / projectionMatrix[1][1], -uNameZ);
+    vec3 home = mix(mv.xyz, hv, b) + sin(b * 3.14159) * .35 * curl(mv.xyz + aR * 5., uT * .5);
+    mv.xyz = mix(v0, home, l) + sin(l * 3.14159) * .8 * curl(v0 * .3 + aR * 3., uT * .4);
+    ki = b * l; vStar = 1. - l; vGleam = mix(1., vGleam, vStar); streak *= vStar;
   }
 `;
 

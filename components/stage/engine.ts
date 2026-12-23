@@ -8,13 +8,14 @@ import { emit, introRunning, live, on, readShotsMode, setIntroPhase, splash } fr
 import { chooseEngine, createClassicBody, type Body } from './body';
 import { createSimBody } from './sim';
 import { exposeQa } from './qa';
-import { PLACES } from '@/content/path';
+import { PLACES, greatCircleKm, km } from '@/content/path';
 import { LINE_HALF, onSphere } from './organism';
 import { createGlobe, subsolar } from './globe';
 import { flagSvg } from './flags';
 import { createCameraRig, INTRO_DIST } from './camera';
 import { sampleHero } from './intro';
 import { createFormLoader } from './form-loader';
+import { createNetwork } from './network';
 import { createSky } from './sky';
 import { createWorkModels } from './work-models';
 import { createToys } from './toys';
@@ -47,12 +48,12 @@ function buildScene(renderer: THREE.WebGLRenderer) {
   rig.add(body.points);
   const globe = createGlobe(rig, scene);
   const forms = createFormLoader(body);
-  const sky = createSky(scene, uniforms);
+  const sky = createSky(scene, uniforms), net = createNetwork(rig, uniforms);
   const models = createWorkModels(rig);
   const toys = createToys(rig);
   const cam = createCameraRig(camera, rig);
-  const dispose = () => { forms.dispose(); sky.dispose(); body.dispose(); globe.dispose(); models.dispose(); toys.dispose(); };
-  return { scene, camera, rig, body, geo, material, uniforms, forms, sky, globe, models, toys, cam, dispose };
+  const dispose = () => { forms.dispose(); sky.dispose(); net.dispose(); body.dispose(); globe.dispose(); models.dispose(); toys.dispose(); };
+  return { scene, camera, rig, body, geo, material, uniforms, forms, sky, net, globe, models, toys, cam, dispose };
 }
 
 export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
@@ -63,7 +64,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   let S = buildScene(renderer);
   let viewCam: THREE.Camera | null = null, offDirector: (() => void) | null = null, offQa: (() => void) | null = null;
   let width = 1, height = 1, aspect = 1, paused = false, losses = 0, dead = false;
-  let heroK = 0, lastScrollY = window.scrollY, sv = 0, w1Now = 0, hoverPin = -1;
+  let heroK = 0, netK = 1, lastScrollY = window.scrollY, sv = 0, w1Now = 0, hoverPin = -1;
   // names the pin under the pointer; aria-hidden because every place is also a real button in Path
   const pinLabel = document.createElement('div');
   pinLabel.className = 'pinlabel mono'; pinLabel.hidden = true; pinLabel.setAttribute('aria-hidden', 'true');
@@ -84,22 +85,24 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   let fpsAcc = 0, fpsN = 0;
 
   // ── opening sequence (first hub visit per session; components/chrome/Intro.tsx owns the overlay) ──
-  // gather: stars drift; hold: they fall into one point; fly: it bursts, the white front opens and the dots
-  // fly home, a third to the heading's letters and the rest to the portrait; land: the DOM heading fades in
-  // under them; settle: the letters let go and the page rises.
-  const COSMOS = 1.0, COLLAPSE = 0.8, HUSH = 0.1, FRONT = 0.95, HOMEWARD = 0.8, LANDING = 1.35, LAND = 0.22, SETTLE = 0.85;
+  // gather: the camera flies through the stars toward a spiral of dust; hold: inside it, the dots link up into
+  // the network; fly: light opens from its centre, night turns to paper, and a third of the dots cross to the
+  // heading's letters; land: the DOM heading fades in under them; settle: they let go and the page rises.
+  const FLIGHT = 3.1, LINK = 1.5, FRONT = 1.05, NAME_AT = 0.3, LANDING = 1.25, LAND = 0.22, SETTLE = 0.85;
+  /** Distance to the heart of the spiral (chunks.ts puts it at 37). */
+  const TRAVEL = 34;
   let it = 0, dpr = 1, heroDot = 1.6, heroOk = false, preparing = false;
   const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
   const dotFor = (inkPerParticle: number) => Math.min(2.4, Math.max(1.05, 1.9 * Math.sqrt(inkPerParticle)));
   function prepareIntro() {
     if (preparing) return;
     preparing = true;
-    S.forms.show(0, 'portrait', true);
-    // the sky can start at once: the portrait has more than two seconds to arrive before the dots need it
+    S.forms.show(0, 'network', true);
+    // the flight can start at once: the network has three seconds to arrive before the dots need it
     it = 0;
     setIntroPhase('gather');
   }
-  /** Measured at the burst, when the page's layout and fonts have settled. */
+  /** Measured as the light opens, when the page's layout and fonts have settled. */
   function prepareHero() {
     const h = sampleHero(width, height, S.body.capacity);
     heroOk = !!h;
@@ -124,16 +127,16 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   const setSun = () => { const [lat, lon] = subsolar(new Date()); S.uniforms.uSun.value.set(...onSphere(lat, lon, 1)); };
 
   // ── pointer: parallax, repulsion, ripple, pin picking, globe drag ──
-  let drag: { x: number; y: number; moved: number } | null = null;
+  let drag: { x: number; y: number; moved: number; at: number } | null = null;
   const isNonDrag = (el: EventTarget | null) => el instanceof Element && !!el.closest(NON_DRAG);
 
   function onMove(e: PointerEvent) {
     live.px = e.clientX / width - 0.5; live.py = e.clientY / height - 0.5;
-    if (e.pointerType === 'mouse') { live.ndcX = live.px * 2; live.ndcY = -live.py * 2; }
+    if (e.pointerType === 'mouse' || drag) { live.ndcX = live.px * 2; live.ndcY = -live.py * 2; }
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
-      S.cam.dragBy(dx, dy);
+      S.cam.dragBy(dx, dy, (e.timeStamp - drag.at) / 1000); drag.at = e.timeStamp;
       return;
     }
     // Hover only highlights and names a pin. Flying on hover turned the globe under the pointer,
@@ -152,13 +155,13 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     }
   }
   function onDown(e: PointerEvent) {
-    if (e.button !== 0 || e.pointerType === 'touch' || w1Now < 0.6 || isNonDrag(e.target)) return;
+    if (e.button !== 0 || w1Now < 0.6 || isNonDrag(e.target)) return;
     const disc = S.globe.screenDisc(S.camera, width, height);
     if ((e.clientX - disc.x) ** 2 + (e.clientY - disc.y) ** 2 > (disc.r * 1.05) ** 2) return;
-    drag = { x: e.clientX, y: e.clientY, moved: 0 };
+    drag = { x: e.clientX, y: e.clientY, moved: 0, at: e.timeStamp };
     S.cam.dragStart();
     document.body.classList.add('dragging');
-    e.preventDefault();
+    if (e.pointerType !== 'touch') e.preventDefault(); // a finger moving up or down still scrolls (path.css)
   }
   function onUp(e: PointerEvent) {
     if (!drag) return;
@@ -167,24 +170,26 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     // pick again at the release point: the pin under the cursor now, not whichever was hovered last
     const idx = click ? S.globe.pick(e.clientX, e.clientY) : -1;
     if (idx >= 0) { setHover(-1); emit('pinClick', idx); }
+    else if (click && !live.reduced) S.globe.tap((e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2, S.camera);
+    if (e.pointerType !== 'mouse') onLeave();
   }
   function setHover(idx: number) {
     hoverPin = idx;
     S.globe.setHover(idx);
     document.body.classList.toggle('pin-hover', idx >= 0);
     pinLabel.hidden = idx < 0;
-    if (idx >= 0) pinLabel.textContent = `${PLACES[idx].name} · ${PLACES[idx].when}`;
+    if (idx >= 0) pinLabel.textContent = `${PLACES[idx].name}, ${PLACES[idx].when}${idx === live.city ? '' : `. ${km(greatCircleKm(PLACES[live.city], PLACES[idx]))} km from ${PLACES[live.city].name}`}`;
     emit('pinHover', idx);
   }
   function placePinLabel(idx: number) {
     const p = S.globe.pinScreen(idx);
-    pinLabel.style.transform = `translate3d(${(p.x + 14).toFixed(1)}px, ${(p.y - 8).toFixed(1)}px, 0)`;
+    pinLabel.style.transform = `translate3d(${Math.max(8, p.x + 24 + pinLabel.offsetWidth > width ? p.x - 14 - pinLabel.offsetWidth : p.x + 14).toFixed(1)}px, ${(p.y - 8).toFixed(1)}px, 0)`;
   }
   function onLeave() { live.ndcX = 9; live.ndcY = 9; }
 
   // ── frame ──
   function tick(_time: number, deltaMs: number) {
-    if (paused || dead || document.hidden) return;
+    if (paused || dead || document.hidden || live.hold) return;
     const real = Math.min(deltaMs / 1000, 0.25), dt = Math.min(real, 1 / 30);
     const reduced = live.reduced;
     const U = S.uniforms;
@@ -212,40 +217,46 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     const ip = live.intro.phase;
     if (introRunning(ip)) {
       it += Math.min(real, 0.05); // a dropped frame slows the opening; it never skips part of it
-      const t1 = COSMOS + COLLAPSE + HUSH, t2 = t1 + HOMEWARD + LANDING, t3 = t2 + LAND, t4 = t3 + SETTLE, tau = it - t1;
-      if (ip === 'gather' && it >= COSMOS) setIntroPhase('hold');
+      const t1 = FLIGHT + LINK, t2 = t1 + NAME_AT + LANDING, t3 = t2 + LAND, t4 = t3 + SETTLE, tau = it - t1;
+      if (ip === 'gather' && it >= FLIGHT) setIntroPhase('hold');
       else if (ip === 'hold' && it >= t1) { prepareHero(); setIntroPhase('fly'); }
       else if (ip === 'fly' && it >= t2) setIntroPhase('land');
       else if (ip === 'land' && it >= t3) setIntroPhase('settle');
-      U.uCollapse.value = clamp01((it - COSMOS) / COLLAPSE);
-      U.uBlast.value = tau >= 0 ? tau : -1;
-      // fast out of the centre, slowing as it reaches the corners
-      const far = Math.hypot(aspect, 1) * 1.25, f = clamp01(tau / FRONT);
-      U.uWipe.value.set(0, 0, tau >= 0 ? (far * (1 - Math.exp(-3 * f))) / (1 - Math.exp(-3)) : 0, 1);
-      U.uLand.value = clamp01((tau - HOMEWARD) / LANDING);
-      U.uIntro.value = heroOk ? Math.max(1e-3, 1 - clamp01((it - t3) / SETTLE)) : 1e-3;
-      // the burst kicks the camera; the tremor is gone before the letters are placed
-      const kick = tau >= 0 && tau < 0.7 ? 14 * Math.exp(-tau * 6) : 0;
-      if (kick > 0) S.camera.setViewOffset(width, height, Math.sin(it * 71) * kick, Math.cos(it * 83) * kick, width, height);
-      else if (S.camera.view?.enabled) S.camera.clearViewOffset();
+      // unhurried, then fast, then braking inside the spiral
+      const u = clamp01(it / FLIGHT);
+      U.uFlight.value = TRAVEL * (0.14 * u + 0.86 * u * u * u * (u * (u * 6 - 15) + 10)) + it * 0.2;
+      U.uWarp.value = 16 * u * u * (1 - u) * (1 - u) * 0.95;
+      U.uGather.value = clamp01((it - FLIGHT + 0.25) / LINK);
+      U.uLand.value = clamp01((tau - NAME_AT) / LANDING);
+      U.uIntro.value = heroOk || tau < 0 ? Math.max(1e-3, 1 - clamp01((it - t3) / SETTLE)) : 1e-3;
       if (it >= t4) setIntroPhase('done');
     }
     const opening = introRunning(live.intro.phase);
-    if (!opening) { U.uIntro.value = 0; U.uCollapse.value = 0; U.uBlast.value = -1; U.uLand.value = 1; U.uWipe.value.set(0, 0, 0, 0); }
-    S.sky.mesh.visible = opening && (U.uBlast.value as number) < 1.6;
+    if (!opening) { U.uIntro.value = 0; U.uGather.value = 1; U.uFlight.value = 0; U.uWarp.value = 0; U.uLand.value = 1; U.uWipe.value.set(0, 0, 0, 0); }
     const nameVis = opening ? 1 : 0;
 
     const p = live.p;
     const w: [number, number, number, number, number] = [0, 1, 2, 3, 4].map((n) => Math.max(0, 1 - Math.abs(p - n))) as [number, number, number, number, number];
     w1Now = w[1];
 
-    const { subject, dof, focusBias } = S.cam.update({ dt, real, t, p, w, sv, reduced, room, scroll: clamp01(vy / height) });
+    const { subject, dof, focusBias } = S.cam.update({ dt, real, t, p, w, sv, reduced, room, scroll: clamp01(vy / height), read: inRoom ? clamp01((vy - height) / Math.max(1, document.documentElement.scrollHeight - 2 * height)) : 0 });
     // shift the view so the subject sits in the middle of the top 28vh strip
     // a project room fills the screen: the subject sits right of the title, or above it on a phone
     const hero = inRoom && live.world === 'work';
     heroK += ((hero ? 1 : 0) - heroK) * (reduced ? 1 : 1 - Math.exp(-5 * real));
     if (room > 0) S.camera.setViewOffset(width, height, -room * heroK * (live.wide ? 0.2 : 0) * width, room * (0.36 * (1 - heroK) + (live.wide ? 0 : 0.25) * heroK) * height, width, height);
-    else if (!opening && S.camera.view?.enabled) S.camera.clearViewOffset();
+    else if (opening) {
+      // in the night the network hangs in the middle of the screen; it slides to its place as the name lands
+      const e = clamp01((it - FLIGHT - LINK - NAME_AT) / LANDING), home = 1 - e * e * (3 - 2 * e), near = clamp01((it - FLIGHT + 0.25) / (LINK + 0.5));
+      S.camera.clearViewOffset(); S.camera.translateZ(3.4 * Math.pow(1 - near, 3)); S.camera.updateMatrixWorld();
+      const c = S.net.centre(S.camera), cx = c.x, cy = c.y;
+      S.camera.setViewOffset(width, height, cx * width * 0.5 * home, -cy * height * 0.5 * home, width, height);
+      // the light starts at the centre node and slows as it reaches the corners
+      const f = clamp01((it - FLIGHT - LINK) / FRONT), far = Math.hypot(aspect, 1) * 1.7;
+      U.uWipe.value.set(cx * (1 - home) * aspect, cy * (1 - home), f > 0 ? far * f * f * (3 - 2 * f) : 0, f < 1 || home > 0.02 ? 1 : 0);
+      S.sky.mesh.visible = f < 1; S.sky.setFov(S.camera.fov);
+    } else if (S.camera.view?.enabled) S.camera.clearViewOffset();
+    if (!opening) S.sky.mesh.visible = false;
 
     // camera velocity for shutter blur & speed-linked grain (disabled on intro, reduced motion, or legacy shots)
     if (hasPrevCam && real > 1e-4 && !reduced && !introRunning(live.intro.phase) && live.shotsMode !== 'legacy') {
@@ -274,7 +285,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     const seen = live.wide || inRoom ? 1 : live.seen;
     // reduced alpha in the strip, quieter still once the page scrolls under it
     const under = 1 - 0.7 * Math.min(1, vy / (0.28 * height));
-    const roomAlpha = 1 + ((hero ? 0.8 : 0.5 * under) - 1) * room;
+    const roomAlpha = 1 + ((hero ? 0.8 - 0.3 * clamp01(vy / height - 0.4) : 0.5 * under) - 1) * room;
     U.uAlpha.value += (W.alpha * (0.24 + 0.76 * seen) * roomAlpha - U.uAlpha.value) * k;
     U.uSize.value += (W.size - U.uSize.value) * k;
     const blend = W.add ? THREE.AdditiveBlending : THREE.NormalBlending;
@@ -289,7 +300,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     U.uFocus.value += (focusGoal - U.uFocus.value) * k;
     // the playground's lens: wide open blurs, stopped down keeps everything sharp
     U.uDof.value = live.sideForm === 'iris' ? dof * (1 + w[3] * (2.4 * (1 - live.toy.stop) - 0.9)) : dof;
-    U.uRepel.value = reduced ? 0 : 1 - room;
+    U.uRepel.value = reduced ? 0 : (1 - room) * (1 - 0.8 * w[0] * netK);
     U.uNameZ.value = INTRO_DIST;
     U.uNameSize.value = (heroDot * dpr * INTRO_DIST) / Math.max(1e-3, U.uSize.value * U.uPx.value);
     U.uPtr.value.set(live.ndcX, live.ndcY);
@@ -299,7 +310,11 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     const L = (U as Record<string, THREE.IUniform>).uLive?.value as THREE.Vector3 | undefined;
     if (L) { const still = live.proj >= 0 ? 0 : 1; L.set(0.014, L.y + (0.04 * still - L.y) * k, L.z + ((live.sideForm === 'waves' ? 1 : 0) - L.z) * k); (U as Record<string, THREE.IUniform>).uBand.value += (still - (U as Record<string, THREE.IUniform>).uBand.value) * k; }
 
-    S.globe.update(w[1], real, t, S.camera, width, height, reduced, U.uSun.value);
+    // the network's lines and names: drawn on as the dots link up, named once the page has settled
+    const netGoal = live.heroForm === 'network' ? 1 : 0;
+    netK += (netGoal - netK) * (reduced ? 1 : 1 - Math.exp(-(netGoal ? 2.6 : 7) * real));
+    S.net.update(w[0] * w[0] * netK * (1 - room), opening ? clamp01((it - FLIGHT - 0.45) / LINK) : 1, (opening ? clamp01((it - FLIGHT - LINK - NAME_AT - LANDING - LAND) / SETTLE) : 1) * clamp01(1 - vy / (0.3 * height)), real, S.camera, width, height);
+    S.globe.update(w[1], real, t, S.camera, width, height, reduced, U.uSun.value); U.uHand.value.copy(S.globe.hand);
     const showFlag = w[1] > 0.25 && room < 0.1 && !introRunning(live.intro.phase) && live.shotsMode !== 'legacy' && hoverPin !== live.city && S.globe.pinHemi(live.city) > 0.35;
     if (showFlag) {
       if (live.city !== lastFlagCity) {
@@ -322,8 +337,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     S.toys.update(w[3] * (1 - nameVis), real, t, reduced);
     // while the overlay waits for the name to be sampled, draw nothing: the SVG name is the picture
     S.body.step(renderer, { dt, real, t, reduced, introRunning: introRunning(live.intro.phase), additive: W.add });
-    // once a project's article covers the scene there is nothing to draw
-    if (hero && vy > height * 1.15) { /* covered */ } else if (live.intro.phase !== 'wait') renderer.render(S.scene, viewCam ?? S.camera);
+    if (live.intro.phase !== 'wait') renderer.render(S.scene, viewCam ?? S.camera);
     else renderer.clear();
     if (live.snap) { live.snap(canvas); live.snap = null; }
 

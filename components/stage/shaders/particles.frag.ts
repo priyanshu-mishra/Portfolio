@@ -33,6 +33,6 @@ void main() {
   float tone = clamp(vTone + sq * .25 * band, 0., 1.);
   float contour = 1. - sq * .4 * (1. - band);
 
-  gl_FragColor = starlight(vec4(mix(uColor, uColor2, tone), uAlpha * vFade * a * contour), round_);
+  gl_FragColor = starlight(vec4(mix(uColor, uColor2, tone), uAlpha * vFade * a * contour), mix(round_, min(1., 1.5 * exp(-d * d * 24.)), vStar));
 }
 `;

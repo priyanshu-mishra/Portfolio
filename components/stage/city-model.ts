@@ -5,11 +5,12 @@
  */
 import * as THREE from 'three';
 import { PLACES } from '@/content/path';
+import { live } from './bridge';
 import { data } from './forms';
 
 const HAS = new Set(['frankfurt', 'new-york', 'london', 'singapore', 'abu-dhabi']);
 interface CityDoc { r: number; b: number[][] }
-const SIZE = 0.57;
+const SIZE = 0.4;
 
 const grow = /* glsl */ `
 attribute float aD; uniform float uG;
@@ -50,9 +51,9 @@ const gFrag = /* glsl */ `
 uniform float uG, uT; varying vec2 vP;
 void main() {
   float d = length(vP), w = max(fwidth(d), 1e-4), rim = 1. - smoothstep(0., w * 1.6, abs(d - .985)), sweep = exp(-pow((d - fract(uT * .16) * 1.05) * 26., 2.)) * (1. - d);
-  float a = (1. - smoothstep(.95, 1., d)) * .93;
+  float a = (1. - smoothstep(.35, 1., d)) * .8;
   vec3 c = vec3(.012, .026, .10) + vec3(.35, .5, 1.) * sweep * .5;
-  gl_FragColor = vec4(mix(c, vec3(.62, .74, 1.), rim), max(a, rim * .9) * smoothstep(0., .35, uG));
+  gl_FragColor = vec4(mix(c, vec3(.62, .74, 1.), rim), max(a, rim * .28) * smoothstep(0., .35, uG));
 }
 `;
 const beamFrag = /* glsl */ `uniform float uG; varying vec2 vUv; void main() { float x = 1. - abs(vUv.x - .5) * 2.; gl_FragColor = vec4(.62, .74, 1., uG * x * x * (1. - vUv.y) * .5); }`;
@@ -134,9 +135,9 @@ export function createCityModel(scene: THREE.Object3D) {
       up.copy(n).multiplyScalar(Math.sin(el)).addScaledVector(cu, Math.cos(el)).normalize();
       right.crossVectors(cu, n).normalize();
       root.quaternion.setFromRotationMatrix(basis.makeBasis(right, up, cu.crossVectors(right, up)));
-      root.position.copy(pin).addScaledVector(n, 0.02 + 0.62 * e).addScaledVector(up, -0.1 * e);
+      root.position.copy(pin).addScaledVector(n, 0.02 + 0.4 * e).addScaledVector(up, -0.1 * e);
       root.scale.setScalar(SIZE * (wide ? 1 : 0.72) * (0.25 + 0.75 * e));
-      turn.rotation.y = 0.5 + (reduced ? 0 : t * 0.045);
+      turn.rotation.y = 0.5 + (reduced ? 0 : t * 0.045) + live.px * 0.9;
     },
     dispose() { dead = true; built.forEach((b) => b.children.forEach((c) => (c as THREE.Mesh).geometry.dispose())); ground.geometry.dispose(); beamGeo.dispose(); [bMat, lMat, gMat, beamMat].forEach((m) => m.dispose()); scene.remove(root, beam); },
   };

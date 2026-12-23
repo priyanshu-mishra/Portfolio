@@ -8,11 +8,12 @@
  * goes to the left of the next and crowds flow instead of scattering.
  */
 import { PLACES } from '@/content/path';
+import { EDGES, NODES, NODE_R, WEB, edgePoint, netLayout } from '@/content/network';
 import { isLand } from './land';
 import { RECORD, bookBoxes, creditTree, shipBeam, stacks, type ApexRecord, type CreditGraph, type P3 } from './form-data';
 
 export type FormId =
-  | 'portrait' | 'record' | 'book' | 'ship' | 'stacks' | 'rails' | 'roots' | 'earth'
+  | 'network' | 'portrait' | 'record' | 'book' | 'ship' | 'stacks' | 'rails' | 'roots' | 'earth'
   | 'waves' | 'belt' | 'iris' | 'table' | 'pages' | 'frame' | 'line';
 
 export interface VarRecord { dates: string[]; r: number[]; levels: Record<'95' | '99', { var: Record<string, number[]>; breach: Record<string, string> }> }
@@ -100,6 +101,23 @@ async function portrait(n: number) {
 }
 
 // ── data forms ──
+/** The site's own graph (content/network.ts): a ball of dots per node, dust along every link, the faint web around it, and the portrait far behind. */
+async function network(n: number) {
+  const D = new Dots(n), L = netLayout(), area = NODES.map((k) => NODE_R[k.kind] ** 2), total = area.reduce((a, b) => a + b, 0);
+  NODES.forEach((k, i) => {
+    const m = Math.floor((area[i] / total) * n * 0.15), r = NODE_R[k.kind] * 1.75, tone = k.kind === 'me' ? 1 : k.kind === 'thread' ? 0.85 : 0.04;
+    for (let j = 0; j < m; j++) { const y = 1 - ((j + 0.5) / m) * 2, a = j * 2.39996, s = Math.sqrt(1 - y * y); D.put(L[i * 3] + r * s * Math.cos(a), L[i * 3 + 1] + r * y, L[i * 3 + 2] + r * s * Math.sin(a), tone); }
+  });
+  const per = Math.floor((n * 0.17) / EDGES.length), g = (w: number) => (Math.random() + Math.random() + Math.random() - 1.5) * w;
+  for (let e = 0; e < EDGES.length; e++) for (let j = 0; j < per; j++) { const u = (j + Math.random()) / per, [x, y, z] = edgePoint(e, u, L), w = 0.012 + 0.05 * Math.sin(u * Math.PI) * (j % 4 ? 0.15 : 1); D.put(x + g(w), y + g(w), z + g(w), 0.02); }
+  const web: Seg[] = WEB.links.map(([a, b]) => [WEB.pts[a], WEB.pts[b], -0.72]);
+  along(D, web, Math.floor(n * 0.1), 0.01);
+  // far behind, barely there: the person
+  const P = await portrait(Math.floor(n * 0.46));
+  for (let i = 0; i < P.length; i += 4) D.put(P[i] * 1.5 + 0.1, P[i + 1] * 1.5 - 0.1, P[i + 2] * 0.5 - 1.7, -0.5);
+  while (D.k < n) { const c = WEB.pts[D.k % WEB.pts.length], y = Math.random() * 2 - 1, a = Math.random() * TAU, s = Math.sqrt(1 - y * y), r = 0.026 * Math.cbrt(Math.random()); D.put(c[0] + r * s * Math.cos(a), c[1] + r * y, c[2] + r * s * Math.sin(a), -0.35); }
+  return D.a;
+}
 const METHODS = ['gaussian', 'hist', 'garch', 'gjr', 'fhs', 'split', 'rolling', 'aci', 'dtaci'];
 /** All 31,338 forecasts as eighteen threads; the 1,058 that broke hang down to the loss that broke them. */
 async function record(n: number) {
@@ -233,7 +251,7 @@ function frame(n: number) {
   along(D, S, n, 0.012); return D.fill();
 }
 
-const BUILD: Record<FormId, (n: number) => Float32Array | Promise<Float32Array>> = { portrait, record, book, ship, stacks: capital, rails, roots, earth, waves, belt, iris, table, pages, frame, line };
+const BUILD: Record<FormId, (n: number) => Float32Array | Promise<Float32Array>> = { network, portrait, record, book, ship, stacks: capital, rails, roots, earth, waves, belt, iris, table, pages, frame, line };
 
 /** Rank dots into columns by x, then by y inside each column. Counting sorts, so 150,000 dots take a few ms. */
 export function arrange(src: Float32Array, stride: number): Uint32Array {

@@ -230,7 +230,7 @@ function mount(svg: SVGSVGElement) {
 
     for (const r of rips) {
       if (r.t0 < 0) continue;
-      const p = (now - r.t0) / RIPPLE_MS;
+      const p = Math.max(0, (now - r.t0) / RIPPLE_MS); // a click can be stamped just after its frame began
       if (p >= 1) { r.t0 = -1; attr(r.c, r.c.dataset.k!, 'opacity', '0'); continue; }
       busy = true;
       const ease = 1 - (1 - p) ** 3;

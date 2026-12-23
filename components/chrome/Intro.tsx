@@ -12,10 +12,16 @@ const SEEN = 'intro:seen';
  * first visit of the session, and never under reduced motion (OS setting or the palette's override).
  * Without JavaScript the overlay stays display: none and the page is simply there.
  */
-const BOOT = `(function(){try{var s=document.currentScript,el=s&&s.previousElementSibling;if(!el||location.pathname!=='/'||location.hash)return;var ss=window.sessionStorage;if(ss.getItem('${SEEN}'))return;var m=ss.getItem('motion');if(m==='reduce')return;if(m!=='full'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;el.setAttribute('data-play','');ss.setItem('${SEEN}','1')}catch(e){}})()`;
+const BOOT = `(function(){try{var s=document.currentScript,el=s&&s.previousElementSibling;if(!el||location.pathname!=='/'||location.hash)return;var ss=window.sessionStorage;if(ss.getItem('${SEEN}'))return;var m=ss.getItem('motion');if(m==='reduce')return;if(m!=='full'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;el.setAttribute('data-play','');ss.setItem('${SEEN}','1');
+var c=el.querySelector('canvas'),x=c.getContext('2d'),d=Math.min(devicePixelRatio||1,2),W=c.width=innerWidth*d,H=c.height=innerHeight*d,S=[],t0=performance.now(),i;
+for(i=0;i<900;i++)S.push([(Math.random()*2-1)*15*Math.max(W/H,1),(Math.random()*2-1)*15,Math.random()*46,Math.random()]);
+(function f(n){if(el.hasAttribute('data-done')||el.dataset.phase&&n-(f.p=f.p||n)>500){c.width=0;return}
+var t=(n-t0)/1000,v=t*1.9;x.clearRect(0,0,W,H);for(var i=0;i<S.length;i++){var s=S[i],z=46-((46-s[2]+v)%46);if(z<.4)continue;var k=H/2/.344/z,X=W/2+s[0]*k,Y=H/2+s[1]*k;if(X<0||X>W||Y<0||Y>H)continue;
+x.globalAlpha=Math.min(1,(46-z)/12)*Math.min(1,t*2)*(.25+.75*Math.pow(s[3],4));x.fillStyle=s[3]<.5?'#B4CBFF':s[3]>.92?'#FFC48A':'#FFF';x.beginPath();x.arc(X,Y,Math.max(.55*d,Math.min(4*d,7*d*(.4+s[3])/z)),0,7);x.fill()}
+requestAnimationFrame(f)})(t0)}catch(e){}})()`;
 
 /** How long the overlay waits for the stage before it simply fades (ms since navigation start). */
-const STAGE_BUDGET = 2200;
+const STAGE_BUDGET = 6000;
 
 function markDone() {
   document.documentElement.dataset.intro = 'done';
@@ -24,10 +30,10 @@ function markDone() {
 }
 
 /**
- * The opening sequence overlay: a black page with a hairline that fills while the stage loads. The stage
- * (components/stage/engine.ts, sky.ts) then draws the night, lets it fall into one point and bursts it into
- * the white page; some of the dots land on the page's own heading (#about .hero-name), which fades in
- * under them, and the rest of the page rises.
+ * The opening sequence overlay. A small star flight (in BOOT, plain canvas) runs from the first paint while the
+ * stage loads. The stage (components/stage/engine.ts, sky.ts, network.ts) then takes over the same flight,
+ * reaches the network and opens it into the white page; some of the dots land on the page's own heading
+ * (#about .hero-name), which fades in under them, and the rest of the page rises.
  * Mount once, as the first child of <body>. Decorative: aria-hidden; the real h1 stays in the page.
  */
 export function Intro() {
@@ -72,11 +78,11 @@ export function Intro() {
     if (live.intro.phase === 'off') setIntroPhase('wait');
     else apply(live.intro.phase);
 
-    // no stage in time (no WebGL2, slow network, slow device): the SVG name just fades
+    // no stage in time (no WebGL2, slow network, slow device): the night just lifts
     later(() => { if (live.intro.phase === 'wait') setIntroPhase('fallback'); }, Math.max(0, STAGE_BUDGET - performance.now()));
     // the stage stalled mid-sequence (e.g. hidden tab): never hold the page back
-    later(() => { const p = live.intro.phase; if (p !== 'land' && p !== 'settle' && p !== 'fallback') skip(); }, Math.max(5500, 8000 - performance.now()));
-    later(finish, Math.max(8000, 10500 - performance.now()));
+    later(() => { const p = live.intro.phase; if (p !== 'land' && p !== 'settle' && p !== 'fallback') skip(); }, Math.max(9500, 15000 - performance.now()));
+    later(finish, Math.max(11500, 17000 - performance.now()));
 
     // any click, key or wheel skips to the end state; so does a resize (the samples would be stale)
     const w0 = window.innerWidth, h0 = window.innerHeight;
@@ -106,12 +112,8 @@ export function Intro() {
   return (
     <>
       <div ref={ref} className="intro" aria-hidden="true" suppressHydrationWarning>
-        <div className="intro-bg" />
+        <div className="intro-bg"><canvas className="intro-stars" suppressHydrationWarning /></div>
         <div className="intro-fg">
-          <svg className="intro-rule" viewBox="0 0 100 2" preserveAspectRatio="none" focusable="false">
-            <line className="track" x1="0" y1="1" x2="100" y2="1" vectorEffect="non-scaling-stroke" />
-            <line className="fill" x1="0" y1="1" x2="100" y2="1" vectorEffect="non-scaling-stroke" />
-          </svg>
           <p className="intro-skip">Click or press any key to skip</p>
         </div>
       </div>

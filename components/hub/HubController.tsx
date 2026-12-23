@@ -77,7 +77,7 @@ export function HubController() {
       const cur = sections[Math.min(sections.length - 1, Math.round(goal))];
       const stage = vh * 0.4;
       live.seen = cur ? clamp01((cur.getBoundingClientRect().top + stage) / stage) : 1;
-      const side = document.getElementById('side');
+      const side = document.querySelector('#side > .col'); // the toys, not the shelf below them
       if (side) { const r = side.getBoundingClientRect(); live.sideT = clamp01((vh * 0.6 - r.top) / (r.height * 0.8)); }
     };
 

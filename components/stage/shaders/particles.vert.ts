@@ -9,8 +9,8 @@ import { CHUNK_INTRO } from '../sim/shaders/chunks';
 export const particlesVert = /* glsl */ `
 attribute vec3 p0; attribute vec3 p1; attribute vec3 p2; attribute vec3 p3; attribute vec3 p4;
 attribute float aR; attribute float aLand;
-attribute vec2 aHero;
-uniform float uIntro, uCollapse, uBlast, uNameSize, uLand, uNameZ;
+attribute vec2 aHero; attribute vec4 aNet; uniform float uNet;
+uniform float uIntro, uGather, uFlight, uWarp, uNameSize, uLand, uNameZ;
 uniform float uP, uT, uSize, uPx, uAspect, uRepel;
 uniform float uBeat, uBass, uMid, uHigh;
 uniform float uFocus, uDof;
@@ -23,7 +23,7 @@ vec3 safeNormalize(vec3 v) { return v / max(length(v), 1e-4); }
 vec2 safeNormalize2(vec2 v) { return v / max(length(v), 1e-4); }
 
 vec3 pick(float i) {
-  if (i < .5) return p0;
+  if (i < .5) return mix(p0, aNet.xyz, uNet);
   if (i < 1.5) return p1;
   if (i < 2.5) return p2;
   if (i < 3.5) return p3;
@@ -55,7 +55,7 @@ void main() {
   float w4 = 1. - clamp(abs(uP - 4.), 0., 1.);
 
   // About: the shell breathes
-  pos += w0 * .11 * safeNormalize(a) * sin(uT * .8 + a.y * 3. + a.x * 2.);
+  pos += w0 * (1. - uNet) * .11 * safeNormalize(a) * sin(uT * .8 + a.y * 3. + a.x * 2.);
 
   // Work: idle sway (halved from v3), then each project's terrain
   pos.y += w2 * .04 * sin(pos.x * 3. + uT) * cos(pos.z * 2.5 + uT * .7);
@@ -93,6 +93,8 @@ void main() {
 
   vTone = w2 * smoothstep(-.35, .55, pos.y) + w3 * smoothstep(.3, 2.1, length(pos.xz));
 
+  vTone += w0 * uNet * max(aNet.w, 0.);
+
   // Path: day/night terminator from the real sun position
   float day = smoothstep(-.12, .18, dot(safeNormalize(p1), uSun));
   vTone += w1 * aLand * .55 * day;
@@ -114,6 +116,7 @@ ${CHUNK_INTRO}
 
   gl_PointSize = uSize * uPx / -mv.z * (1. - .45 * grid) * (1. + .35 * blur) * mix(1., uNameSize, ki);
   vFade = (1. - smoothstep(3., 11., -mv.z)) * (1. - .62 * grid) * (1. - .8 * back) * (1. - .45 * night) / (1. + .55 * blur);
+  vFade *= 1. - w0 * uNet * clamp(-aNet.w, 0., 1.); // faint dots carry a negative tone (forms.ts)
   vFade = mix(vFade, vGleam * clamp((-mv.z - .4) * 1.5, 0., 1.), vStar);
   vH = pos.y;
   vShape = vec2(w2, w3);

@@ -22,7 +22,7 @@ export interface Body {
   capacity: number; count: number; tier: 0 | 1 | 2 | 3 | 4;
   /** p0 targets (the shell shape), for the constellation. */
   shell: Float32Array;
-  /** Particle i sits at rank perm[i] of every form; absent on the classic body, which has fixed shapes. */
+  /** Particle i sits at rank perm[i] of every form; the classic body has fixed shapes apart from the hero's. */
   perm?: Uint32Array;
   /** Show a form in a section (0 About, 2 Work, 3 Side, 4 Contact); null returns to the section's own shape. False: data needed. */
   setForm?(slot: FormSlot, id: string | null, data: Float32Array | null, instant: boolean): boolean;
@@ -63,9 +63,20 @@ export function createClassicBody(): Body {
   const { material, uniforms } = buildMaterial();
   const points = new THREE.Points(geo, material);
   points.frustumCulled = false;
+  // the one form this body can take is the hero's network; every other section keeps its fixed shape
+  const net = new Float32Array(N * 4), attr = new THREE.BufferAttribute(net, 4), U = uniforms as Body['uniforms'];
+  let has = false;
+  geo.setAttribute('aNet', attr); U.uNet = { value: 0 };
   return {
-    kind: 'classic', points, geo, material, uniforms,
-    capacity: N, count: N, tier: 0, shell,
+    kind: 'classic', points, geo, material, uniforms: U,
+    capacity: N, count: N, tier: 0, shell, perm: Uint32Array.from({ length: N }, (_, i) => i),
+    setForm(slot, id, data) {
+      if (slot !== 0) return true;
+      if (id === 'network' && data) { net.set(data); attr.needsUpdate = true; has = true; }
+      if (id === 'network' && !has) return false;
+      U.uNet.value = id === 'network' ? 1 : 0;
+      return true;
+    },
     step() { /* the vertex shader does everything */ },
     dispose() { geo.dispose(); material.dispose(); },
   };

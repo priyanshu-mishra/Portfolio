@@ -1,0 +1,4 @@
+/* a sideways finger turns the globe, an upright one scrolls the page */
+#path { touch-action: pan-y; }
+/* the readout crosses bright land at the globe's lower edge */
+.hud.on { text-shadow: 0 0 3px var(--bg), 0 0 7px var(--bg), 0 0 14px var(--bg), 0 0 22px var(--bg); }

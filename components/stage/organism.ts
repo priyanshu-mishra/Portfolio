@@ -74,8 +74,9 @@ export function buildMaterial() {
     uFocus: { value: 6.2 }, uDof: { value: 0.6 }, uRipX: { value: 0 }, uRipAge: { value: 9 },
     uColor: { value: new THREE.Color('#0E0E0E') }, uColor2: { value: new THREE.Color('#0E0E0E') },
     uPtr: { value: new THREE.Vector2(9, 9) }, uSun: { value: new THREE.Vector3(1, 0, 0) },
+    uHand: { value: new THREE.Vector4(0, 0, 1, 0) },
     uProj: { value: [0, 0, 0, 0, 0, 0] },
-    uIntro: { value: 0 }, uCollapse: { value: 0 }, uBlast: { value: -1 }, uNameSize: { value: 1 }, uLand: { value: 0 }, uNameZ: { value: 3.2 },
+    uIntro: { value: 0 }, uGather: { value: 0 }, uFlight: { value: 0 }, uWarp: { value: 0 }, uNameSize: { value: 1 }, uLand: { value: 0 }, uNameZ: { value: 3.2 },
     uWipe: { value: new THREE.Vector4(0, 0, 0, 0) }, uRes: { value: new THREE.Vector2(1, 1) },
   };
   const material = new THREE.ShaderMaterial({

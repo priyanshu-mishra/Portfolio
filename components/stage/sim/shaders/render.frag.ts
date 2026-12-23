@@ -16,6 +16,7 @@ void main() {
   if (vLen > .02) {
     vec2 dir = vVel / vLen;
     c -= dir * dot(c, dir) * min(.52, vLen * .45);
+    c *= 1. + vStar * min(.95, vLen * .8); // a passing star is a thin streak, whole inside its sprite
   }
   float d = length(c);
   float round_ = 1. - smoothstep(.32, .5, d);
@@ -33,6 +34,6 @@ void main() {
   vec3 col = mix(uColor, uColor2, tone);
   col += col * (.45 * vEvent);
 
-  gl_FragColor = starlight(vec4(col, uAlpha * vFade * a * contour * (1. + .25 * vEvent)), round_);
+  gl_FragColor = starlight(vec4(col, uAlpha * vFade * a * contour * (1. + .25 * vEvent)), mix(round_, min(1., 1.5 * exp(-d * d * 24.)), vStar));
 }
 `;

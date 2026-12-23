@@ -8,16 +8,11 @@
 /* over everything; catches the click that skips */
 .intro-fg { --intro-fs: clamp(40px, 12vw, 190px); position: fixed; inset: 0; z-index: 9; pointer-events: auto; cursor: default; }
 
-.intro-rule { position: absolute; left: 50%; top: 50%; width: min(200px, 36vw); height: 2px; transform: translateX(-50%); overflow: visible; transition: opacity .45s ease; }
-.intro-rule line { stroke-width: 1; }
-.intro-rule .track { stroke: rgba(255,255,255,.14); }
-.intro-rule .fill { stroke: #FFF; transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0);
-  animation: intro-load 2.2s cubic-bezier(.12,.62,.24,1) .1s forwards; }
-@keyframes intro-load { to { transform: scaleX(.88); } }
+.intro-stars { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s ease; }
+.intro[data-phase] .intro-stars { opacity: 0; }
 .intro-skip { position: absolute; right: clamp(20px, 4vw, 56px); bottom: 28px; margin: 0; font: 400 14px/1.4 var(--sans); color: rgba(255,255,255,.72); transition: opacity .3s; }
 
 /* the stage is drawing: it paints its own night, so the plain backdrop leaves before the burst */
-.intro[data-phase] .intro-rule { opacity: 0; }
 .intro[data-phase="fly"] .intro-bg, .intro[data-phase="land"] .intro-bg, .intro[data-phase="settle"] .intro-bg { opacity: 0; }
 .intro[data-phase="fly"] .intro-skip, .intro[data-phase="land"] .intro-skip, .intro[data-phase="settle"] .intro-skip, .intro[data-phase="fallback"] .intro-skip { opacity: 0; }
 /* no stage in time: the night simply lifts */
@@ -26,12 +21,12 @@
 /* The page stays in the DOM (and in the accessibility tree) while the overlay plays; it is only
    transparent, in two parts. The heading's name appears when the particles land on it (land), exactly
    under them; everything else when they let go (settle). The name is never shown anywhere else. */
-:root:has(.intro[data-play]:not([data-done])) :is(body > header, body > .hud, body > .note, main > :not(#about), #about .col > :not(h1), #about .glimpses, #about .hero-name ~ *) {
+:root:has(.intro[data-play]:not([data-done])) :is(body > header, body > .hud, body > .note, main > :not(#about), #about .col > :not(h1), #about .glimpses, #about .net, #about .hero-name ~ *) {
   transition: opacity 1.1s cubic-bezier(.22,.61,.36,1); }
 :root:has(.intro[data-play]:not([data-done])) #about::after { transition: opacity 1.1s cubic-bezier(.22,.61,.36,1); }
 :root:has(.intro[data-play]:not([data-done])) #about .hero-name { transition: opacity .25s linear; }
 
-:root:has(.intro[data-play]:not([data-done]):not([data-phase="settle"]):not([data-phase="fallback"])) :is(body > header, body > .hud, body > .note, main > :not(#about), #about .col > :not(h1), #about .glimpses, #about .hero-name ~ *) { opacity: 0; }
+:root:has(.intro[data-play]:not([data-done]):not([data-phase="settle"]):not([data-phase="fallback"])) :is(body > header, body > .hud, body > .note, main > :not(#about), #about .col > :not(h1), #about .glimpses, #about .net, #about .hero-name ~ *) { opacity: 0; }
 :root:has(.intro[data-play]:not([data-done]):not([data-phase="settle"]):not([data-phase="fallback"])) #about::after { opacity: 0; }
 :root:has(.intro[data-play]:not([data-done]):not([data-phase="land"]):not([data-phase="settle"]):not([data-phase="fallback"])) #about .hero-name { opacity: 0; }
 

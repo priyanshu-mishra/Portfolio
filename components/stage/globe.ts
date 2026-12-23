@@ -100,6 +100,20 @@ export function createGlobe(parent: THREE.Object3D, scene: THREE.Object3D) {
   orbits.frustumCulled = false;
   group.add(orbits);
 
+  // pointing at another place draws the flight there from the current one
+  const PREVIEW = 72, previewGeo = track(new THREE.BufferGeometry()), previewPos = new THREE.BufferAttribute(new Float32Array(PREVIEW * 6), 3);
+  previewGeo.setAttribute('position', previewPos);
+  previewGeo.setAttribute('aLeg', new THREE.BufferAttribute(Float32Array.from({ length: PREVIEW * 2 }, (_, i) => ((i + 1) >> 1) / PREVIEW), 1));
+  const previewU = { ...lineUniforms(), uDraw: { value: 0 } };
+  previewU.uColor.value.set('#FFE9C9');
+  const preview = new THREE.LineSegments(previewGeo, track(new THREE.ShaderMaterial({ uniforms: previewU, vertexShader: routeVert, fragmentShader: lineFrag, transparent: true, depthTest: false, depthWrite: false })));
+  preview.frustumCulled = false; preview.visible = false; group.add(preview);
+  let previewTo = -1;
+
+  // a slow breath of light around the current place
+  const haloMat = track(new THREE.MeshBasicMaterial({ color: '#DCE6FF', transparent: true, opacity: 0, depthTest: false, side: THREE.DoubleSide }));
+  const halo = new THREE.Mesh(track(new THREE.RingGeometry(0.036, 0.0385, 64)), haloMat); group.add(halo);
+
   const runnerMat = track(new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false }));
   const runner = new THREE.Mesh(track(new THREE.SphereGeometry(0.022, 12, 12)), runnerMat);
   group.add(runner);
@@ -113,6 +127,16 @@ export function createGlobe(parent: THREE.Object3D, scene: THREE.Object3D) {
   const sunVec = new THREE.Vector3(1, 0, 0), flagCol = new THREE.Color();
   let sunUpdatedAt = -1;
   let draw = 0, landed = false;
+  const ray = new THREE.Vector3(), hit = new THREE.Vector3(), handAt = new THREE.Vector3(0, 0, 1), inv = new THREE.Matrix4();
+
+  /** Where a screen point (NDC) meets the front of the globe, as a unit vector in the globe's own space. */
+  function touch(x: number, y: number, camera: THREE.PerspectiveCamera, out: THREE.Vector3) {
+    ray.set(x, y, 0.5).unproject(camera).sub(camPos).normalize();
+    const R = GLOBE_R * worldScale.x, b = hit.copy(camPos).sub(center).dot(ray), c = hit.lengthSq() - R * R, d = b * b - c;
+    if (d < 0) return false;
+    out.copy(camPos).addScaledVector(ray, -b - Math.sqrt(d)).applyMatrix4(inv.copy(group.matrixWorld).invert()).normalize();
+    return true;
+  }
 
   /** Per frame. w1 is the globe's world weight; dt in seconds; t is scene time. */
   function update(w1: number, dt: number, t: number, camera: THREE.PerspectiveCamera, width: number, height: number, reduced: boolean, sun?: THREE.Vector3) {
@@ -179,7 +203,29 @@ export function createGlobe(parent: THREE.Object3D, scene: THREE.Object3D) {
     }
     atmosphere.update(w1, sunVec, cine);
     cityLights.update(w1, sunVec, centerView, R, px, t, reduced, cine);
-    surface.update(vis, dt, sunVec, centerView, (height * Math.min(window.devicePixelRatio || 1, 2)) / 900);
+    // the hand: eased onto the point under the pointer, so the land swells up and trails behind quick moves
+    const on = !reduced && touch(live.ndcX, live.ndcY, camera, tmp), H = surface.hand, was = H.w;
+    H.w += ((on ? 1 : 0) - H.w) * (1 - Math.exp(-(on ? 7 : 3.5) * dt));
+    if (on) {
+      if (was < 0.03) handAt.copy(tmp);
+      surface.pull.lerp(hit.copy(tmp).sub(handAt).multiplyScalar(0.34).clampLength(0, 0.09), 1 - Math.exp(-14 * dt));
+      handAt.lerp(tmp, 1 - Math.exp(-13 * dt)).normalize();
+      H.set(handAt.x, handAt.y, handAt.z, H.w);
+    } else surface.pull.multiplyScalar(Math.exp(-8 * dt));
+    if (previewTo !== hovered) {
+      previewTo = hovered; previewU.uDraw.value = 0;
+      if (hovered >= 0 && hovered !== live.city) {
+        const A = PLACES[live.city], B = PLACES[hovered], a = v3(A.lat, A.lon), b = v3(B.lat, B.lon), pts = arc(a, b, 0.06 + 0.13 * a.distanceTo(b) / GLOBE_R, PREVIEW);
+        for (let i = 0; i < PREVIEW; i++) { previewPos.setXYZ(i * 2, pts[i].x, pts[i].y, pts[i].z); previewPos.setXYZ(i * 2 + 1, pts[i + 1].x, pts[i + 1].y, pts[i + 1].z); }
+        previewPos.needsUpdate = true;
+      }
+    }
+    preview.visible = hovered >= 0 && hovered !== live.city;
+    if (preview.visible) { previewU.uDraw.value = reduced ? 1 : previewU.uDraw.value + (1.02 - previewU.uDraw.value) * (1 - Math.exp(-7 * dt)); previewU.uCenter.value.copy(centerView); previewU.uR.value = R; previewU.uOpacity.value = vis; }
+    const br = reduced ? 0.35 : (t * 0.36) % 1; pins[live.city].mesh.getWorldPosition(tmp);
+    halo.position.copy(pins[live.city].mesh.position); halo.lookAt(hit.copy(tmp).sub(center).multiplyScalar(2).add(center));
+    halo.scale.setScalar(1 + 2.6 * (1 - Math.pow(1 - br, 2.2))); haloMat.opacity = vis * pins[live.city].hemi * (1 - live.transit) * 0.6 * (1 - br) * Math.min(1, br * 8);
+    surface.update(vis, dt, t, sunVec, centerView, (height * Math.min(window.devicePixelRatio || 1, 2)) / 900);
     if (live.transit > 0.5) landed = false;
     else if (!landed && live.transit < 0.24 && w1 > 0.6) { landed = true; if (!reduced) surface.pulse(place.lat, place.lon); }
     pins[live.city].mesh.getWorldPosition(tmp);
@@ -188,7 +234,7 @@ export function createGlobe(parent: THREE.Object3D, scene: THREE.Object3D) {
   }
 
   /** Screen-space picking: nearest front-facing pin within `radius` px. */
-  function pick(x: number, y: number, radius = 16) {
+  function pick(x: number, y: number, radius = 24) {
     let best = -1, bestD = radius * radius;
     pins.forEach((pin, j) => {
       if (pin.hemi < 0.5 || pin.mat.opacity < 0.05) return;
@@ -217,5 +263,8 @@ export function createGlobe(parent: THREE.Object3D, scene: THREE.Object3D) {
   /** World position of pin i, written into `out`. */
   function pinWorld(i: number, out: THREE.Vector3) { return pins[i].mesh.getWorldPosition(out); }
 
-  return { group, update, pick, screenDisc, setHover, pinScreen, pinHemi, pinWorld, dispose };
+  /** A ring from the point under the pointer. */
+  function tap(x: number, y: number, camera: THREE.PerspectiveCamera) { if (touch(x, y, camera, tmp)) surface.tap(tmp); }
+
+  return { group, hand: surface.hand, tap, update, pick, screenDisc, setHover, pinScreen, pinHemi, pinWorld, dispose };
 }

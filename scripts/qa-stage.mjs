@@ -20,7 +20,7 @@ if (only) for (const o of only) if (!CHECKS.includes(o)) { console.error(`unknow
 const want = (n) => !only || only.includes(n);
 
 // thresholds (blueprint)
-const T = { introDoneMs: { classic: 6500, sim: 6500 }, iou: 0.85, aimRad: 0.03, terrainDiff: 0.01 };
+const T = { introDoneMs: { classic: 8000, sim: 8000 }, iou: 0.85, aimRad: 0.03, terrainDiff: 0.01 };
 
 // 28 picks: every place at least twice, with long-haul pairs (Bhubaneswar<->Istanbul, NYC<->Singapore, ...).
 const N = PLACES.length;
@@ -334,6 +334,14 @@ async function checkRoutes({ browser, mode, check, info, data }) {
     const page = await newPage(browser);
     await gotoStage(page, route, mode);
     await page.waitForFunction(() => window.__stage.live.roomK > 0.99, null, { timeout: 8000, polling: 100 }).catch(() => {});
+    if (route.startsWith('/writing/')) { // reading pages hide the stage on purpose, and it must also stop drawing
+      const s = await page.evaluate(() => ({ vis: getComputedStyle(document.querySelector('canvas.stage')).visibility, hold: window.__stage.live.hold }));
+      data[route] = s;
+      check(s.vis === 'hidden' && s.hold === true, `${route}: stage should be hidden and asleep (${JSON.stringify(s)})`);
+      info(`${route}: stage hidden and asleep`);
+      await page.context().close();
+      continue;
+    }
     await sleep(1200);
     await page.addStyleTag({ content: ONLY_CANVAS });
     await sleep(300);

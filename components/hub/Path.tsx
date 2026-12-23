@@ -6,6 +6,7 @@ import { threadAttr } from '@/lib/threads';
 import { flyTo } from '@/components/stage/bridge';
 import { ThreadBar } from './ThreadBar';
 import { PathLedger } from './PathLedger';
+import './path.css';
 
 type View = 'journey' | 'ledger';
 

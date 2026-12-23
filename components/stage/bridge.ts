@@ -14,9 +14,10 @@ export type RoomShape = 2 | 3 | 4;
 export type WorkPaletteId = 'apex' | 'ember';
 /**
  * The opening sequence on the first hub visit of a session (components/chrome/Intro.tsx).
- * off: never played. wait: the overlay is up, waiting for the stage. gather: stars drift. hold: they fall
- * into one point. fly: it bursts into the white page and the dots fly home. land: a third of them sit on the
- * heading's letters and the DOM heading fades in under them. settle: they let go and the page rises in.
+ * off: never played. wait: the overlay is up, waiting for the stage. gather: the flight through the stars.
+ * hold: the dots link up into the network. fly: light opens from its centre and a third of the dots cross to
+ * the heading. land: they sit on its letters and the DOM heading fades in under them. settle: they let go
+ * and the page rises in.
  * done: finished or skipped. fallback: no stage in time, the overlay just fades.
  */
 export type IntroPhase = 'off' | 'wait' | 'gather' | 'hold' | 'fly' | 'land' | 'settle' | 'done' | 'fallback';
@@ -65,7 +66,7 @@ export const live = {
   ndcX: 9,
   ndcY: 9,
   /** The shape the hero holds (components/hub/Glimpses.tsx) and the one the Side section holds. */
-  heroForm: 'portrait' as FormId,
+  heroForm: 'network' as FormId,
   sideForm: 'waves' as FormId,
   /** Selected project terrain, -1 for none. */
   proj: -1,
@@ -94,6 +95,8 @@ export const live = {
   /** 0..1 how much of the current section is on screen on narrow layouts. */
   seen: 1,
   wide: true,
+  /** A side quest is open: it draws on its own canvas, so the stage sleeps. */
+  hold: false,
   reduced: false,
   thread: 'all' as ThreadFilter,
   /** Set by the stage when WebGL is running. */
