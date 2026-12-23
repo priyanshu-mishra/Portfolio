@@ -19,7 +19,7 @@ Ordered by how much they would add for the effort. None is started.
 
 8. **A decision log per project.** One choice, what was rejected and what it cost. Aegis: credit already has four written decisions to draw on.
 9. **More true city models.** Mumbai and a fuller Abu Dhabi, once building heights are available.
-10. **Sound as a second reading.** Play the 1,741 days in a minute, with each breach as a note, so clustering can be heard.
+10. **Rooms that lend to each other.** Send an Offbeat groove to Sympathetic's strings, or hang a Darkroom print on the contact sheet. (The old idea here, hearing the 1,741 days, is now The record.)
 11. **A printable version.** One clean page per project for people who read on paper or with a screen reader.
 
 ## Before launch

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { RoomIntent } from '@/components/room/RoomIntent';
 import { Sidenote } from '@/components/mdx/Sidenote';
@@ -30,7 +31,19 @@ export default function Colophon() {
         <h2>One body</h2>
         <p>
           Everything that moves is one WebGL particle system, mounted once for the whole visit. It uses between 26,000 and 262,000 points, depending on what your graphics chip can hold.
-          The same points become a portrait, a globe, six project scenes, six toys and a line. Inside most of the scenes stands a solid object, built from the same data as the points around it.<Sidenote>Pages never touch three.js. They write small scene intents to a shared bridge; the frame loop reads them, so nothing re-renders at 60 fps.</Sidenote>
+          The same points become a network, a portrait, a globe, six project scenes, six toys and a line. Inside most of the scenes stands a solid object, built from the same data as the points around it.<Sidenote>Pages never touch three.js. They write small scene intents to a shared bridge; the frame loop reads them, so nothing re-renders at 60 fps.</Sidenote>
+        </p>
+
+        <h2>The map in the opening</h2>
+        <p>
+          The network on the first screen is the site itself. Each named node is a project, place, toy or room, and each link is a thread they share.
+          A check compares it with the project files, so it cannot fall behind them.
+        </p>
+
+        <h2>Eight side quests</h2>
+        <p>
+          Each room under <Link href="/side">side quests</Link> is its own small program with its own type and colours, loaded only when you open it. The particles sleep while one is open.
+          The strings, the drum machine and the record are synthesised in your browser. Small rules runs on WebGPU where the browser has it, and on the processor where it does not.
         </p>
 
         <h2>The coastline</h2>
@@ -59,7 +72,7 @@ export default function Colophon() {
 
         <h2>Instruments, sound and accessibility</h2>
         <p>
-          The relief in the opening portrait comes from a depth map computed once with Depth Anything V2 Small; no depth model ships to visitors.
+          The relief in the portrait comes from a depth map computed once with Depth Anything V2 Small; no depth model ships to visitors.
           Press <code>Shift+R</code> to mark the figures that come from a source, or <code>Shift+S</code> to stress-test the page.
           The drum machine in the playground is synthesised in your browser, with no samples.
           The Web Audio soundscape stays off until you switch it on in the header or palette; Android devices use the Vibration API on key triggers, while iOS Safari exposes no web haptics.
@@ -69,7 +82,7 @@ export default function Colophon() {
         <h2>Credits</h2>
         <p>
           Coastlines: Natural Earth, public domain. The Aegis: risk chart uses the study’s own published series, MIT licence.
-          Built with Next.js, React, three.js, GSAP and cmdk.
+          Built with Next.js, React, three.js, GSAP, cmdk and vgpu. City models: © OpenStreetMap contributors, ODbL.
         </p>
       </div></article>
     </main>

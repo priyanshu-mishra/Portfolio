@@ -51,8 +51,9 @@
 
 ## Side Quests & Links
 
-- **Playground** (`/side`): six interactive toys for music, jiu-jitsu (blue belt), photography, teaching, reading and interfaces; public reading room (https://priyanshum.notion.site/Priyanshu-Mishra-s-Reading-Room-e42e8da3e9cf4a4c83a5a6da99c96625); leads a 30-person AI safety cohort at Lens Academy.
-- **Writing**: `/writing` and `/writing/what-a-99-var-promises`
+- **Side quests** (`/side`): eight finished rooms: a sympathetic string instrument (`/side/sympathetic`), a groovebox about microtiming (`/side/offbeat`), 1,741 days of Aegis data as a playable vinyl record (`/side/the-record`), a darkroom simulator (`/side/darkroom`), jiu-jitsu as a graph game (`/side/position`), a reward-hacking lab with live Q-learning (`/side/careful`), a particle-life simulation (`/side/small-rules`) and a library of every possible page (`/side/every-book`).
+- **Playground** (also on `/side`): six interactive toys for music, jiu-jitsu (blue belt), photography, teaching, reading and interfaces; public reading room (https://priyanshum.notion.site/Priyanshu-Mishra-s-Reading-Room-e42e8da3e9cf4a4c83a5a6da99c96625); leads a 30-person AI safety cohort at Lens Academy.
+- **Writing**: `/writing`, `/writing/what-a-99-var-promises`, and an RSS feed at `/feed.xml`
 - **Now log**: `/now`
 - **Colophon**: `/colophon`
 - **Stage trailer**: `/trailer.mp4` (30 s silent build-time capture of the live WebGL stage via Playwright and ffmpeg)

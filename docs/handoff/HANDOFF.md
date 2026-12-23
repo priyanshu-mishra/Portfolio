@@ -1,12 +1,13 @@
 # Handoff
 
-Written 22 December 2026, on branch `the-record`. For any coding agent (Claude, Gemini or other) or a human. It replaces the 14 December handoff, kept in `archive/` for history.
+Written 22 December 2026, updated 23 December, on branch `the-record`. For any coding agent (Claude, Gemini or other) or a human. It replaces the 14 December handoff, kept in `archive/` for history.
 
 ## Where things stand
 
 - All work is local on `the-record`. Nothing is pushed. `main` is also ahead of GitHub. The repo is public, so commit nothing private.
 - The five sections and the six project rooms are rebuilt. `BUILD_LOG.md` has one entry per step: what changed, why, what was removed and how it was checked.
-- The spec is `docs/specs/2026-12-22-the-record.md`. Static prototypes are in `prototypes/the-record/`.
+- 23 December: a new opening, a network hero, a globe that answers the pointer, project previews, eight side-quest rooms and a blog (log entries 7 to 10). Direction: `docs/CREATIVE_DIRECTION.md`.
+- The spec for the 22 December build is `docs/specs/2026-12-22-the-record.md`. Static prototypes are in `prototypes/the-record/`.
 
 ## What the owner asked for (22 December 2026, summarised)
 
@@ -40,6 +41,11 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 | Camera and object placement (`POSE`, `WORK_POSE`, `ROOM_SHOT`) | `components/stage/camera.ts` |
 | Particle colours per section, project and toy | `components/stage/worlds.ts` |
 | Particle shapes | `components/stage/forms.ts`, `form-data.ts` |
+| The hero's graph | `content/network.ts` (data), `components/stage/network.ts` (drawing), `components/hub/NetworkMap.tsx` (links) |
+| Globe surface and how it answers the hand | `components/stage/globe-surface.ts`, `globe.ts` |
+| Side-quest rooms | `content/rooms.ts` (list), `components/rooms/<slug>/`, `components/side/Shelf.tsx` (the way in) |
+| Project previews | `components/hub/preview/`, recorded by `scripts/record-previews.mjs` |
+| Writing | `content/writing/`, `components/writing/`; start from `docs/writing/BLOG_PROMPT.md` |
 | Solid objects | `work-models.ts` (projects), `toys.ts` (playground), `city-model.ts` (cities) |
 | Project controls | `components/stage/WorkDeck.tsx` |
 | Playground controls and drum machine | `components/side/` |
@@ -51,20 +57,22 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 - **React Compiler.** It caches reads of module objects. A component that renders `live.something` directly never repaints. Copy the value into `useState` and update that. This broke every project readout until 22 December.
 - **Stale CSS in development.** After a scripted edit to `globals.css`, append a newline to force a rebuild.
 - **Colour specificity.** Page colours double an attribute selector (`body[data-proj][data-proj="1"]`) to beat the section colours.
+- **Two copies of the project list.** `content/network.ts` repeats titles and threads because client code cannot import `lib/content`. `npm run check:network` fails if they drift.
+- **A new side quest** needs a row in `content/rooms.ts`, a loader in `RoomShell.tsx`, a drawing in `Shelf.tsx` and a cut title font in `public/fonts/spines/`.
 - **One dev server per folder.** Stop it before `npm run build`.
 
 ## Drafts
 
 Placeholder writing shows in development and is left out of production builds (`lib/drafts.ts`). Set `NEXT_PUBLIC_SHOW_DRAFTS=1` to include it.
 
-- Three notes in `content/writing/` with `draft: true`. Their facts come from the project pages. The wording is not the owner's yet. Set `draft: false` to publish.
+- Six notes in `content/writing/` with `draft: true`; three are the researched posts of 23 December, with `OWNER` comments to answer. Their facts come from the project pages. The wording is not the owner's yet. Set `draft: false` to publish.
 - One `draft` line per toy in `content/side.ts`, each naming what belongs there.
 
 ## Checks before a commit
 
 ```bash
 npx tsc --noEmit && npx eslint . && npm run check-glsl
-npm run check:camera && npm run check:var && npm run check:now
+npm run check:camera && npm run check:var && npm run check:now && npm run check:network
 npm run qa:stage -- --gpu --engine=sim --only=routes,terrain,console
 npm run qa:stage -- --gpu --engine=sim --only=overflow,reduced,fallback,pin,pickhold
 npm run qa:stage -- --gpu --engine=sim --only=aim --vp=desktop   # about 110 s, allow 200
@@ -79,7 +87,9 @@ Not tested so far: real phones, Safari, Firefox and screen readers.
 
 ## Waiting on the owner
 
-- Edit or replace the drafts.
+- Edit or replace the drafts, and answer the `OWNER` comments in the three researched posts.
+- Look over the moves in Position (`components/rooms/position/graph.ts`). They were written from general knowledge, not checked by someone who trains.
+- Listen to Sympathetic, Offbeat and The record. Levels were measured, but nobody has heard them.
 - `public/cv.pdf`. The CV link appears on its own once the file exists.
 - One or more tracks in `public/audio/`, and photographs in `public/photos/`. The contact sheet appears on its own; a track still needs a player.
 - The "what next" sentence.

@@ -74,3 +74,48 @@ All in `prototypes/the-record/`, static, served with the `specimen` entry in `.c
 - **Contrast**: the five fixed toy schemes measure 4.6:1 or better. Interfaces changes colour with the visitor's slider and was not measured.
 - **Film**: the 30-second film was recorded again from the new design.
 - **Not tested**: real phones, Safari, Firefox, screen readers.
+
+## 7. The cosmos, the network and the living globe (23 December 2026)
+
+Direction: `docs/CREATIVE_DIRECTION.md`. Built by one lead and five Sonnet agents, each owning separate folders.
+
+- **Opening**: a flight, not an explosion. Stars hold real positions in a tunnel and pass the camera; a spiral galaxy grows ahead; its dots gather, link into a network, and light opens from the centre node to the white page. About 7.5 s, and any click, key or scroll skips it. The first stars are drawn by a small inline canvas before the main code loads. The old opening multiplied each star's position by its own depth, so nothing ever moved on screen.
+- **Hero**: the first glimpse is a graph of everything on the site (`content/network.ts`): threads, projects, places, toys and rooms. Every named node is a link. Pointing at one lights its links. Names are placed by rank and never overlap. The portrait is a faint ghost far behind it, and the last glimpse.
+- **Globe**: land under the pointer rises and warms, the map grid shows around the hand, dragging has momentum (touch too: sideways turns, upright scrolls), a click sends a ring across the land, and pointing at a pin draws the flight there with its distance. City models are 30% smaller.
+- **Classic engine**: could not hold any form, so the network drew over a sphere. It now carries the network positions as an attribute.
+- **Fixed on the way**: network names stayed on screen over the globe with reduced motion; the pin label ran off the right edge; the cursor's ripple could get a negative radius.
+- **Test change**: the intro limit went from 6.5 s to 8 s on purpose, with the longer sequence.
+
+## 8. Eight side quests
+
+One folder each in `components/rooms/`, listed in `content/rooms.ts`, served at `/side/<slug>`. Every room is its own chunk; the shared stage sleeps while one is open (`live.hold`). `check.mts` in a folder tests that room's logic.
+
+| Room | What it is |
+| --- | --- |
+| Sympathetic | Seven played strings and thirteen that answer, by exact ratio. Physical modelling in an AudioWorklet. |
+| Offbeat | A sixteen-step groovebox where timing is drawn in milliseconds. WAV export. |
+| The record | Aegis's 1,741 days as a groove. The wiggle is the return, the spacing is the limit, a nick is a breach. |
+| Darkroom | Compose, expose, develop, dodge and burn. |
+| Position | Jiu-jitsu as a graph of 17 positions and 61 moves, with drawn figures and seeded rounds. |
+| Careful what you ask for | Five grid worlds with real Q-learning. The obvious reward trains the loophole. |
+| Small rules | Particle life, on WebGPU where the browser has it. |
+| Every book | A library of every possible page, by exact arithmetic. |
+
+- **The shelf** (`components/side/Shelf.tsx`): eight spines, each in its room's paper and type. Title fonts are cut to the letters of the title (`public/fonts/spines/`).
+
+## 9. Writing
+
+- Posts have sources, two-way citations, a contents list, computed figures and thread filters. `/feed.xml` carries published posts.
+- Three drafts, visible in development only. `docs/writing/`: the decision to keep the site as home and use Substack for excerpts, the prompt for new posts, topic ideas and a claim ledger per draft.
+- `what-a-99-var-promises` now says its capital multipliers are the 1996 ones and gives the current range.
+
+## 10. Projects, final checks (23 December 2026)
+
+- **See-through rooms**: the opaque sheet over a project's scene is gone. Text sits in one column on a soft shade that hugs each run (`Shade.tsx`, `room.css`). Worst text contrast measured over the moving scenes: 5.18:1 (six scroll depths per room, so a sample).
+- **Previews**: pointing at a project with a live demo shows a recording of the real site; touch screens get a poster that plays on tap; "Try it here" opens the live demo inside the room. Nothing loads from github.io before that press. Recorded by `scripts/record-previews.mjs`. Naval telemetry, data-centre finance and Kodu have no live demo, so they show their scene and no card.
+- **Writing pages** hide the stage and now also put it to sleep (`StageRest.tsx`). `qa:stage` routes asserts that; before, it expected particles there.
+- **Speed**: the shelf's drawings are about half the page's elements and were restyled on every colour change. `content-visibility: auto` skips them off screen. Frame work at 1440 px, tier 2, went from p50 4.1 / p90 9.3 ms to 2.0 / 7.1 ms. That is still above the 22 December figures (p90 up to 5.0 ms). Graphics time 1.7 to 2.9 ms. Apple M4 Pro, other programs running.
+- **Film**: recorded again, and it now shows the new opening and the shelf.
+- **Passed**: types, lint, 74 `smoothstep` calls, camera, VaR, log, network and writing checks, all eight rooms' own checks, `qa:stage` on both engines (new: all ten checks; classic: all but fallback and pickhold), production build with no drafts in it. All eight rooms can be tabbed through with no trap, no unnamed control and no console error.
+- **Known**: `small-rules/gpu.ts` imports `@vgpu/wgsl`, which comes in through `vgpu` and is not listed in `package.json`.
+- **Not tested**: real phones, Safari, Firefox, screen readers, sound by ear, saved PNG and WAV files.
