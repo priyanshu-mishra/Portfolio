@@ -1,0 +1,99 @@
+/* The writing index and the essay page. Everything is scoped under main.writing. */
+/* reading comes first: the particle stage stays out of the writing pages */
+main.room.writing { padding-top: clamp(130px, 19vh, 190px); }
+body:has(> main.writing) .stage { visibility: hidden; }
+body:has(> main.writing) header.bar { background: linear-gradient(to bottom, var(--bg) 82%, transparent); }
+main.room.writing ~ .hud { display: none; }
+.writing h1 { font: 400 clamp(46px, 6.4vw, 92px)/.98 var(--serif); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.writing .dateline { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 14px 0 0; font: 400 13px/1.6 var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.writing .dateline b { font-weight: 500; color: var(--acc2); }
+.writing .dateline a { color: var(--fg); text-underline-offset: 3px; }
+
+/* ── index ── */
+.writing .index-page { width: min(100%, 860px); margin: 0 auto; position: relative; }
+.writing .thread-target { position: absolute; top: 0; scroll-margin-top: 50vh; }
+.writing .filter { display: flex; flex-wrap: wrap; gap: 0 26px; margin: 34px 0 0; border-bottom: 1px solid var(--line); }
+.writing .filter a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -1px; font-size: 15px; color: var(--dim); text-decoration: none; border-bottom: 2px solid transparent; }
+.writing .filter a:hover { color: var(--fg); }
+.writing .list { list-style: none; margin: 0; padding: 0; }
+.writing .item { padding: 30px 0 32px; border-bottom: 1px solid var(--line); }
+.writing .item h2 { font: 400 clamp(28px, 2.8vw, 38px)/1.08 var(--serif); margin: 0; text-wrap: balance; }
+.writing .item h2 a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .25s var(--ease); }
+.writing .item h2 a:hover, .writing .item h2 a:focus-visible { background-size: 100% 1px; }
+.writing .item > p:not(.dateline) { margin: 10px 0 0; max-width: 34em; }
+.writing .lead { padding: 44px 0 48px; }
+.writing .lead h2 { font-size: clamp(40px, 5.2vw, 70px); line-height: 1; max-width: 13em; }
+.writing .lead > p:not(.dateline) { font-size: clamp(18px, 1.6vw, 21px); margin-top: 18px; }
+.writing .follow { margin: 28px 0 0; font-size: 15px; } .writing .follow a { display: inline-flex; align-items: center; min-height: 44px; }
+.writing:has(#risk:target) .item:not([data-threads~="risk"]),
+.writing:has(#networks:target) .item:not([data-threads~="networks"]),
+.writing:has(#realtime:target) .item:not([data-threads~="realtime"]),
+.writing:has(#interfaces:target) .item:not([data-threads~="interfaces"]) { display: none; }
+.writing .none { display: none; }
+.writing:has(#risk:target) .none[data-t="risk"] { display: block; }
+.writing:has(#networks:target) .none[data-t="networks"] { display: block; }
+.writing:has(#realtime:target) .none[data-t="realtime"] { display: block; }
+.writing:has(#interfaces:target) .none[data-t="interfaces"] { display: block; }
+.writing:has(#risk:target) .filter a[data-t="risk"],
+.writing:has(#networks:target) .filter a[data-t="networks"],
+.writing:has(#realtime:target) .filter a[data-t="realtime"],
+.writing:has(#interfaces:target) .filter a[data-t="interfaces"],
+.writing:not(:has(.thread-target:not(#all):target)) .filter a[data-t="all"] { color: var(--fg); border-bottom-color: var(--acc2); }
+
+/* ── essay ── */
+.writing .essay.tufte { --measure: 32em; --side: 230px; --gap: 44px; container: tufte / inline-size; width: min(100%, var(--measure)); margin: 0 auto; font-size: 18px; line-height: 1.62; }
+.writing .essay .flow > *, .writing .essay .flow section > * { max-width: var(--measure); }
+.writing .essay-head { margin-bottom: 56px; }
+.writing .essay-head h1 { font-size: clamp(42px, 5.4vw, 76px); line-height: 1.01; }
+.writing .standfirst { font: italic 400 clamp(22px, 2.2vw, 27px)/1.32 var(--serif); margin: 22px 0 0; text-wrap: pretty; }
+.writing .draft-note { margin: 0 0 18px; font: 500 13px/1.5 var(--mono); color: var(--acc2); }
+.writing .essay .flow p { text-wrap: pretty; hanging-punctuation: first; }
+.writing .essay h2 { position: relative; scroll-margin-top: 96px; font: 400 32px/1.1 var(--serif); margin: 2.2em 0 .6em; padding: 0; border: 0; }
+.writing .anchor { margin-left: .3em; font: 400 16px var(--mono); color: var(--dim); text-decoration: none; opacity: 0; }
+.writing h2:hover .anchor, .writing .anchor:focus-visible { opacity: 1; }
+.writing .toc { margin: 0 0 48px; border-block: 1px solid var(--line); padding: 10px 0; font-size: 14px; line-height: 1.35; }
+.writing .toc ol { list-style: none; margin: 0; padding: 0; }
+.writing .toc li { margin: 0; }
+.writing .toc a { display: block; padding: 8px 0; color: var(--dim); text-decoration: none; }
+.writing .toc a:hover { color: var(--fg); }
+.writing .cite { font: 400 11px/0 var(--mono); margin-left: 1px; }
+.writing .cite a { color: var(--acc2); text-decoration: none; padding: 4px 2px; scroll-margin-top: 30vh; }
+.writing .plate { margin: 2.4em 0; }
+.writing .plate svg { display: block; width: 100%; max-width: 480px; height: auto; overflow: visible; }
+.writing .plate svg text { font: 400 11.5px var(--mono); fill: var(--fg); }
+.writing .plate figcaption { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--dim); }
+.writing .sources { margin-top: 4em; }
+.writing .sources ol { padding-left: 1.6em; font-size: 15px; line-height: 1.5; }
+.writing .sources li { scroll-margin-top: 30vh; padding-left: 4px; overflow-wrap: anywhere; }
+.writing .sources li:target, .writing .cite a:target { background: color-mix(in srgb, var(--acc2) 12%, transparent); }
+.writing .back-ref { display: inline-block; padding: 0 5px; font: 400 13px var(--mono); text-decoration: none; color: var(--acc2); }
+.writing .cite-this { margin-top: 3em; font-size: 15px; }
+.writing .cite-this h2 { font-size: 26px; margin: 0 0 .4em; }
+.writing .cite-this p { overflow-wrap: anywhere; }
+.writing .cite-this button { min-height: 44px; padding: 0 18px; margin-right: 14px; font: inherit; color: var(--fg); background: none; border: 1px solid var(--fg); border-radius: 2px; cursor: pointer; }
+.writing .cite-this button:active { transform: scale(.98); }
+.writing .next { display: grid; margin-top: 4em; border-top: 1px solid var(--line); }
+.writing .next a { display: grid; grid-template-columns: 6.5em 1fr; gap: 12px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font: 400 22px/1.2 var(--serif); text-decoration: none; }
+.writing .next span { font: 400 13px var(--mono); color: var(--dim); }
+
+/* room for margin notes, then for a contents rail as well */
+@media (min-width: 1000px) {
+  .writing .essay.tufte { width: calc(var(--measure) + var(--gap) + var(--side)); }
+  .writing .essay > .essay-head, .writing .essay > .toc, .writing .essay > .flow { max-width: var(--measure); }
+  .writing .essay .sidenote { float: right; clear: right; width: var(--side); margin: .3em calc(-1 * (var(--side) + var(--gap))) 1em 0; padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (min-width: 1320px) {
+  /* the rail hangs left of the text, so the header above keeps the full width of the column */
+  .writing .essay.tufte { container-type: normal; }
+  .writing .essay > .toc { float: left; position: sticky; top: 110px; width: 190px; margin-left: -230px; }
+}
+
+/* reading progress: driven by scroll position in CSS; browsers without it show nothing */
+.writing .progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .writing .progress { display: block; position: fixed; z-index: 7; left: 0; top: 0; width: 100%; height: 2px; background: var(--acc2); transform-origin: left; animation: read linear both; animation-timeline: scroll(root); }
+}
+@keyframes read { from { transform: scaleX(0); } }
+:root[data-motion="reduce"] .writing .item h2 a { transition: none; }
+@media (prefers-reduced-motion: reduce) { .writing .item h2 a { transition: none; } }
+@media print { .writing .progress, .writing .toc, .writing .next, .writing .cite-this button { display: none; } }

@@ -5,6 +5,9 @@ date: 2026-12-01
 summary: One sentence that says what the note argues.
 threads: [risk]        # any of: risk, networks, realtime, interfaces
 draft: true            # drafts show on /writing in development only; set to false to publish
+# updated: 2026-12-10  # optional
+# sources:             # optional, numbered in this order; cite with <Cite id="x" />
+#   - { id: x, author: Name, year: 2026, title: 'Title', url: 'https://...' }
 ---
 
 The body is MDX. Paragraphs, `## headings`, links and the room components work here:
@@ -14,3 +17,5 @@ A claim that needs a source.<Sidenote>The source, or the caveat, sits in the mar
 <Figure caption="What the figure shows, and where its numbers come from.">
   ...
 </Figure>
+
+Full guidance: docs/writing/BLOG_PROMPT.md.

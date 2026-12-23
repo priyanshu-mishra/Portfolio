@@ -13,7 +13,9 @@ export const getProject = (slug: string) => allProjects.find((p) => p.slug === s
 export const publishedNotes = (): Note[] => allNotes.filter((n) => !n.draft).sort((a, b) => b.date.localeCompare(a.date));
 /** Placeholder notes, listed on /writing and labelled there. Empty in a production build. */
 export const draftNotes = (): Note[] => (SHOW_DRAFTS ? allNotes.filter((n) => n.draft).sort((a, b) => b.date.localeCompare(a.date)) : []);
-export const getNote = (slug: string) => [...publishedNotes(), ...draftNotes()].find((n) => n.slug === slug);
+/** Everything a reader can open here: published notes, plus drafts outside production. Newest first. */
+export const visibleNotes = (): Note[] => [...publishedNotes(), ...draftNotes()].sort((a, b) => b.date.localeCompare(a.date));
+export const getNote = (slug: string) => visibleNotes().find((n) => n.slug === slug);
 
 export const threadLabel = (id: ThreadId) => THREADS.find((t) => t.id === id)?.label ?? id;
 

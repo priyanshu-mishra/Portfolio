@@ -1,0 +1,89 @@
+---
+title: 'From 4:15 to 97.5: the history of one number'
+date: 2026-12-23
+summary: Value at risk began as one line in an afternoon report, became the basis of bank capital, and was then replaced for that job, though not for testing.
+threads: [risk]
+draft: true
+sources:
+  - { id: holton, author: Glyn A. Holton, year: 2002, title: 'History of Value-at-Risk: 1922–1998 (working paper)', url: 'https://econwpa.ub.uni-muenchen.de/econ-wp/mhet/papers/0207/0207001.pdf' }
+  - { id: riskmetrics, author: J.P. Morgan and Reuters, year: 1996, title: 'RiskMetrics Technical Document, fourth edition', url: 'https://hpirotte.ulb.be/library/PROVIDERS,%20REPORTS%20&%20TECHNIQUES/RiskMetrics/RiskMetrics%20before%202006/RiskMetrics_-_Technical_Document.PDF' }
+  - { id: amendment, author: Basle Committee on Banking Supervision, year: 1996, title: 'Amendment to the Capital Accord to incorporate market risks', url: 'https://www.bis.org/publications/199601-standards-amendment-capital-accord-incorporate-market-risks.pdf' }
+  - { id: backtesting, author: Basle Committee on Banking Supervision, year: 1996, title: 'Supervisory framework for the use of backtesting in conjunction with the internal models approach', url: 'https://www.bis.org/publications/199601-standards-supervisory-framework-use-backtesting-conjunction-internal-models-approach-market-risk-capital.pdf' }
+  - { id: cp1, author: Basel Committee on Banking Supervision, year: 2012, title: 'Fundamental review of the trading book (consultative document)', url: 'https://www.bis.org/publications/201205-consultation-fundamental-review-trading-book.pdf' }
+  - { id: cp2, author: Basel Committee on Banking Supervision, year: 2013, title: 'Fundamental review of the trading book: a revised market risk framework (second consultative document)', url: 'https://www.bis.org/publications/201310-consultation-fundamental-review-trading-book.pdf' }
+  - { id: mar, author: Basel Committee on Banking Supervision, year: 2023, title: 'Basel Framework, MAR: calculation of RWA for market risk', url: 'https://www.bis.org/committees/bcbs/basel-framework/MAR/standard.pdf' }
+  - { id: eu, author: European Commission, year: 2025, title: 'Commission proposes to postpone by one additional year the market risk prudential requirements under Basel III', url: 'https://finance.ec.europa.eu/news/commission-proposes-postpone-one-additional-year-market-risk-prudential-requirements-under-basel-iii-2025-06-12_en' }
+  - { id: pra, author: Bank of England, Prudential Regulation Authority, year: 2026, title: 'PS1/26: implementation of the Basel 3.1 final rules', url: 'https://www.bankofengland.co.uk/prudential-regulation/publication/2026/january/implementation-of-the-basel-3-1-final-rules-policy-statement' }
+  - { id: gneiting, author: Tilmann Gneiting, year: 2011, title: 'Making and evaluating point forecasts', url: 'https://arxiv.org/abs/0912.0902' }
+  - { id: fzg, author: 'Tobias Fissler, Johanna Ziegel and Tilmann Gneiting', year: 2015, title: 'Expected shortfall is jointly elicitable with value at risk: implications for backtesting', url: 'https://arxiv.org/abs/1507.00244' }
+---
+
+Value at risk (VaR)<Sidenote>A loss limit with a probability attached. A one-day 99% VaR is the loss that a model expects to be exceeded on 1 day in 100. A day that exceeds it is called an exception, or a breach.</Sidenote> is one number that stands for a whole book of positions. Its history is short and well documented, and the number has not meant the same thing for long. The confidence level, the holding period and the job it does have all changed.
+
+{/* OWNER: if you have met VaR in coursework or work, one or two true sentences on where could go here. Do not add them otherwise. */}
+
+## A report for a 4:15 meeting
+
+According to Glyn Holton’s history of the measure, J.P. Morgan built a firm-wide VaR system in the late 1980s. It modelled several hundred risk factors. Trading units sent in their exposures by e-mail, the exposures were added up, and the standard deviation of the whole portfolio was worked out from a table of how the factors moved together. One of the measures in use was a one-day 95% VaR in dollars, assuming that portfolio value was normally distributed.<Cite id="holton" />
+
+The change inside the bank was that a set of limits on the notional size of positions gave way to limits on VaR. From 1990, VaR figures were put beside profit and loss in a report for the Treasury meeting held each day at 4:15 in New York. The report, with the Treasury group’s comments, went on to the chairman, Dennis Weatherstone.<Cite id="holton" />
+
+Weatherstone also matters for a second reason. In 1992 he was asked to lead a study of derivatives practice for the Group of Thirty. The report, published in July 1993, recommended that dealers mark their books to market daily and assess their risk with both VaR and stress tests. Holton suggests it may be the first published document to use the term.<Cite id="holton" />
+
+## A method given away
+
+The step from one bank’s report to an industry’s habit came out of a client conference. Till Guldimann, one of the architects of the measure, showed the system at J.P. Morgan’s research conference in 1993. Clients asked whether they could buy it. The bank was not a software firm, so it published the method and the data instead and encouraged vendors to build the software. RiskMetrics appeared in October 1994, with a technical document and a daily updated covariance matrix, both free.<Cite id="holton" /><Cite id="riskmetrics" />
+
+The published version quoted risk as 1.65 standard deviations, which under a normal curve leaves a 5% chance of a larger loss. Its authors were plain that 5% was a choice, and that institutions chose differently.<Cite id="riskmetrics" /> Holton’s verdict is that most of RiskMetrics described practice that already existed, and that its real contribution was publicity.<Cite id="holton" />
+
+## The number becomes capital
+
+The Basle Committee (the spelling it then used) had proposed capital rules for market risk in 1993 that did not let banks use their own models. Banks objected that many of them already had better ones. A revised proposal in April 1995 allowed internal models, and the amendment was adopted in January 1996.<Cite id="holton" />
+
+The amendment kept the idea and changed the settings. VaR for capital was to be computed daily at a 99th percentile, one-tailed, for a holding period of ten trading days, from at least a year of data. A one-day figure could be stretched to ten days by multiplying by the square root of ten. The charge was the higher of yesterday’s VaR and the average of the last sixty days times a multiplier of at least 3.<Cite id="amendment" />
+
+Those settings are a long way from the afternoon report. If losses were normal and independent from day to day, a ten-day 99% figure would be about 4.5 times a one-day 95% figure: 2.33 standard deviations times the square root of ten, against 1.65. With the multiplier of 3, the capital number would be more than 13 times the figure in the report. That is arithmetic on an assumption, not a claim about any bank, and it takes the sixty-day average to equal the day’s figure.
+
+## The traffic light
+
+A bank that computes its own capital has a reason to compute it low. So the multiplier got a second part, a plus factor between 0 and 1 that depended on how the model had done. The test was deliberately simple: count, every quarter, the days in the last twelve months (about 250) on which the loss exceeded the one-day 99% VaR.<Cite id="amendment" /><Cite id="backtesting" />
+
+Up to four exceptions was the green zone, with no penalty. Five to nine was yellow, with a plus factor rising from 0.40 to 0.85. Ten or more was red, with the full 1.00. The yellow zone starts where an accurate model would produce that count or fewer at least 95% of the time, and the red zone where it would do so at least 99.99% of the time.<Cite id="backtesting" />
+
+<BaselZones />
+
+The Committee did not pretend that this was a sharp test. Its own paper says such tests are “limited in their power to distinguish an accurate model from an inaccurate model”.<Cite id="backtesting" /> The figure shows the problem. A model that is right lands outside the green zone about 1 time in 9. A model that covers only 97% of days, and so breaches three times as often as promised, still lands inside it about 1 time in 8. No single cut-off fixes both errors, which is why there are three zones and room for judgement in the middle one.<Cite id="backtesting" />
+
+Counting is also all that the light does. The zone says nothing about whether the breaches came together or how large they were, though the Committee told supervisors to weigh size as well.<Cite id="backtesting" /> There are sharper tests, and I run two of them on my own VaR study in [what a 99% VaR promises](/writing/what-a-99-var-promises).
+
+## Why the Committee left VaR for capital
+
+After the financial crisis the Committee reviewed the whole market risk framework. Its first consultation, in 2012, named a flaw in the measure itself: VaR does not capture “tail risk”. It says where the worst 1% begins and nothing about how bad it is inside. The proposed replacement was expected shortfall (ES):<Sidenote>Expected shortfall is the average loss on the days when the loss is beyond a chosen percentile. It is also called conditional VaR.</Sidenote> the expected size of the losses beyond the threshold.<Cite id="cp1" />
+
+In 2013 the Committee settled on a 97.5% ES. It argued that this gives a “broadly similar level of risk capture” to the 99% VaR, with steadier model output that often depends less on extreme single observations.<Cite id="cp2" /> That is right for a normal curve, where the two numbers are almost equal. It stops being true when the tail is fat, which is the case the change was meant for.
+
+<TailMeasures />
+
+The level was not the only change. The old framework measured risk in current conditions, which left banks short of capital going into the crisis and then raised the charge in the middle of it.<Cite id="cp2" /> Basel 2.5 had patched this by adding a second, stressed VaR. The new rule calibrates ES itself to the most severe twelve months of stress, searching back to at least 2007. It also scales the ten-day base figure up for positions that would take longer to get out of.<Cite id="mar" />
+
+The dates have slipped. The Basel text is in force on paper from 1 January 2023.<Cite id="mar" /> The European Union’s date moved twice, to 1 January 2027.<Cite id="eu" /> In the United Kingdom the internal model approach starts on 1 January 2028.<Cite id="pra" />
+
+## The test stayed behind
+
+Here is the part that is easy to miss. Capital moved to expected shortfall, but the bank-wide backtest still counts exceptions of a one-day 99% VaR. Each trading desk is tested at both 97.5% and 99% VaR, and a desk with more than 12 exceptions at 99%, or 30 at 97.5%, in a year loses the use of its model. The expected counts are about 2.5 and 6. The zones survive, with yellow renamed amber, and the multiplier now runs from 1.50 in green to 2.00 in red.<Cite id="mar" /> The old scale from 3 to 4 belongs to the 1996 rule.
+
+There is a technical reason for keeping the count. A forecast is easy to score if there is a loss function that the true value minimises. VaR, which is a quantile, has one. Expected shortfall on its own does not: it is not “elicitable”.<Cite id="gneiting" /> That does not make it untestable. ES and VaR can be scored jointly, as a pair.<Cite id="fzg" />
+
+## What it means for judging a model today
+
+I draw four things from this history.
+
+First, ask what the number is for. A one-day 95% figure for a management meeting and a stressed 97.5% shortfall for capital answer different questions. Comparing them as levels of the same thing is a mistake.
+
+Second, do not stop at the zone. Green means a count did not reach five. It is consistent with a good model and also with some bad ones. Look at when the breaches fell and how far past the limit they went.
+
+Third, a model that feeds expected shortfall should be judged on the size of the losses beyond the limit as well as on their number. A backtest of the VaR inside it checks where the tail starts. It does not check what is in the tail.
+
+Fourth, keep the sample in view. A year holds about 250 days, and at 99% you expect two or three events. Whatever the test, there is not much evidence in it.
+
+{/* OWNER: if you disagree with any of these four, or would rank them differently, change them. They are written as your view and you have not yet said they are. */}
