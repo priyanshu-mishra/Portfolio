@@ -1,0 +1,41 @@
+[data-slug="what-time"] { --nav-ink: #0c2a20; }
+[data-slug="what-time"] .wt { position: fixed; inset: 0; height: 100svh; overflow: hidden; background: #0c2a20; }
+[data-slug="what-time"] canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+[data-slug="what-time"] canvas:active { cursor: grabbing; }
+[data-slug="what-time"] canvas:focus-visible { outline: 3px solid #c93a14; outline-offset: -3px; }
+[data-slug="what-time"] .wt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the sheet: twelve compartments, each a button */
+[data-slug="what-time"] .wt-sheet { position: absolute; inset: 48px 0 92px; display: grid; margin: 0; padding: 0; list-style: none; }
+[data-slug="what-time"] .wt-sheet li { display: flex; min-width: 0; min-height: 0; }
+[data-slug="what-time"] .wt-sheet button { flex: 1; display: flex; align-items: flex-end; justify-content: center; border: 0; background: none; padding: 0 2px 3px; font: inherit; font-size: 15px; font-weight: 700; color: #bfe3d0; cursor: pointer; }
+[data-slug="what-time"] .wt-sheet button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+[data-slug="what-time"] .wt-sheet button:focus-visible { outline: 3px solid #bfe3d0; outline-offset: -3px; }
+
+[data-slug="what-time"] .wt-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px; pointer-events: none; }
+[data-slug="what-time"] .wt-say { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+[data-slug="what-time"] .wt-say b { font-size: 27px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+[data-slug="what-time"] .wt-say span { font-size: 15px; line-height: 1.25; max-width: 46ch; }
+[data-slug="what-time"] .wt-keys { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; pointer-events: auto; }
+[data-slug="what-time"] .wt-keys button, [data-slug="what-time"] .wt-how button {
+  min-width: 46px; height: 46px; padding: 0 13px; border: 0; border-radius: 6px; background: #0c2a20; color: #bfe3d0;
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #c93a14; transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+[data-slug="what-time"] .wt[data-sheet] .wt-keys button { background: #bfe3d0; color: #0c2a20; }
+[data-slug="what-time"] .wt-keys button:active, [data-slug="what-time"] .wt-how button:active { transform: translateY(4px); box-shadow: 0 0 0 #c93a14; }
+[data-slug="what-time"] .wt-keys button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 #c93a14; }
+[data-slug="what-time"] .wt-keys button:focus-visible, [data-slug="what-time"] .wt-how button:focus-visible { outline: 3px solid #c93a14; outline-offset: 3px; }
+[data-slug="what-time"] .wt-how { position: absolute; right: 20px; bottom: 100px; width: min(420px, calc(100% - 40px)); background: #fbf7ee; color: #0c2a20; border-radius: 8px; padding: 18px; font-size: 16px; line-height: 1.45; box-shadow: 0 14px 40px rgb(0 0 0 / 35%); }
+[data-slug="what-time"] .wt-how p { margin: 0 0 14px; }
+
+@media (max-width: 699px) {
+  [data-slug="what-time"] .wt-sheet { bottom: 168px; }
+  [data-slug="what-time"] .wt-sheet button { font-size: 12px; }
+  [data-slug="what-time"] .wt-bar { height: 168px; flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; padding: 0 12px; }
+  [data-slug="what-time"] .wt-say b { font-size: 22px; }
+  [data-slug="what-time"] .wt-say span { font-size: 14px; }
+  [data-slug="what-time"] .wt-keys { justify-content: flex-start; gap: 6px; }
+  [data-slug="what-time"] .wt-keys button { padding: 0 9px; min-width: 44px; height: 44px; font-size: 14px; }
+  [data-slug="what-time"] .wt-how { bottom: 172px; right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { [data-slug="what-time"] .wt-keys button { transition: none; } }

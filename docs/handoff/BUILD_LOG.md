@@ -119,3 +119,15 @@ One folder each in `components/rooms/`, listed in `content/rooms.ts`, served at 
 - **Passed**: types, lint, 74 `smoothstep` calls, camera, VaR, log, network and writing checks, all eight rooms' own checks, `qa:stage` on both engines (new: all ten checks; classic: all but fallback and pickhold), production build with no drafts in it. All eight rooms can be tabbed through with no trap, no unnamed control and no console error.
 - **Known**: `small-rules/gpu.ts` imports `@vgpu/wgsl`, which comes in through `vgpu` and is not listed in `package.json`.
 - **Not tested**: real phones, Safari, Firefox, screen readers, sound by ear, saved PNG and WAV files.
+
+## 11. Living forms, one thread, sixteen side quests (23 December 2026, later)
+
+Spec: `docs/specs/2026-12-23-living-forms.md`. One lead; the new rooms and Better with Less were built by Sonnet agents, one folder each.
+
+- **Hero aspects**: the still shapes became small simulations. Form textures now hold seeds, and `sim/shaders/motion.ts` turns them into positions every frame. Risk is 1,741 real trading days as sand against a limit you can move; Markets is a flock that panics; Sea is a woodcut wave; Sound a Chladni plate; Mat a throw in stages that you scrub; Light a camera obscura with Frankfurt upside down.
+- **Path**: no globe outline before you reach it. The network's dots wind into the ball, and night rises as a curved horizon tied to the scroll. Every section boundary has its own hour (`horizon.ts`).
+- **Work**: one run-through instead of two. A pinned list, oldest first, on a lit line; the open project follows the scroll, hover shows a scene without opening it. New scenes for Aegis: risk (a vessel whose wall is the limit, thorns where it broke), Apex Arena (the order book as a stadium), Naval telemetry (signal ridges) and the resting state of Aegis: credit.
+- **Better with Less**: new project, room, preview, chart and facts file.
+- **Side quests**: Position (jiu-jitsu) removed. Nine new rooms: Tells, One line, Loud letters, Bank run, Window seat, Marbling, Crease, Slingshot, What time is it.
+- **Removed**: the solid objects for the risk, Apex and naval scenes, and the second list of projects.
+- **Test change**: `qa:stage` terrain now rests on the Work heading before each hover, because the list is pinned and a project opens by scroll.

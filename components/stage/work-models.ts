@@ -8,7 +8,6 @@ import { live, setWorkCtrl, verb } from './bridge';
 import { creditGraph } from './forms';
 import { creditTree, stacks } from './form-data';
 
-const ease = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 // ── one material for every solid: a warm key light, a cool sky and drawn edges ──
 const solidVert = /* glsl */ `
@@ -53,7 +52,6 @@ export function solids(list: Box[], edge = 0.35, geo: THREE.BufferGeometry = new
   mesh.frustumCulled = false; mesh.renderOrder = -4;
   return { mesh, U, list, set, touch() { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }, dispose() { geo.dispose(); (mesh.material as THREE.Material).dispose(); mesh.dispose(); } };
 }
-const flat = (color: string, o: Partial<THREE.MeshBasicMaterialParameters> = {}) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, ...o });
 
 interface Model { root: THREE.Group; update(vis: number, dt: number, t: number, still: boolean): void; dispose(): void }
 const C = (s: string) => new THREE.Color(s);

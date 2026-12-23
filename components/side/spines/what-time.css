@@ -1,0 +1,7 @@
+.what-time-a, .what-time-b { transform-box: fill-box; transform-origin: center; }
+.what-time-sec { transform-origin: 280px 300px; }
+li:is(:hover, :focus-within) .what-time-a { animation: what-time-turn 9s linear infinite; }
+li:is(:hover, :focus-within) .what-time-b { animation: what-time-turn 11s linear infinite reverse; }
+li:is(:hover, :focus-within) .what-time-sec { animation: what-time-turn 6s steps(12) infinite; }
+@keyframes what-time-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { li .what-time-a, li .what-time-b, li .what-time-sec { animation: none !important; } }
