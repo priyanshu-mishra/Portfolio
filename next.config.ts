@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_HAS_CV: existsSync(join(publicDir, 'cv.pdf')) ? '1' : '',
     NEXT_PUBLIC_AUDIO_SRC: audio[0] ? `/audio/${audio[0]}` : '',
   },
+  poweredByHeader: false,
+  async headers() {
+    const keep = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
+    return [
+      { source: '/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+      { source: '/fonts/:path*', headers: keep }, { source: '/cursors/:path*', headers: keep }, { source: '/audio-kits/:path*', headers: keep },
+    ];
+  },
   turbopack: {
     root,
     rules: {

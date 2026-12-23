@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PAGES, READING_ROOM_URL, type ToyId } from '@/content/side';
-import { live, setBeat, setVerb, verb } from '@/components/stage/bridge';
+import { live, setBeat, verb } from '@/components/stage/bridge';
 import { STEPS, TRACKS, createSynth } from './synth';
 
 const Slider = ({ label, value, min, max, step, text, onChange }: { label: string; value: number; min: number; max: number; step: number; text: string; onChange: (v: number) => void }) => (
@@ -32,21 +32,6 @@ function Music() {
       <Slider label="Tempo" min={60} max={150} step={1} value={T.bpm} text={`${T.bpm}`} onChange={(v) => put({ bpm: v })} />
     </>
   );
-}
-
-const WEIGHT = ['The knot holds.', 'Weight goes on. The plan bends.', 'It stops looking like a plan.', 'Now breathe, and find a frame.'];
-function Mat() {
-  const [stage, setStage] = useState(0), held = useRef(false);
-  useEffect(() => {
-    let raf = 0, last = performance.now(), was = 0;
-    const go = (now: number) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; const T = live.toy; T.press = Math.max(0, Math.min(1, T.press + (held.current ? dt / 2.2 : -dt / 0.9)));
-      if (T.press !== was) { was = T.press; setVerb('melt', T.press * 0.55); setStage(T.press < 0.08 ? 0 : T.press < 0.5 ? 1 : T.press < 0.96 ? 2 : 3); } raf = requestAnimationFrame(go); };
-    raf = requestAnimationFrame(go);
-    const up = () => { held.current = false; }; window.addEventListener('pointerup', up); window.addEventListener('blur', up);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointerup', up); window.removeEventListener('blur', up); live.toy.press = 0; setVerb('melt', 0); };
-  }, []);
-  const down = (v: boolean) => { held.current = v; };
-  return <div className="toy-row"><button type="button" className="btn hold" onPointerDown={() => down(true)} onPointerCancel={() => down(false)} onContextMenu={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); down(true); } }} onKeyUp={() => down(false)} onBlur={() => down(false)}>Press and hold</button><p aria-live="polite">{WEIGHT[stage]}</p></div>;
 }
 
 const STOPS = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16];
@@ -103,5 +88,5 @@ function Page() {
   );
 }
 
-const TOY: Record<ToyId, () => React.ReactNode> = { music: Music, 'jiu-jitsu': Mat, photography: Lens, teaching: Table, 'reading-room': Book, interfaces: Page };
+const TOY: Record<ToyId, () => React.ReactNode> = { music: Music, photography: Lens, teaching: Table, 'reading-room': Book, interfaces: Page };
 export function Toy({ id }: { id: ToyId }) { const T = TOY[id]; return <div className="toy"><T /></div>; }

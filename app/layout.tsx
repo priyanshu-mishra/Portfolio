@@ -18,7 +18,7 @@ const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
 const geistMono = Geist_Mono({ weight: ['400', '500'], subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
 
-const homeDescription = 'Engineer and MSc FinTech student at Frankfurt School, building risk engines, market simulators and real-time telemetry.';
+const homeDescription = 'I’m a FinTech master’s student in Frankfurt who learns by building: risk models, a simulated stock market, AI tools, games and instruments.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   applicationName: site.name,
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
-  keywords: ['Priyanshu Mishra', 'risk engineering', 'FinTech', 'Frankfurt School', 'market simulation', 'telemetry'],
+  keywords: ['Priyanshu Mishra', 'AI safety', 'AI', 'risk', 'FinTech', 'Frankfurt School', 'market simulation', 'telemetry'],
   openGraph: {
     type: 'website',
     siteName: site.name,
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: site.name, description: homeDescription },
 };
 
-export const viewport: Viewport = { themeColor: '#EEECE6' };
+export const viewport: Viewport = { themeColor: '#FFFFFF' };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   const projects = projectsInOrder().map((p) => ({ title: p.title, slug: p.slug, index: p.terrainIndex }));

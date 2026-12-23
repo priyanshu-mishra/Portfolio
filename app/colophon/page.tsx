@@ -6,16 +6,16 @@ import { TrailerButton } from '@/components/chrome/TrailerButton';
 import { site } from '@/content/site';
 
 /** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
-const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: engineer and MSc FinTech student at Frankfurt School` };
+const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: builder and MSc FinTech student at Frankfurt School` };
 
 const description = 'How this site is built: one WebGL particle system, a one-bit Natural Earth coastline, MDX content and a static Next.js build.';
 
 export const metadata: Metadata = {
-  title: 'Colophon',
+  title: 'How this is made',
   description,
   alternates: { canonical: '/colophon' },
-  openGraph: { type: 'website', siteName: site.name, locale: 'en_GB', url: '/colophon', title: `Colophon · ${site.name}`, description, images: [shareImage] },
-  twitter: { card: 'summary_large_image', title: `Colophon · ${site.name}`, description, images: [shareImage] },
+  openGraph: { type: 'website', siteName: site.name, locale: 'en_GB', url: '/colophon', title: `How this is made · ${site.name}`, description, images: [shareImage] },
+  twitter: { card: 'summary_large_image', title: `How this is made · ${site.name}`, description, images: [shareImage] },
 };
 
 export default function Colophon() {
@@ -24,14 +24,13 @@ export default function Colophon() {
       <RoomIntent world="about" shape={4} />
       <article className="tufte"><div className="flow">
         <header className="room-head">
-          <p className="mono">Colophon</p>
-          <h1 className="d">How this is built</h1>
+          <h1 className="d">How this site is made</h1>
         </header>
 
         <h2>One body</h2>
         <p>
           Everything that moves is one WebGL particle system, mounted once for the whole visit. It uses between 26,000 and 262,000 points, depending on what your graphics chip can hold.
-          The same points become a network, a portrait, a globe, seven project scenes, six toys and a line. Many of these shapes are never finished: a small program on the graphics chip works out where every point should be in each frame, from the time, your pointer and the project’s own data, and a spring pulls the point there.<Sidenote>Pages never touch three.js. They write small scene intents to a shared bridge; the frame loop reads them, so nothing re-renders at 60 fps.</Sidenote>
+          The same points become a network, a portrait, a globe, eight project scenes, five toys and a line. Many of these shapes are never finished: a small program on the graphics chip works out where every point should be in each frame, from the time, your pointer and the project’s own data, and a spring pulls the point there.<Sidenote>Pages never touch three.js. They write small scene intents to a shared bridge; the frame loop reads them, so nothing re-renders at 60 fps.</Sidenote>
         </p>
 
         <h2>The map in the opening</h2>
@@ -48,7 +47,7 @@ export default function Colophon() {
         <h2>Sixteen side quests</h2>
         <p>
           Each room under <Link href="/side">side quests</Link> is its own small program with its own type and colours, loaded only when you open it. The particles sleep while one is open.
-          The strings, the drum machine, the band in One line and the record are synthesised in your browser. Small rules runs on WebGPU where the browser has it, and on the processor where it does not.
+          Most sounds are made in your browser. One line also plays recorded instruments from open libraries, credited in the room. Small rules runs on WebGPU where the browser has it, and on the processor where it does not.
         </p>
 
         <h2>The coastline</h2>
@@ -73,7 +72,7 @@ export default function Colophon() {
         <p>A return visit shows what changed since your last one. The date is kept in your browser’s localStorage and is never sent anywhere.</p>
 
         <h2>Type</h2>
-        <p>Instrument Serif for display, Archivo on its width axis for Work, Geist for text and Geist Mono for figures and labels.</p>
+        <p>Instrument Serif for display, Archivo on its width axis for Work and Geist for everything you read.</p>
 
         <h2>Instruments, sound and accessibility</h2>
         <p>

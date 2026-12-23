@@ -7,7 +7,7 @@ import { Instrument, type Answer, type StringPlace } from './instrument';
 import { NOTES, TUNINGS, type TuningId } from './model';
 import './room.css';
 
-const face = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], style: ['normal', 'italic'] });
+const face = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], style: ['normal', 'italic'], preload: false });
 const KEYS = ['a', 's', 'd', 'f', 'g', 'h', 'j'];
 
 function fromHash() {

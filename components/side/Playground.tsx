@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { TOYS, type ToyId } from '@/content/side';
 import { live, verb } from '@/components/stage/bridge';
-import { SHOW_DRAFTS } from '@/lib/drafts';
 import { Toy } from './Toy';
 
 /** Reshape the particles and recolour the page for a toy. */
@@ -15,7 +14,7 @@ export function useToy(id: ToyId) {
   useEffect(() => () => { delete document.body.dataset.toy; }, []);
 }
 
-/** The hub's version: six words, one toy at a time. */
+/** The hub's version: five words, one toy at a time. */
 export function Playground() {
   const [id, setId] = useState<ToyId>('music'), t = TOYS.find((x) => x.id === id)!;
   const panel = useRef<HTMLDivElement>(null);
@@ -44,7 +43,7 @@ export function SideRooms({ sheet }: { sheet?: React.ReactNode }) {
     <section key={t.id} id={t.id} className="side-screen" aria-labelledby={`h-${t.id}`} data-on={t.id === id || undefined}>
       <div className="side-copy"><h2 id={`h-${t.id}`}>{t.title}</h2><p className="toy-line">{t.line}</p><p className="toy-how">{t.how}</p>
         <div className="toy-slot">{t.id === id && <Toy id={t.id} />}</div>
-        {SHOW_DRAFTS && <p className="draft"><b>Draft</b> {t.draft}</p>}{t.id === 'photography' && sheet}</div>
+        {t.id === 'photography' && sheet}</div>
     </section>
   ));
 }

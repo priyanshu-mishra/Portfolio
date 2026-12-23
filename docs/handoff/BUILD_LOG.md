@@ -135,3 +135,25 @@ Spec: `docs/specs/2026-12-23-living-forms.md`. One lead; the new rooms and Bette
 - **Speed**: frame work p50 0.2, p90 3.4 ms at 1440 px; graphics 1.5 to 2.9 ms. Apple M4 Pro only.
 - **Not tested**: real phones, Safari, Firefox, screen readers, slower graphics chips, any sound by ear, most file downloads. In Crease, paper passes through itself at deep folds.
 - **Film** recorded again (`record-trailer.mjs` now opens projects by their own link).
+
+## 12. Plain words, AI and AI safety, Veritas, sixteen repositories (23 to 24 December 2026)
+
+One lead; the hero scenes, One line and Tells were built by agents, one folder each.
+
+- **Copy**: every visible line rewritten in a plain first-person student voice. The jiu-jitsu toy is gone.
+- **Hero**: AI and AI safety replace Sea and Mat. Risk is a sun whose spokes are 1,741 real trading days, Markets is two tides pushing on a price, Photography is Frankfurt at night going in and out of focus. Simulations that need the last frame run in `living-sim.ts`; stills for reduced motion are in `living-still.ts`.
+- **Veritas**: project, page, interactive headline piece and scene (index 7). Described as a student team without names.
+- **Better with Less** is described as the owner's own work, on his instruction.
+- **Blog**: in the menu, on the home page, and all seven posts published.
+- **Contact**: a new call to action in place of the source and date lines.
+- **Cursor**: the dot is a native cursor image, so it has no delay; its ink follows the background under it.
+- **Tells**: four styles, 29 moves, training, ladder, two players, gamepad and touch.
+- **One line**: 31 instruments (24 recorded, CC0, listed in `public/audio-kits/LICENSES.md`), eight bands, a cut-paper stage. `land.ts` removed.
+- **Repositories**: each side quest has its own on GitHub, made by `scripts/export-rooms.mjs`. The code here is the original. After changing a room, export it again.
+- **Screens**: all pages checked at 390 and 1440 px; rooms, projects, posts and other pages also at 820, 844x390 and 2560 or 3440 px.
+- **Publishing**: `/llms.txt` is generated from the content; manifest, security headers and cache headers added.
+- **Speed**: every side quest page was preloading the fonts of all sixteen rooms (2.7 MB). Room fonts now use `preload: false`: One line's largest text went from 16.8 s to 3.2 s on a slowed phone (4x CPU, 1.6 Mbit/s). First paint on other pages is about 1 s there. The home page's largest text on a first visit waits for the opening, 11.9 s on the same profile.
+- **Lighthouse** (accessibility, best practices, SEO): home 95/100/100, a post 96/100/100, a project 100/100/100, before two small fixes. The contrast warnings on the home page are false: the tool cannot see the canvas behind the text.
+- **Passed**: types, lint, 96 `smoothstep` calls, all content and room checks, build (47 pages), `qa:stage` new engine all ten checks, classic intro, reduced, routes, terrain, console and overflow. No broken internal link.
+- **Not tested**: real phones, a real gamepad, Safari, Firefox, screen readers, any sound by ear.
+- **History**: the internet city photos were removed from all local commits; they had never been pushed.

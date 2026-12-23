@@ -75,3 +75,5 @@
   [data-slug="bank-run"] .how { left: 12px; right: 12px; width: auto; bottom: 112px; }
 }
 @media (prefers-reduced-motion: reduce) { [data-slug="bank-run"] * { animation: none !important; transition: none !important; } }
+/* the title sits over the note on narrow and short screens: smaller, with the paper's colour behind the words */
+@media (max-width: 1100px), (max-height: 520px) { [data-slug="bank-run"] .cover h2 { font-size: clamp(56px, 9vw, 96px); } [data-slug="bank-run"] .cover::before { content: ""; position: absolute; z-index: -1; inset: -40px -60px; background: radial-gradient(closest-side, var(--paper) 72%, transparent); } }

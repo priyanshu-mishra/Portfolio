@@ -10,13 +10,13 @@
 import { PLACES } from '@/content/path';
 import { EDGES, NODES, NODE_R, WEB, edgePoint, netLayout } from '@/content/network';
 import { isLand } from './land';
-import { arenaSeeds, flockSeeds, layoutSeeds, obscuraSeeds, plateSeeds, readerSeeds, sandSeeds, signalSeeds, threadSeeds, throwSeeds, vesselSeeds, waveSeeds } from './living';
+import { aiSeeds, arenaSeeds, flareSeeds, focusSeeds, layoutSeeds, plateSeeds, readerSeeds, safetySeeds, signalSeeds, threadSeeds, tideSeeds, veritasSeeds, vesselSeeds } from './living';
 import { RECORD_ROWS as METHODS, creditTree, stacks, type ApexRecord, type CreditGraph, type P3 } from './form-data';
 
 export type FormId =
   | 'network' | 'portrait' | 'stacks' | 'rails' | 'roots' | 'earth'
-  | 'waves' | 'belt' | 'iris' | 'table' | 'pages' | 'frame' | 'line'
-  | 'sand' | 'flock' | 'wave' | 'throw' | 'obscura' | 'plate' | 'layout' | 'signal' | 'vessel' | 'arena' | 'reader' | 'thread';
+  | 'waves' | 'iris' | 'table' | 'pages' | 'frame' | 'line'
+  | 'ai' | 'safety' | 'flare' | 'tides' | 'focus' | 'plate' | 'layout' | 'signal' | 'vessel' | 'arena' | 'reader' | 'thread' | 'veritas';
 
 export interface VarRecord { dates: string[]; r: number[]; levels: Record<'95' | '99', { var: Record<string, number[]>; breach: Record<string, string> }> }
 
@@ -169,18 +169,6 @@ function waves(n: number) {
   for (let i = 0; i < n; i++) { const k = i % 46, r = 0.16 + Math.pow(k / 45, 0.9) * 2.1, a = (Math.floor(i / 46) + halton(k, 2)) * 2.39996; D.put(r * Math.cos(a), 0, r * Math.sin(a), Math.max(0, r - 0.9) / 1.4); }
   return D.a;
 }
-/** Drawn: a tied belt. A trefoil knot swept with a flat ribbon, and two loose ends. */
-function belt(n: number) {
-  const D = new Dots(n), P = (t: number): P3 => [(Math.sin(t) + 2 * Math.sin(2 * t)) * 0.46, (Math.cos(t) - 2 * Math.cos(2 * t)) * 0.46, -Math.sin(3 * t) * 0.42];
-  for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) / n) * TAU, v = halton(i, 2) * 2 - 1, p = P(t), q = P(t + 0.01), tx = q[0] - p[0], ty = q[1] - p[1], tz = q[2] - p[2], l = Math.hypot(tx, ty, tz);
-    // ribbon across the direction of travel, twisting once per lobe; seven stitch rows give it weave
-    const a = t * 1.5, nx = -ty / l, ny = tx / l, c = Math.cos(a), s = Math.sin(a), row = (Math.round(v * 7) / 7) * 0.7 + v * 0.3, w = 0.21 * row;
-    const tip = t > 5.72 && t < 6.05 ? 1 : 0;
-    D.put(p[0] + nx * w * c, p[1] + ny * w * c, p[2] + w * s + (Math.random() - 0.5) * 0.02, tip);
-  }
-  return D.a;
-}
 /** Drawn: a lens. Seven blades around an opening, and the barrel behind them. */
 function iris(n: number) {
   const D = new Dots(n), B = 7, m = Math.floor(n * 0.68), R = 1.42;
@@ -220,10 +208,10 @@ function frame(n: number) {
 
 /** Seeds for forms that move are in living.ts; 'reader' also carries where each dot comes out (`out`). */
 const BUILD: Record<Exclude<FormId, 'reader'>, (n: number) => Float32Array | Promise<Float32Array>> = {
-  network, portrait, stacks: capital, rails, roots, earth, waves, belt, iris, table, pages, frame, line,
-  sand: async (n) => sandSeeds(await varRecord())(n), flock: async (n) => flockSeeds(await apexRecord())(n), wave: waveSeeds, throw: throwSeeds,
-  obscura: async (n) => obscuraSeeds(await data('/forms/cities/frankfurt.json'))(n), plate: plateSeeds, layout: layoutSeeds, signal: signalSeeds,
-  vessel: async (n) => vesselSeeds(await varRecord())(n), arena: arenaSeeds, thread: threadSeeds,
+  network, portrait, stacks: capital, rails, roots, earth, waves, iris, table, pages, frame, line,
+  ai: aiSeeds, safety: safetySeeds, flare: async (n) => flareSeeds(await varRecord())(n), tides: tideSeeds,
+  focus: async (n) => focusSeeds(await data('/forms/cities/frankfurt.json'))(n), plate: plateSeeds, layout: layoutSeeds, signal: signalSeeds,
+  vessel: async (n) => vesselSeeds(await varRecord())(n), arena: arenaSeeds, thread: threadSeeds, veritas: veritasSeeds,
 };
 
 /** Rank dots into columns by x, then by y inside each column. Counting sorts, so 150,000 dots take a few ms. */

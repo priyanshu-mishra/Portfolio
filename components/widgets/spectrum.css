@@ -1,0 +1,9 @@
+.spectrum > p { margin: 0 0 18px; }
+.spectrum-sides { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.spectrum-sides button { min-height: 48px; padding: 6px 4px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--dim); font: 400 15px/1.2 var(--sans); cursor: pointer; transition: color .15s, border-color .15s; }
+.spectrum-sides button[aria-pressed="true"] { color: var(--fg); border-color: var(--acc); }
+@media (hover: hover) and (pointer: fine) { .spectrum-sides button:hover { color: var(--fg); } }
+.spectrum-story { min-height: 200px; padding-top: 24px; }
+.spectrum-story h3 { margin: 0 0 12px; font: 400 clamp(28px, 3.4vw, 42px)/1.12 var(--serif); letter-spacing: -.01em; text-wrap: balance; } .spectrum-story p { margin: 0; max-width: 52ch; }
+.spectrum mark { background: none; color: inherit; text-decoration: underline wavy var(--acc) 2px; text-underline-offset: 5px; }
+.spectrum-mark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; } .spectrum-mark input { width: 20px; height: 20px; accent-color: var(--acc); }

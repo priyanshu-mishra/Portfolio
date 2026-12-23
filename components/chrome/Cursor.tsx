@@ -1,20 +1,17 @@
 'use client';
 /**
- * Custom cursor, drawn as one fixed inline SVG layer.
+ * Custom cursor in two parts. The dot is a real system cursor image (cursor.css), so the operating system moves it
+ * and it never lags, however busy the page is; over text the system's own I-beam shows. This component draws only the
+ * ring that follows: one fixed inline SVG, one rAF loop that sleeps when nothing moves, no React state per frame.
  *
- * A 6 px dot tracks the pointer exactly; a 34 px hairline ring follows on a critically damped
- * spring. Everything else is a morph of SVG attributes driven by one rAF loop that sleeps when
- * nothing is moving. No React state per frame: React renders the markup once, the loop writes
- * attributes and transforms straight to the DOM (and only when a value actually changed).
+ * Ring and dot take their tone from what is under the pointer, not from the page theme, and carry a thin edge of the
+ * opposite tone, so they stay visible on any room's colours.
  *
- * States: link hover (ring grows; optional data-cursor label; arrow on Work rows), text (I-beam
- * sized to the line height), selecting (I-beam + accent brackets), globe drag (ring + rotating
- * N/E/S/W ticks), globe pin hover (accent crosshair), scrolling (ring stretches with scroll
- * velocity + direction chevron), pressed (ring contracts + one ripple), out of window (hidden).
+ * States: link hover (ring grows; optional data-cursor label below), text (ring hides), globe drag (rotating ticks),
+ * globe pin hover (crosshair), scrolling (ring stretches, with a chevron), pressed (ring contracts, one ripple).
  *
- * Only enabled for (hover: hover) and (pointer: fine). Under reduced motion it stays, but snaps:
- * no springs, no stretch, no ripples. While a modal <dialog> is open the native cursor returns
- * (see cursor.css), since the top layer would cover this one.
+ * Only for (hover: hover) and (pointer: fine). Reduced motion: it snaps, with no stretch or ripple. While a modal
+ * <dialog> is open the native cursor returns, since the top layer would cover this one.
  */
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
@@ -33,13 +30,12 @@ const getFineServer = () => false;
 const INTERACTIVE = 'a, button, [role="button"], .row, .chip, .placebtn, .thread, .tab, summary, label, select, '
   + 'input[type="range"], input[type="checkbox"], input[type="radio"], input[type="button"], input[type="submit"], input[type="reset"], [data-cursor]';
 const TEXTUAL = 'p, li, h1, h2, h3, td, textarea, input, [contenteditable]:not([contenteditable="false"])';
-const WORK = '#work .row, a[href^="/work/"]';
 
 const RING = 17; // 34 px ring
-const HOVER = 28; // 56 px ring
+const HOVER = 25; // 50 px ring
 const SETTLE = 140; // ms after the last scroll/wheel event
-const TAU = 0.055; // s; exponential morph, ~98 % in 220 ms
-const OMEGA = 40; // critically damped ring spring, ~0.12 s settle
+const TAU = 0.032; // s; exponential morph, ~98 % in 130 ms
+const OMEGA = 95; // critically damped ring spring, ~0.05 s settle
 const RIPPLE_MS = 450;
 
 export function Cursor() {
@@ -61,7 +57,7 @@ export function Cursor() {
         <circle data-k="rip2" className="cur-line" r="0" opacity="0" />
         <g data-k="ring">
           <g data-k="stretch">
-            <circle data-k="ringBg" className="cur-bg" r={RING} opacity="0" />
+            <circle data-k="ringBg" className="cur-edge" r={RING} />
             <circle data-k="ringC" className="cur-line cur-ring" r={RING} />
           </g>
           <g data-k="ticks" opacity="0">
@@ -71,30 +67,30 @@ export function Cursor() {
             <path className="cur-acc" d="M0 -24 V-10 M0 10 V24 M10 0 H24 M-24 0 H-10" />
             <circle className="cur-acc-fill" r="1.5" />
           </g>
-          <path data-k="arrow" className="cur-line" d="M-4.5 4.5 L4.5 -4.5 M-1.5 -4.5 H4.5 V1.5" opacity="0" />
           <text data-k="label" className="cur-label" textAnchor="middle" dominantBaseline="central" opacity="0" />
           <path data-k="chev" className="cur-line" d="M-3.5 -1.75 L0 1.75 L3.5 -1.75" opacity="0" />
-        </g>
-        <g data-k="dot">
-          <circle data-k="dotC" className="cur-fill" r="3" />
-          <path data-k="caret" className="cur-line" opacity="0" />
-          <path data-k="brk" className="cur-acc" opacity="0" />
         </g>
       </g>
     </svg>
   );
 }
 
-type Ch = 'vis' | 'ringR' | 'ringO' | 'dotO' | 'caretO' | 'caretH' | 'brkO' | 'arrowO' | 'labelO' | 'ticksO' | 'crossO' | 'chevO' | 'stretch' | 'ang';
-const CHANNELS: Ch[] = ['vis', 'ringR', 'ringO', 'dotO', 'caretO', 'caretH', 'brkO', 'arrowO', 'labelO', 'ticksO', 'crossO', 'chevO', 'stretch', 'ang'];
+type Ch = 'vis' | 'ringR' | 'ringO' | 'labelO' | 'ticksO' | 'crossO' | 'chevO' | 'stretch' | 'ang';
+const CHANNELS: Ch[] = ['vis', 'ringR', 'ringO', 'labelO', 'ticksO', 'crossO', 'chevO', 'stretch', 'ang'];
+
+/** [r, g, b] of a colour that is mostly opaque, else null. */
+function solid(c: string) {
+  const m = c.match(/[\d.]+/g)?.map(Number);
+  return c.startsWith('rgb') && m && m.length >= 3 && (m[3] ?? 1) > 0.5 ? m : null;
+}
+const hex = (c: string) => { const n = parseInt(c.trim().slice(1), 16); return /^#[\da-f]{6}$/i.test(c.trim()) ? `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})` : ''; };
 
 function mount(svg: SVGSVGElement) {
   const q = <T extends SVGElement>(k: string) => svg.querySelector(`[data-k="${k}"]`) as T;
   const el = {
     root: q<SVGGElement>('root'), ring: q<SVGGElement>('ring'), stretch: q<SVGGElement>('stretch'), ringC: q<SVGCircleElement>('ringC'), ringBg: q<SVGCircleElement>('ringBg'),
-    ticks: q<SVGGElement>('ticks'), cross: q<SVGGElement>('cross'), arrow: q<SVGPathElement>('arrow'), label: q<SVGTextElement>('label'),
-    chev: q<SVGPathElement>('chev'), dot: q<SVGGElement>('dot'), dotC: q<SVGCircleElement>('dotC'), caret: q<SVGPathElement>('caret'),
-    brk: q<SVGPathElement>('brk'),
+    ticks: q<SVGGElement>('ticks'), cross: q<SVGGElement>('cross'), label: q<SVGTextElement>('label'),
+    chev: q<SVGPathElement>('chev'),
   };
   const rips = [0, 1, 2].map((i) => ({ c: q<SVGCircleElement>(`rip${i}`), t0: -1, x: 0, y: 0, r0: RING }));
   const html = document.documentElement;
@@ -119,9 +115,8 @@ function mount(svg: SVGSVGElement) {
   let rx = px, ry = py, vx = 0, vy = 0;
   // what is under the pointer
   let lastTarget: EventTarget | null = null;
-  let kind: 'none' | 'link' | 'text' = 'none', label = '', work = false, lineH = 20, labelW = 0;
-  // buttons + selection
-  let down = false, moved = false, downX = 0, downY = 0, downOnText = false, selNonEmpty = false;
+  let kind: 'none' | 'link' | 'text' = 'none', label = '';
+  let down = false;
   let press = 1, pressV = 0;
   // globe
   let dragging = body.classList.contains('dragging'), pinHover = body.classList.contains('pin-hover');
@@ -132,7 +127,7 @@ function mount(svg: SVGSVGElement) {
 
   const A = Object.fromEntries(CHANNELS.map((c) => [c, 0])) as Record<Ch, number>;
   const T = { ...A };
-  A.ringR = RING; A.caretH = 20; A.dotO = 1; A.ringO = 1;
+  A.ringR = RING; A.ringO = 1;
 
   function classify(t: EventTarget | null) {
     if (t === lastTarget) return;
@@ -141,44 +136,42 @@ function mount(svg: SVGSVGElement) {
     const link = node?.closest(INTERACTIVE);
     if (node && link) {
       kind = 'link';
-      work = !!node.closest(WORK);
       const next = (node.closest('[data-cursor]')?.getAttribute('data-cursor') ?? '').trim();
       if (next !== label) {
         label = next;
         el.label.textContent = label;
-        labelW = label ? el.label.getComputedTextLength() : 0;
+        
       }
       return;
     }
-    const tx = node?.closest(TEXTUAL);
-    if (tx) {
-      kind = 'text';
-      const cs = getComputedStyle(tx);
-      let lh = parseFloat(cs.lineHeight);
-      if (!Number.isFinite(lh)) lh = parseFloat(cs.fontSize) * 1.2;
-      lineH = Math.min(64, Math.max(16, lh || 20));
-      return;
-    }
-    kind = 'none';
+    kind = node?.closest(TEXTUAL) ? 'text' : 'none';
+  }
+
+  /** Dark or light ink, from the first solid colour under the pointer (canvases report the colour set behind them). */
+  let toneAt = -1e9;
+  function tone(now: number) {
+    if (now - toneAt < 90) return;
+    toneAt = now;
+    let node = lastTarget instanceof Element ? lastTarget : null, rgb: number[] | null = null;
+    for (; node && !rgb; node = node.parentElement) rgb = solid(getComputedStyle(node).backgroundColor);
+    // sections are see-through over the stage; their own --bg is the colour the stage paints there
+    const world = lastTarget instanceof Element && !body.dataset.room ? lastTarget.closest('[data-world]') : null;
+    if (world) rgb = solid(hex(getComputedStyle(world).getPropertyValue('--bg'))) ?? rgb;
+    const lum = rgb ? (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 : 1;
+    const next = lum < 0.5 ? 'light' : 'dark';
+    if (html.dataset.cur !== next) html.dataset.cur = next;
   }
 
   function targets(now: number) {
     const scrolling = now - lastScrollT < SETTLE;
-    const selecting = down && (selNonEmpty || (downOnText && moved));
-    const mode = dragging ? 'drag' : pinHover ? 'pin' : selecting ? 'select' : kind === 'link' ? 'link' : kind === 'text' && !scrolling ? 'text' : 'idle';
-    const caret = mode === 'text' || mode === 'select';
+    const mode = dragging ? 'drag' : pinHover ? 'pin' : kind === 'link' ? 'link' : kind === 'text' && !scrolling ? 'text' : 'idle';
     T.vis = seen && inside && !touch ? 1 : 0;
-    T.ringR = mode === 'link' ? Math.max(HOVER, labelW / 2 + 10) : caret ? 6 : mode === 'drag' ? 20 : RING;
-    T.ringO = caret ? 0 : 1;
-    T.dotO = mode === 'idle' ? 1 : 0;
-    T.caretO = caret ? 1 : 0;
-    T.caretH = lineH;
-    T.brkO = mode === 'select' ? 1 : 0;
-    T.arrowO = mode === 'link' && work && !label ? 1 : 0;
+    T.ringR = mode === 'link' ? HOVER : mode === 'text' ? 6 : mode === 'drag' ? 20 : RING;
+    T.ringO = mode === 'text' ? 0 : 1;
     T.labelO = mode === 'link' && label ? 1 : 0;
     T.ticksO = mode === 'drag' ? 1 : 0;
     T.crossO = mode === 'pin' ? 1 : 0;
-    T.chevO = scrolling && (mode === 'idle' || (mode === 'link' && !label && !work)) ? 1 : 0;
+    T.chevO = scrolling && (mode === 'idle' || (mode === 'link' && !label)) ? 1 : 0;
     T.stretch = scrolling && !reduced ? Math.min(1, Math.abs(scrollVel) / 2.5) : 0;
     T.ang = angTarget;
     if (mode === 'pin') svg.dataset.acc = ''; else delete svg.dataset.acc;
@@ -187,6 +180,7 @@ function mount(svg: SVGSVGElement) {
 
   function step(now: number, dt: number) {
     const scrolling = targets(now);
+    tone(now);
     let busy = scrolling || down;
 
     // scroll velocity: smoothed toward the raw rate while scrolling, toward 0 after
@@ -203,7 +197,7 @@ function mount(svg: SVGSVGElement) {
     const k = reduced ? 1 : 1 - Math.exp(-dt / TAU);
     for (const c of CHANNELS) {
       const d = T[c] - A[c];
-      const eps = c === 'ringR' || c === 'caretH' || c === 'ang' ? 0.05 : 0.002;
+      const eps = c === 'ringR' || c === 'ang' ? 0.05 : 0.002;
       if (Math.abs(d) > eps) { A[c] += d * k; busy = true; } else A[c] = T[c];
     }
 
@@ -243,14 +237,12 @@ function mount(svg: SVGSVGElement) {
 
   function render() {
     attr(el.root, 'root', 'opacity', f(A.vis));
-    move(el.dot, 'dotT', px, py);
     move(el.ring, 'ringT', rx, ry);
 
     attr(el.ringC, 'ringC', 'r', f(A.ringR));
     attr(el.ringC, 'ringC', 'opacity', f(A.ringO));
-    // a quiet --bg disc so a label or arrow stays legible over body text
     attr(el.ringBg, 'ringBg', 'r', f(A.ringR));
-    attr(el.ringBg, 'ringBg', 'opacity', f(0.92 * Math.max(A.labelO, A.arrowO)));
+    attr(el.ringBg, 'ringBg', 'opacity', f(A.ringO * 0.55));
     const s = A.stretch;
     const rot = axisY ? 0 : 90;
     attr(el.stretch, 'stretch', 'transform', `rotate(${rot}) scale(${f(press * (1 - 0.25 * s))} ${f(press * (1 + 0.8 * s))})`);
@@ -259,21 +251,11 @@ function mount(svg: SVGSVGElement) {
     attr(el.ticks, 'ticks', 'transform', `rotate(${A.ang.toFixed(1)}) scale(${f(press)})`);
     attr(el.cross, 'cross', 'opacity', f(A.crossO));
     attr(el.cross, 'cross', 'transform', `scale(${f(press * (0.85 + 0.15 * A.crossO))})`);
-    attr(el.arrow, 'arrow', 'opacity', f(A.arrowO));
-    attr(el.arrow, 'arrow', 'transform', `translate(${f(-3 * (1 - A.arrowO))} ${f(3 * (1 - A.arrowO))})`);
     attr(el.label, 'label', 'opacity', f(A.labelO));
+    attr(el.label, 'label', 'y', f(A.ringR + 14));
     attr(el.chev, 'chev', 'opacity', f(A.chevO));
     const chevRot = axisY ? (dir > 0 ? 0 : 180) : (dir > 0 ? -90 : 90);
     attr(el.chev, 'chev', 'transform', `rotate(${chevRot}) translate(0 9)`);
-
-    attr(el.dotC, 'dotC', 'opacity', f(A.dotO));
-    attr(el.dotC, 'dotC', 'r', f(3 * A.dotO));
-    const h = A.caretH * (0.4 + 0.6 * A.caretO) / 2;
-    attr(el.caret, 'caret', 'opacity', f(A.caretO));
-    attr(el.caret, 'caret', 'd', `M0 ${f(-h)} V${f(h)} M-3 ${f(-h)} H3 M-3 ${f(h)} H3`);
-    const bh = h + 2, bw = 6 + 2 * A.brkO;
-    attr(el.brk, 'brk', 'opacity', f(A.brkO));
-    attr(el.brk, 'brk', 'd', `M${f(-bw + 3)} ${f(-bh)} H${f(-bw)} V${f(bh)} H${f(-bw + 3)} M${f(bw - 3)} ${f(-bh)} H${f(bw)} V${f(bh)} H${f(bw - 3)}`);
   }
 
   let raf = 0, lastT = 0;
@@ -295,7 +277,6 @@ function mount(svg: SVGSVGElement) {
     px = e.clientX; py = e.clientY;
     if (!seen) { seen = true; rx = px; ry = py; html.classList.add('has-cursor'); }
     classify(e.target);
-    if (down && !moved && Math.hypot(px - downX, py - downY) > 4) moved = true;
     if (dragging) {
       const dx = px - lastMX, dy = py - lastMY;
       if (dx * dx + dy * dy > 4) {
@@ -309,19 +290,14 @@ function mount(svg: SVGSVGElement) {
   const onDown = (e: PointerEvent) => {
     if (e.pointerType === 'touch') return;
     onMove(e);
-    down = true; moved = false; downX = px; downY = py; downOnText = kind === 'text';
+    down = true;
     if (!reduced) {
       const r = rips.find((x) => x.t0 < 0) ?? rips[0];
       r.t0 = performance.now(); r.x = rx; r.y = ry; r.r0 = A.ringR * press;
     }
     wake();
   };
-  const onUp = () => { down = false; moved = false; wake(); };
-  const onSelection = () => {
-    const sel = document.getSelection();
-    const next = !!sel && !sel.isCollapsed;
-    if (next !== selNonEmpty) { selNonEmpty = next; wake(); }
-  };
+  const onUp = () => { down = false; wake(); };
   const onScroll = () => {
     const now = performance.now();
     const dx = window.scrollX - lastSX, dy = window.scrollY - lastSY;
@@ -367,7 +343,6 @@ function mount(svg: SVGSVGElement) {
   window.addEventListener('scroll', onScroll, passive);
   window.addEventListener('wheel', onWheel, passive);
   window.addEventListener(MOTION_CHANGE, onMotion);
-  document.addEventListener('selectionchange', onSelection);
   html.addEventListener('mouseleave', onLeave);
   html.addEventListener('mouseenter', onEnter);
   mqReduce.addEventListener('change', onMotion);
@@ -384,11 +359,10 @@ function mount(svg: SVGSVGElement) {
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('wheel', onWheel);
     window.removeEventListener(MOTION_CHANGE, onMotion);
-    document.removeEventListener('selectionchange', onSelection);
     html.removeEventListener('mouseleave', onLeave);
     html.removeEventListener('mouseenter', onEnter);
     mqReduce.removeEventListener('change', onMotion);
-    html.classList.remove('has-cursor');
+    html.classList.remove('has-cursor'); delete html.dataset.cur;
     delete svg.dataset.acc;
   };
 }

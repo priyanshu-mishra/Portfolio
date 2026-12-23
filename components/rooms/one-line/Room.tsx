@@ -4,30 +4,34 @@ import { Bricolage_Grotesque, DM_Mono } from 'next/font/google';
 import { useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '@/lib/prefs';
 import { BANDS, bandOf } from './bands';
-import { ROLES, type Role, type Slot } from './compose';
+import { type Role, type Slot } from './compose';
 import { decode, encode, READY, type Line, type Pt } from './gesture';
+import { CHOOSABLE, fits, INSTRUMENTS, KITS, PART, type Picks } from './instruments';
 import { bounce, Player, score, spbOf, wav } from './player';
 import { poster } from './poster';
 import { MODE_NAME, pcName } from './theory';
 import { World } from './world';
 import './room.css';
 
-const face = Bricolage_Grotesque({ subsets: ['latin'], axes: ['wdth', 'opsz'] });
-const mono = DM_Mono({ subsets: ['latin'], weight: '400' });
+const face = Bricolage_Grotesque({ subsets: ['latin'], axes: ['wdth', 'opsz'], preload: false });
+const mono = DM_Mono({ subsets: ['latin'], weight: '400', preload: false });
 interface Now { head: string; tail: string; facts: string; band: string }
 
 function fromHash() {
   const q = new URLSearchParams(window.location.hash.slice(1));
-  return { line: decode(q.get('l')), reply: decode(q.get('r')), band: bandOf(q.get('b')).id };
+  const picks: Picks = {};
+  for (const pair of q.get('i')?.split(',') ?? []) { const [role, id] = pair.split('.') as [Role, string]; if (CHOOSABLE.includes(role) && fits(role, id)) picks[role] = id; }
+  return { line: decode(q.get('l')), reply: decode(q.get('r')), band: bandOf(q.get('b')).id, picks };
 }
 const does = (s: Slot, tonic: number, mode: Parameters<typeof pcName>[2]) => s.c.why === 'borrowed' ? 'borrowed from outside the key' : s.c.why === 'leading' ? `pulling towards ${pcName(s.c.to!, tonic, mode)}` : { T: s.c.root === tonic % 12 ? 'at rest' : 'close to home', S: 'moving away', D: 'wanting to go home' }[s.c.fn];
 const keep = (blob: Blob, name: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); };
 
 /** The address always holds what is playing, so any copy of it is the same piece. */
-const address = (p: Player) => window.history.replaceState(window.history.state, '', `#l=${encode(p.line)}&b=${p.band.id}${p.reply ? `&r=${encode(p.reply)}` : ''}`);
+const address = (p: Player) => { const i = Object.entries(p.picks).flatMap(([r, id]) => (id ? [`${r}.${id}`] : [])).join(','); window.history.replaceState(window.history.state, '', `#l=${encode(p.line)}&b=${p.band.id}${p.reply ? `&r=${encode(p.reply)}` : ''}${i ? `&i=${i}` : ''}`); };
+const families = [...new Set(INSTRUMENTS.map((x) => x.family))];
 
 export default function Room() {
-  const sky = useRef<HTMLCanvasElement>(null), ink = useRef<HTMLCanvasElement>(null), world = useRef<World | null>(null), player = useRef<Player | null>(null);
+  const ink = useRef<HTMLCanvasElement>(null), world = useRef<World | null>(null), player = useRef<Player | null>(null);
   const [first] = useState(fromHash);
   const [phase, setPhase] = useState<'draw' | 'play'>('draw');
   const [band, setBand] = useState(first.band);
@@ -40,16 +44,20 @@ export default function Room() {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [help, setHelp] = useState(false);
-  const held = useRef(0);
+  const [picks, setPicks] = useState<Picks>(first.picks);
+  const [open, setOpen] = useState<Role | null>(null);
+  const chosen = useRef<Picks>(first.picks), sheetRef = useRef<HTMLDivElement>(null), back = useRef<Element | null>(null);
   const it = bandOf(band);
+  useEffect(() => { if (!open) return; back.current = document.activeElement; (sheetRef.current?.querySelector<HTMLElement>('[aria-current]') ?? sheetRef.current?.querySelector('button'))?.focus(); return () => (back.current as HTMLElement | null)?.focus?.(); }, [open]);
 
   useEffect(() => {
     const root = document.documentElement.style; root.setProperty('--room-font', face.style.fontFamily);
     let last = '';
-    const w = new World(sky.current!, ink.current!, () => player.current, bandOf(first.band), reducedMotion, face.style.fontFamily, {
+    const w = new World(ink.current!, () => player.current, bandOf(first.band), reducedMotion, face.style.fontFamily, {
       drawn: (l, pts) => play(l, pts),
       reply: (l) => { player.current?.answer(l); setReply(true); save(); },
       bend: (l) => { player.current?.bend(l); save(); },
+      tap: (r) => setOpen(r),
       hold: (on) => { const p = player.current; if (p) { p.thin = on; p.listen(on ? 0.12 : 0.05); } },
       frame: (beat) => {
         const p = player.current; if (!p?.pieces.length || beat < -8) return;
@@ -59,12 +67,13 @@ export default function Room() {
       },
     });
     if (first.line) w.examples = [first.line];
+    w.picks = chosen.current;
     world.current = w;
     const save = () => { if (player.current) address(player.current); setNote(''); };
     const play = (l: Line, pts: Pt[] | null) => {
       player.current?.dispose();
       const p = (player.current = new Player(l, w.band, first.line === l ? first.reply : null, () => setPlaying(player.current?.playing ?? false)));
-      w.go(pts); setPhase('play'); setNow(null); setReply(!!p.reply); setMuted([]); setSolo(null); setNote(''); save(); void p.start(reducedMotion() ? 0.3 : 1.55);
+      p.picks = chosen.current; w.go(pts); setPhase('play'); setNow(null); setReply(!!p.reply); setMuted([]); setSolo(null); setNote(''); save(); void p.start(reducedMotion() ? 0.3 : 1.55);
     };
     start.current = () => play(w.examples[w.ghost], null);
     return () => { w.dispose(); player.current?.dispose(); player.current = null; world.current = null; root.removeProperty('--room-font'); };
@@ -73,37 +82,41 @@ export default function Room() {
 
   const toggle = () => { const p = player.current; if (p?.playing) p.pause(); else p?.resume(); };
   const again = () => { player.current?.dispose(); player.current = null; if (world.current) { world.current.examples = READY; world.current.ghost = 0; world.current.back(); } window.history.replaceState(window.history.state, '', window.location.pathname); setPhase('draw'); setShared(false); setNow(null); setPlaying(false); setNote(''); };
-  const choose = (id: string) => { setBand(id); const b = bandOf(id), p = player.current; if (p) { p.swap(b); window.history.replaceState(window.history.state, '', window.location.hash.replace(/b=\w+/, `b=${id}`)); } else world.current?.paint(b); setNote(''); };
+  // A band is a whole line-up, so choosing one sends every guest home.
+  const choose = (id: string) => { setBand(id); setPicks({}); chosen.current = {}; setOpen(null); const b = bandOf(id), p = player.current; if (world.current) world.current.picks = {}; if (p) { for (const r of CHOOSABLE) if (p.picks[r]) p.pick(r, undefined); p.swap(b); address(p); } else world.current?.paint(b); setNote(''); };
   const hush = (m: readonly Role[], s: Role | null) => { setMuted(m); setSolo(s); const p = player.current; if (p) { p.muted = new Set(m); p.solo = s; p.listen(); } };
-  const tap = (r: Role) => {
-    if (r === 'answer' && !reply) { player.current?.answer(READY[(READY.indexOf(player.current.line) + 2) % READY.length]); setReply(true); return; }
-    if (solo) hush(muted, solo === r ? null : r); else hush(muted.includes(r) ? muted.filter((x) => x !== r) : [...muted, r], null);
+  const choosePart = (r: Role, id: string | undefined) => {
+    const next = { ...chosen.current, [r]: id }, p = player.current; chosen.current = next; setPicks(next);
+    if (world.current) world.current.picks = next;
+    if (p) { p.pick(r, id); address(p); if (r === 'answer' && !p.reply) { p.answer(READY[(READY.indexOf(p.line) + 2) % READY.length]); setReply(true); address(p); } if (muted.includes(r) || (solo && solo !== r)) hush(muted.filter((x) => x !== r), null); }
+    setOpen(null); setNote('');
   };
-  const alone = (r: Role) => hush(muted.filter((x) => x !== r), solo === r ? null : r);
-  const press = (r: Role) => { held.current = window.setTimeout(() => { held.current = -1; alone(r); }, 420); };
+  const silence = (r: Role) => { hush(muted.includes(r) ? muted.filter((x) => x !== r) : [...muted, r], null); setOpen(null); };
+  const alone = (r: Role) => { hush(muted.filter((x) => x !== r), solo === r ? null : r); setOpen(null); };
+  const nameOf = (r: Role) => { const id = picks[r]; if (!id) return it.players[r]; return r === 'pulse' ? KITS[id as keyof typeof KITS].name : INSTRUMENTS.find((x) => x.id === id)!.name; };
   const copy = async () => { try { await navigator.clipboard.writeText(window.location.href); setNote('Link copied'); } catch { setNote('Copy it from the address bar'); } };
   const sound = async () => {
-    const p = player.current; if (!p || busy) return; setBusy(true); setNote('Rendering two minutes of sound');
-    try { keep(wav(await bounce(p.line, p.reply, p.band, (r) => (p.solo ? r === p.solo : !p.muted.has(r)), p.bank)), `one-line-${p.band.id}.wav`); setNote('Sound saved'); } catch { setNote('That did not work. Try again'); } setBusy(false);
+    const p = player.current; if (!p || busy) return; setBusy(true); setNote('Saving sound, 0%');
+    let shown = 0;
+    try { const audio = await bounce(p.line, p.reply, p.band, (r) => (p.solo ? r === p.solo : !p.muted.has(r)), p.picks, p.bank, (x) => { const n = Math.floor(x * 100); if (n > shown) setNote(`Saving sound, ${(shown = n)}%`); }); keep(wav(audio), `one-line-${p.band.id}.wav`); setNote('Sound saved'); } catch { setNote('That did not work. Try again'); } setBusy(false);
   };
   const sheet = async () => { const p = player.current; if (!p) return; const b = await poster(p.line, score(p.line, p.reply, p.band), p.band, 60 / spbOf(p.band, p.line, { kind: 'theme', bars: 8 }, 1), face.style.fontFamily, mono.style.fontFamily); if (b) { keep(b, `one-line-${p.band.id}.png`); setNote('Score saved'); } };
   const keys = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') { setOpen(null); setHelp(false); return; }
     const p = player.current; if (phase === 'draw' && e.key === 'Enter') { start.current(); return; } if (!p) return;
     if (e.key === ' ') { e.preventDefault(); toggle(); }
-    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && p.playing && world.current) { e.preventDefault(); p.bend(world.current.bent(p, Math.max(0, p.beat()) + 2, e.key === 'ArrowUp' ? 3 : -3)); address(p); }
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && p.playing && world.current) { e.preventDefault(); p.bend(world.current.bent(p, Math.max(0, p.beat()) + 2, e.key === 'ArrowUp' ? 0.14 : -0.14)); address(p); }
   };
 
   return (
     <div className={`ol ${face.className}`} data-phase={phase} style={{ '--sky': it.look.sky, '--line': it.look.ribbon, '--two': it.look.second, '--mono': mono.style.fontFamily } as React.CSSProperties}>
-      <canvas ref={sky} aria-hidden="true" />
-      <canvas ref={ink} tabIndex={0} role="application" onKeyDown={keys} aria-label={phase === 'draw' ? 'A night sky to draw one line across. Press Enter to use the line that is drawing itself.' : 'The score, unrolling as a landscape. Space pauses, the up and down arrows bend the line that is coming.'} />
+      <canvas ref={ink} tabIndex={0} role="application" onKeyDown={keys} aria-label={phase === 'draw' ? 'A night sky to draw one line across, with the players asleep below. Press Enter to use the line that is drawing itself.' : 'The players standing on your line as it scrolls past, each moving when its note sounds. Space pauses, the up and down arrows bend the line that is coming.'} />
 
       {phase === 'draw' ? (
         <div className="ol-ask">
           <p className="ol-big">{shared ? 'Somebody drew this' : 'Draw one line'}</p>
           <p>{shared ? 'Play it, or draw your own over it.' : 'Any shape, left to right, in one go. A band will play it and keep going.'}</p>
           <button type="button" className="ol-go" onClick={() => start.current()}>Play this one</button>
-          <p className="ol-credit">Composed, arranged and synthesised by code Claude Opus 5.6 wrote. No recordings, no samples, no network.</p>
         </div>
       ) : (
         <div className="ol-say" aria-live="polite">
@@ -113,12 +126,12 @@ export default function Room() {
         </div>
       )}
 
-      <div className="ol-foot">
+      <div className="ol-foot" onKeyDown={(e) => { if (e.key === 'Escape') { setOpen(null); setHelp(false); } }}>
         {phase === 'play' && (
-          <div className="ol-players" role="group" aria-label={`Players in ${it.name}. Press to silence, hold or Shift and press to hear one alone.`}>
-            {ROLES.map((r) => {
+          <div className="ol-players" role="group" aria-label={`Players in ${it.name}. Press one to change its instrument.`}>
+            {CHOOSABLE.map((r) => {
               const waiting = r === 'answer' && !reply, off = !waiting && (solo ? solo !== r : muted.includes(r));
-              return <button key={r} type="button" aria-pressed={!off && !waiting} data-off={off || undefined} data-waiting={waiting || undefined} data-solo={solo === r || undefined} onPointerDown={() => !waiting && press(r)} onPointerUp={() => { if (held.current > 0) clearTimeout(held.current); }} onPointerLeave={() => { if (held.current > 0) clearTimeout(held.current); }} onClick={(e) => { if (held.current === -1) { held.current = 0; return; } if (e.shiftKey && !waiting) alone(r); else tap(r); }}>{waiting ? `Add ${it.players[r].toLowerCase()}` : it.players[r]}</button>;
+              return <button key={r} type="button" aria-haspopup="dialog" aria-expanded={open === r} data-off={off || undefined} data-solo={solo === r || undefined} onClick={() => { setOpen(open === r ? null : r); setHelp(false); }}><small>{PART[r]}</small> <span>{waiting ? 'add one' : nameOf(r)}</span></button>;
             })}
           </div>
         )}
@@ -133,16 +146,35 @@ export default function Room() {
             <button type="button" onClick={sound} disabled={busy}>Save sound</button>
             <button type="button" onClick={sheet}>Save score</button>
           </>}
-          <button type="button" aria-expanded={help} onClick={() => setHelp(!help)}>How it works</button>
+          <button type="button" aria-expanded={help} onClick={() => { setHelp(!help); setOpen(null); }}>How it works</button>
           <span role="status">{note}</span>
         </div>
-        {phase === 'play' && <p className="ol-hint">Pull the line to bend it. Draw another for an answer. Hold the night to hear one player.</p>}
+        <p className="ol-hint">{phase === 'play' ? 'Press a player to swap its instrument. Pull the line to bend it. Draw another for an answer.' : 'Claude Opus 5.6 wrote the code that composes. No model runs while you listen. Instruments are public domain recordings and synth voices.'}</p>
       </div>
+
+      {open && (
+        <div className="ol-sheet" ref={sheetRef} role="dialog" aria-label={`Who plays the ${PART[open].toLowerCase()}`} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(null); }}>
+          <div className="ol-sheet-head">
+            <p>{PART[open]}</p>
+            {phase === 'play' && (open !== 'answer' || reply) && <>
+              <button type="button" aria-pressed={muted.includes(open)} onClick={() => silence(open)}>{muted.includes(open) ? 'Bring back' : 'Silence'}</button>
+              <button type="button" aria-pressed={solo === open} onClick={() => alone(open)}>{solo === open ? 'Hear everyone' : 'Only this one'}</button>
+            </>}
+            <button type="button" onClick={() => setOpen(null)}>Close</button>
+          </div>
+          <button type="button" className="ol-own" aria-current={!picks[open] || undefined} onClick={() => choosePart(open, undefined)}>As the band has it: {it.players[open]}</button>
+          {open === 'pulse' ? (
+            <div className="ol-family"><p>Percussion</p>{Object.entries(KITS).map(([id, k]) => <button key={id} type="button" aria-current={picks.pulse === id || undefined} onClick={() => choosePart('pulse', id)}>{k.name}</button>)}</div>
+          ) : (
+            families.map((f) => <div key={f} className="ol-family"><p>{f}</p>{INSTRUMENTS.filter((x) => x.family === f).map((x) => <button key={x.id} type="button" aria-current={picks[open] === x.id || undefined} onClick={() => choosePart(open, x.id)}>{x.name}</button>)}</div>)
+          )}
+        </div>
+      )}
 
       {help && (
         <div className="ol-help" role="note">
-          <p>Height becomes pitch, the speed of your hand becomes rhythm, and a pause becomes a rest. The start and end choose the key. A search over the whole phrase picks the chords, then a bass line and a second melody are written to fit, without parallel fifths or octaves. The first bar is turned upside down, stretched and cut up later on. Strings are delay loops or a bow&rsquo;s sawtooth in a wooden body; drums and piano are fading modes. These are simplified models of instruments. The moon is full when everyone plays.</p>
-          <p>Composed, arranged and synthesised by code Claude Opus 5.6 wrote. No recordings, no samples, no network.</p>
+          <p>Height becomes pitch, the speed of your hand becomes rhythm, and a pause becomes a rest. Code picks a key and chords, writes a bass line and a second melody to fit, then keeps developing your first bar. Instruments are recordings from VSCO 2 Community Edition and the Versilian Community Sample Library, both public domain (CC0); guitars, electronic voices and the drum machine are synthesised.</p>
+          <p>Claude Opus 5.6 wrote the engine. No model runs while you listen.</p>
           <button type="button" onClick={() => setHelp(false)}>Close</button>
         </div>
       )}

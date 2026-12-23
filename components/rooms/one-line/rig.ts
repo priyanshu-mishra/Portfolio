@@ -1,12 +1,19 @@
-/** The mixing desk for one band: six strips, a hall, a tape echo, and a kick that makes room for itself. */
+/** Loads recordings, and is the mixing desk for one band: six strips, a hall, a tape echo, and a kick that makes room for itself. */
 import type { Band } from './bands';
 import { ROLES, type Note, type Role } from './compose';
+import { resolve, type Picks } from './instruments';
 import { DRUMS, hallKey, held, SR, zone, type Sound } from './voices';
 
 const dB = (x: number) => 10 ** (x / 20);
 export type Bank = Map<string, AudioBuffer>;
-export const voiceOf = (n: Note, band: Band) => n.voice ?? band.mix[n.p].voice;
-export const keyFor = (n: Note, band: Band) => zone(voiceOf(n, band), n.m, n.v).key;
+export const keyFor = (n: Note, band: Band, picks: Picks = {}) => { const r = resolve(n, band, picks); return zone(r.synth, r.m, n.v).key; };
+
+// Decoded recordings belong to no particular context, so one shelf serves playing and saving.
+const shelf = new Map<string, AudioBuffer>(), coming = new Map<string, Promise<void>>();
+export const loaded = (file: string) => shelf.has(file);
+/** Fetch and decode what is not here yet. A failure is forgotten, so it is tried again later; the synth voice covers it. */
+export const load = (ctx: BaseAudioContext, files: readonly string[]) => Promise.all(files.filter((f) => !shelf.has(f)).map((f) => coming.get(f) ?? coming.set(f, fetch(`/audio-kits/${f}`)
+  .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => { shelf.set(f, b); }).catch(() => {}).finally(() => coming.delete(f))).get(f)!));
 export function toBuffer(ctx: BaseAudioContext, s: Sound) { const b = ctx.createBuffer(s.ch.length, s.ch[0].length, SR); s.ch.forEach((c, i) => b.copyToChannel(c as Float32Array<ArrayBuffer>, i)); return b; }
 
 /** The last thing before the speakers: glue, a limiter, and a ceiling nothing passes. */
@@ -22,7 +29,7 @@ export function master(ctx: BaseAudioContext, level: number) {
 
 export class Rig {
   readonly out: GainNode;
-  private strips = {} as Record<Role, { input: GainNode; on: GainNode }>;
+  private strips = {} as Record<Role, { input: GainNode; on: GainNode; low: BiquadFilterNode }>;
   private duck: GainNode;
   private hall: ConvolverNode;
   private nodes: AudioNode[] = [];
@@ -42,9 +49,9 @@ export class Rig {
     echo.connect(tape).connect(dull).connect(thin).connect(back).connect(tape); thin.connect(this.duck); const damp = gain(0.35); thin.connect(damp).connect(room);
     for (const r of ROLES) {
       const m = band.mix[r], input = gain(dB(m.db)), on = gain(1), pan = keep(ctx.createStereoPanner()); pan.pan.value = m.pan;
-      input.connect(eq('highpass', m.hp, 0.7)).connect(eq('peaking', m.bell[0], 0.9, m.bell[1])).connect(eq('highshelf', 5000, 0.7, m.air)).connect(on).connect(pan).connect(r === 'pulse' ? sum : this.duck);
+      const low = eq('highpass', m.hp, 0.7); input.connect(low).connect(eq('peaking', m.bell[0], 0.9, m.bell[1])).connect(eq('highshelf', 5000, 0.7, m.air)).connect(on).connect(pan).connect(r === 'pulse' ? sum : this.duck);
       const a = gain(m.room), b = gain(m.echo); pan.connect(a).connect(room); if (m.echo) pan.connect(b).connect(echo);
-      this.strips[r] = { input, on };
+      this.strips[r] = { input, on, low };
     }
     this.hang();
   }
@@ -53,19 +60,28 @@ export class Rig {
 
   hear(role: Role, on: boolean, t: number, fade = 0.05) { const g = this.strips[role].on.gain; g.cancelScheduledValues(t); g.setTargetAtTime(on ? 1 : 0, t, fade); }
 
-  play(n: Note, when: number, spb: number): boolean {
-    const { ctx, band } = this, voice = voiceOf(n, band), z = zone(voice, n.m, n.v); let b = this.bank.get(z.key), base = z.base;
-    // Not rendered yet: borrow the nearest one that is.
-    if (!b) for (const k of [2, -2, 4, -4, 6, -6]) { const o = this.bank.get(`${voice}.${z.base + k}.${z.soft}`) ?? this.bank.get(`${voice}.${z.base + k}.${1 - z.soft}`); if (o && !DRUMS.has(voice)) { b = o; base += k; break; } }
+  /** A guest on a part may sit lower than the band's own player, so the strip stops cutting the bottom off. */
+  open(role: Role, guest: boolean) { const hp = this.band.mix[role].hp; this.strips[role].low.frequency.value = guest ? Math.min(hp, 60) : hp; }
+
+  play(n: Note, when: number, spb: number, picks: Picks = {}): boolean {
+    const { ctx, band } = this, v = resolve(n, band, picks), voice = v.synth, rec = v.sample && shelf.get(v.sample[2]), drum = DRUMS.has(voice);
+    let b = rec, rate = 1;
+    if (rec) rate = v.hit ? 1 : 2 ** ((v.m - v.sample![0]) / 12);
+    else {
+      const z = zone(voice, v.m, n.v); let base = z.base; b = this.bank.get(z.key);
+      // Not rendered yet: borrow the nearest one that is.
+      if (!b) for (const k of [2, -2, 4, -4, 6, -6]) { const o = this.bank.get(`${voice}.${z.base + k}.${z.soft}`) ?? this.bank.get(`${voice}.${z.base + k}.${1 - z.soft}`); if (o && !drum) { b = o; base += k; break; } }
+      rate = drum ? 1 : 2 ** ((v.m - base) / 12);
+    }
     if (!b) return false;
-    const src = ctx.createBufferSource(), g = ctx.createGain(), rate = DRUMS.has(voice) ? 1 : 2 ** ((n.m - base) / 12), t = Math.max(when, ctx.currentTime), amp = n.v ** 1.35 * 1.5; src.buffer = b;
+    const src = ctx.createBufferSource(), g = ctx.createGain(), t = Math.max(when, ctx.currentTime), amp = n.v ** 1.35 * 1.5 * (rec ? v.sample![3] : 1); src.buffer = b;
     src.playbackRate.setValueAtTime(rate, t);
-    if (n.g !== undefined) { src.playbackRate.setValueAtTime(rate * 2 ** ((n.g - n.m) / 12), t); src.playbackRate.exponentialRampToValueAtTime(rate, t + (band.glide[n.p] ?? 0.05)); }
+    if (n.g !== undefined && !drum) { src.playbackRate.setValueAtTime(rate * 2 ** ((n.g - n.m) / 12), t); src.playbackRate.exponentialRampToValueAtTime(rate, t + (band.glide[n.p] ?? 0.05)); }
     src.connect(g).connect(this.strips[n.p].input); g.gain.setValueAtTime(amp, t);
     if (voice === 'swell' || voice === 'riser') { const full = voice === 'swell' ? 4 : 2.5, want = n.d * spb; src.start(t + Math.max(0, want - full), Math.max(0, full - want)); return true; }
     src.start(t);
-    if (DRUMS.has(voice)) { if (voice === 'kick' && band.duck) { const d = this.duck.gain; d.setTargetAtTime(dB(-band.duck), t, 0.005); d.setTargetAtTime(1, t + 0.05, 0.085); } return true; }
-    const long = held(voice), end = t + Math.max(0.05, n.d * spb * (long ? 0.98 : 1.15)), rel = long ? (voice === 'lowdrone' ? 0.4 : 0.075) : voice === 'moog' ? 0.02 : 0.14;
+    if (drum) { if (voice === 'kick' && band.duck) { const d = this.duck.gain; d.setTargetAtTime(dB(-band.duck), t, 0.005); d.setTargetAtTime(1, t + 0.05, 0.085); } return true; }
+    const long = held(voice), end = t + Math.max(0.05, n.d * spb * (long ? 0.98 : 1.15)), rel = long ? (voice === 'lowdrone' ? 0.4 : 0.075) : rec ? 0.22 : voice === 'moog' ? 0.02 : 0.14;
     g.gain.setTargetAtTime(0, end, rel); src.stop(end + rel * 7);
     return true;
   }

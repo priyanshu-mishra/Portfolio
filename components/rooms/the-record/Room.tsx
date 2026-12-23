@@ -6,7 +6,7 @@ import { build, moments, niceDate, pct, type Raw, type Rec, type Moment } from '
 import { createPlayer, type Player } from './player';
 import './record.css';
 
-const face = Sofia_Sans_Extra_Condensed({ subsets: ['latin'], display: 'swap' });
+const face = Sofia_Sans_Extra_Condensed({ subsets: ['latin'], display: 'swap', preload: false });
 
 interface Loaded { rec: Rec; tracks: Moment[]; exported: string; sha: string }
 

@@ -1,272 +1,250 @@
 /**
- * The night as the music sees it. One frame loop reads the audio clock, moves the camera along the score and
- * draws the ribbons, falling marks and chord names. It also reads the hand: drawing, bending, holding.
+ * The stage. The drawn line is the ground the players stand on: it scrolls past with the music, ripples where a
+ * note is struck, and folds into hills behind. One frame loop reads the audio clock and also reads the hand.
  */
 import { BANDS, type Band } from './bands';
 import { ROLES, type Note, type Role } from './compose';
-import { at, bend, N, read, READY, traits, type Line, type Pt } from './gesture';
-import { Land, type Scene } from './land';
+import { at, bend, N, read, READY, type Line, type Pt } from './gesture';
+import { INST, KITS, resolve, type KitId } from './instruments';
+import { figure, type Paint, type Pose } from './players';
 import type { Player } from './player';
+import { DRUMS } from './voices';
 import { clamp, mod } from './theory';
 
 type V3 = [number, number, number];
-const rgb = (h: string): V3 => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as V3, css = (c: readonly number[], a = 1) => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a})`;
+const rgb = (h: string): V3 => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as V3, css = (c: readonly number[], a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const mix = (a: readonly number[], b: readonly number[], k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const TINTS = ['sky', 'low', 'ground', 'hill', 'home', 'away', 'pull', 'lent', 'ribbon', 'second', 'mark', 'disc'] as const;
-const LOOKS = new Map(BANDS.map((b) => [b.id, Object.fromEntries(TINTS.map((k) => [k, rgb(b.look[k])])) as Record<(typeof TINTS)[number], V3>]));
-const RING = 128, FINE = 8, ease = (x: number) => { const t = clamp(x, 0, 1); return t * t * t * (t * (6 * t - 15) + 10); }, out = (x: number) => 1 - (1 - clamp(x, 0, 1)) ** 3;
-const VOICED = ['lead', 'counter', 'answer'] as const;
-interface Down { x: number; y: number; t: number; id: number; mode: 'draw' | 'wait' | 'bend' | 'hold' | 'reply' }
+type Tints = Record<(typeof TINTS)[number], V3>;
+const LOOKS = new Map(BANDS.map((b) => [b.id, Object.fromEntries(TINTS.map((k) => [k, rgb(b.look[k])])) as Tints]));
+const ease = (x: number) => { const t = clamp(x, 0, 1); return t * t * t * (t * (6 * t - 15) + 10); };
+/** Which colour of the band each part is dressed in, and where it stands: [across, back row?] on wide and tall screens. */
+const DRESS: Record<Role, keyof Tints> = { lead: 'ribbon', counter: 'second', bass: 'lent', chords: 'away', pulse: 'disc', answer: 'pull' };
+const SPOT: Record<Role, { wide: readonly [number, number]; tall: readonly [number, number] }> = {
+  bass: { wide: [0.14, 0], tall: [0.17, 0] }, chords: { wide: [0.3, 1], tall: [0.2, 1] }, lead: { wide: [0.47, 0], tall: [0.5, 0] },
+  pulse: { wide: [0.64, 1], tall: [0.53, 1] }, counter: { wide: [0.79, 0], tall: [0.83, 0] }, answer: { wide: [0.91, 1], tall: [0.85, 1] },
+};
+interface Down { x: number; y: number; t: number; id: number; mode: 'draw' | 'wait' | 'bend' | 'hold' | 'reply' | 'tap'; role?: Role }
 export type Phase = 'draw' | 'play';
-export interface Hooks { drawn(l: Line, pts: Pt[]): void; reply(l: Line): void; bend(l: Line): void; hold(on: boolean): void; frame(beat: number): void }
+export interface Hooks { drawn(l: Line, pts: Pt[]): void; reply(l: Line): void; bend(l: Line): void; hold(on: boolean): void; tap(role: Role): void; frame(beat: number): void }
 
 export class World {
   phase: Phase = 'draw';
   ghost = 0;
   /** Lines that draw themselves while nobody else is: ours, or the one that came with the link. */
   examples: readonly Line[] = READY;
-  private land: Land | null = null; private g: CanvasRenderingContext2D; private raf = 0; private off = new AbortController(); private ro: ResizeObserver;
-  private w = 1; private h = 1; private dpr = 1; private last = 0; private clock = 0; private born = performance.now();
-  private vp = new Float32Array(16); private eye: V3 = [0, 0, 0]; private turn = 0; private now = -2; private lean = 0;
-  private a = new Uint8Array(RING * 4 * 4); private b = new Uint8Array(RING * 4 * 4); private af = new Float32Array(RING * 4 * 4); private at = new Float32Array(RING * 4 * 4); private bf = new Float32Array(RING * 4 * 4); private bt = new Float32Array(RING * 4 * 4);
-  private y = VOICED.map(() => new Float32Array(RING * FINE).fill(2.4)); private yt = VOICED.map(() => new Float32Array(RING * FINE).fill(2.4)); private wid = VOICED.map(() => new Float32Array(RING * FINE)); private widt = VOICED.map(() => new Float32Array(RING * FINE));
-  private parts: Record<Role, Note[]> = { lead: [], counter: [], bass: [], chords: [], pulse: [], answer: [] };
-  private version = -1; private col = structuredClone(LOOKS.get('strings')!); private form: [number, number] = [0, 0]; private mixf = 1; private mid = 74; private lift = 0;
-  private ribs = VOICED.map(() => new Float32Array(7 * 1400)); private scene: Scene; private px = new Float32Array(600); private pn = 0;
-  private stroke: { x: number; y: number; t: number }[] = []; private down: Down | null = null; private pull = { on: false, x: 0, y: 0, off: 0, vel: 0, beat: 0, sent: 0 }; private left = 0; private hits = 0; private mx = 0.5; private my = 0.5;
-  private cloud: Pt[] = []; private hand = 0;
+  private g: CanvasRenderingContext2D; private raf = 0; private off = new AbortController(); private ro: ResizeObserver;
+  private w = 1; private h = 1; private dpr = 1; private last = 0; private clock = 0; private born = performance.now(); private left = 0;
+  private now = 0; private real = 0; private col: Tints = structuredClone(LOOKS.get('strings')!); private mood: V3 = [...LOOKS.get('strings')!.home]; private zoom = 1;
+  /** The heights the hills are folded from: they ease towards whatever line is current. */
+  private shape = new Float32Array(N).fill(0.3);
+  private version = -1; private parts: Record<Role, Note[]> = { lead: [], counter: [], bass: [], chords: [], pulse: [], answer: [] };
+  private lit: Record<Role, number> = { lead: 1, counter: 1, bass: 1, chords: 1, pulse: 1, answer: 1 };
+  private played: Record<Role, Note | null> = { lead: null, counter: null, bass: null, chords: null, pulse: null, answer: null };
+  private ripples = new Float32Array(6 * 3); private nr = 0;
+  private stroke: { x: number; y: number; t: number }[] = []; private down: Down | null = null; private cloud: Pt[] = []; private hand = 0;
+  private pull = { on: false, x: 0, y: 0, off: 0, vel: 0, beat: 0, sent: 0, from: 0 };
 
-  constructor(private gl: HTMLCanvasElement, private ink: HTMLCanvasElement, private player: () => Player | null, public band: Band, private calm: () => boolean, private font: string, private hooks: Hooks) {
-    this.g = ink.getContext('2d')!;
-    try { this.land = new Land(gl); } catch { this.land = null; }
-    this.scene = { vp: this.vp, eye: this.eye, now: 0, beat: 0, form: this.form, mixf: 1, sky: this.col.sky, low: this.col.low, ground: this.col.ground, hill: this.col.hill, second: this.col.second, disc: this.col.disc, horizon: 0, aspect: 1, moon: [0.5, 0.5, 0.1], phase: 0.25, dawn: 0, road: 1, hills: 1, time: 0, hit: 0, travel: 0, ribbons: this.ribs.map((data, i) => ({ data, count: 0, col: i ? this.col.second : this.col.ribbon, alpha: 1 })) };
+  constructor(private canvas: HTMLCanvasElement, private player: () => Player | null, public band: Band, private calm: () => boolean, private font: string, private hooks: Hooks) {
+    this.g = canvas.getContext('2d', { alpha: false })!;
     this.paint(band, true);
     const o = { signal: this.off.signal };
-    ink.addEventListener('pointerdown', this.onDown, o); ink.addEventListener('pointermove', this.onMove, o); ink.addEventListener('pointerup', this.onUp, o); ink.addEventListener('pointercancel', this.onUp, o); ink.addEventListener('contextmenu', (e) => e.preventDefault(), o);
+    canvas.addEventListener('pointerdown', this.onDown, o); canvas.addEventListener('pointermove', this.onMove, o); canvas.addEventListener('pointerup', this.onUp, o); canvas.addEventListener('pointercancel', this.onUp, o); canvas.addEventListener('contextmenu', (e) => e.preventDefault(), o);
     document.addEventListener('visibilitychange', () => { cancelAnimationFrame(this.raf); if (!document.hidden) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } }, o);
-    this.ro = new ResizeObserver(() => this.size()); this.ro.observe(ink); this.size(); this.raf = requestAnimationFrame(this.frame);
+    this.ro = new ResizeObserver(() => this.size()); this.ro.observe(canvas); this.size(); this.raf = requestAnimationFrame(this.frame);
   }
-  dispose() { cancelAnimationFrame(this.raf); this.off.abort(); this.ro.disconnect(); this.land?.dispose(); }
-  private size() { const r = this.ink.getBoundingClientRect(); this.w = Math.max(1, r.width); this.h = Math.max(1, r.height); this.dpr = Math.min(2, devicePixelRatio || 1); for (const c of [this.gl, this.ink]) { c.width = Math.round(this.w * this.dpr); c.height = Math.round(this.h * this.dpr); } }
+  dispose() { cancelAnimationFrame(this.raf); this.off.abort(); this.ro.disconnect(); }
+  private size() { const r = this.canvas.getBoundingClientRect(); this.w = Math.max(1, r.width); this.h = Math.max(1, r.height); this.dpr = Math.min(2, devicePixelRatio || 1); this.canvas.width = Math.round(this.w * this.dpr); this.canvas.height = Math.round(this.h * this.dpr); }
 
-  /** New colours and landform. They arrive over a bar, not at once. */
-  paint(band: Band, now = false) { this.band = band; if (now) { const l = LOOKS.get(band.id)!; for (const k of TINTS) for (let i = 0; i < 3; i++) this.col[k][i] = l[k][i]; this.form[0] = this.form[1] = band.look.form; this.mixf = 1; } else if (band.look.form !== this.form[1]) { this.form[0] = this.mixf > 0.5 ? this.form[1] : this.form[0]; this.form[1] = band.look.form; this.mixf = 0; } }
-  /** A finished line turns into the road ahead. */
-  go(pts: Pt[] | null) { this.cloud = pts ?? this.examples[this.ghost].y.map((y, i) => this.ghostAt(i / (N - 1), y)); this.phase = 'play'; this.left = performance.now(); this.version = -1; this.now = -2; }
+  /** New colours. They arrive over a bar, not at once. */
+  paint(band: Band, now = false) { this.band = band; if (now) { const l = LOOKS.get(band.id)!; for (const k of TINTS) for (let i = 0; i < 3; i++) this.col[k][i] = l[k][i]; } }
+  go(pts: Pt[] | null) { this.cloud = pts ?? this.examples[this.ghost].y.map((y, i) => this.ghostAt(i / (N - 1), y)); this.phase = 'play'; this.left = performance.now(); this.version = -1; this.now = -2; this.stroke = []; }
   back() { this.phase = 'draw'; this.stroke = []; this.born = performance.now(); this.ghost = (this.ghost + 1) % this.examples.length; this.version = -1; }
 
-  /* Camera: straight on while drawing, then over the shoulder of the music. */
-  private camera(dt: number) {
-    const tall = this.w / this.h < 0.8, to = this.phase === 'play' ? (this.calm() ? 1 : ease((performance.now() - this.left - 260) / 1700)) : 0; this.turn = this.phase === 'play' ? to : this.calm() ? 0 : Math.max(0, this.turn - dt * 1.4);
-    const k = ease(this.turn), m = (a: number, b: number) => a + (b - a) * k, sway = this.calm() ? 0 : 1, sx = (this.mx - 0.5) * sway, sy = (this.my - 0.5) * sway; this.lean += ((this.phase === 'play' ? this.lift : 0) - this.lean) * Math.min(1, dt * 0.8);
-    const eye: V3 = [m(0, tall ? -5.5 : -8.6) + sx * m(0.5, 1), m(3.1, tall ? 7.2 : 6.1) + this.lean * 0.6 - sy * 0.7, m(tall ? 20 : 15.5, tall ? 13.5 : 10.4)], look: V3 = [m(0, tall ? 3.7 : 8.6), m(3.1, tall ? 0.6 : 0.5) + this.lean * 0.5, m(0, tall ? -2 : -3.4)], fov = m(tall ? 40 : 38, tall ? 52 : 40) * Math.PI / 360;
-    for (let i = 0; i < 3; i++) this.eye[i] = eye[i];
-    const f = [look[0] - eye[0], look[1] - eye[1], look[2] - eye[2]], fl = Math.hypot(f[0], f[1], f[2]); f[0] /= fl; f[1] /= fl; f[2] /= fl; const rl = Math.hypot(f[0], f[2]), r = [-f[2] / rl, 0, f[0] / rl], u = [-r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1]];
-    const t = 1 / Math.tan(fov), as = this.w / this.h, n = 0.3, z = 160, A = (z + n) / (n - z), B = (2 * z * n) / (n - z), d = (v: number[]) => -(v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2]), v = this.vp;
-    v[0] = (r[0] * t) / as; v[4] = (r[1] * t) / as; v[8] = (r[2] * t) / as; v[12] = (d(r) * t) / as; v[1] = u[0] * t; v[5] = u[1] * t; v[9] = u[2] * t; v[13] = d(u) * t; v[2] = -f[0] * A; v[6] = -f[1] * A; v[10] = -f[2] * A; v[14] = -d(f) * A + B; v[3] = f[0]; v[7] = f[1]; v[11] = f[2]; v[15] = d(f);
+  /* Where things are */
+  private get tall() { return this.w / this.h < 0.85; }
+  private get beatPx() { return this.w / (this.tall ? 9 : 16); }
+  private get headX() { return this.w * (this.tall ? 0.5 : 0.47); }
+  private get baseY() { return this.h * (this.phase === 'draw' ? 0.735 : this.tall ? 0.615 : 0.69); }
+  private get amp() { return this.h * (this.tall ? 0.05 : 0.075); }
+  /** Height of the drawn line at a beat, -1..1. It repeats every eight bars, joined over the last two beats. */
+  private lift(l: readonly number[], beat: number) { const b = mod(beat, 32), y = at(l as number[], b / 32); return ((b > 30 ? y + (l[0] - y) * ease((b - 30) / 2) : y) - 0.5) * 2; }
+  private lineAt(x: number) {
+    const p = this.player(), beat = this.phase === 'play' ? this.now + (x - this.headX) / this.beatPx : (x / this.w) * 30;
+    let y = this.baseY - this.lift(this.phase === 'play' && p ? p.line.y : this.shape as unknown as number[], beat) * this.amp * (this.phase === 'play' ? 1 : 0.35);
+    if (this.pull.off) y -= this.pull.off * Math.exp(-(((beat - this.pull.beat) / 1.6) ** 2)) * this.amp * 4;
+    for (let i = 0; i < this.nr * 3; i += 3) { const d = Math.abs(x - this.ripples[i]), age = this.ripples[i + 1]; y += this.ripples[i + 2] * Math.exp(-d / 90 - age * 2.6) * Math.sin(d / 9 - age * 22) * (d < age * 420 + 20 ? 1 : 0); }
+    return y;
   }
-  private sx = 0; private sy = 0; private sw = 1;
-  /** World to screen pixels; the result is left in sx, sy and sw (pixels for one unit). */
-  private put(x: number, y: number, z: number) { const v = this.vp, w = Math.max(0.05, v[3] * x + v[7] * y + v[11] * z + v[15]); this.sx = ((v[0] * x + v[4] * y + v[8] * z + v[12]) / w * 0.5 + 0.5) * this.w; this.sy = (0.5 - (v[1] * x + v[5] * y + v[9] * z + v[13]) / w * 0.5) * this.h; this.sw = (Math.hypot(v[1], v[5], v[9]) * this.h * 0.5) / w; return v[3] * x + v[7] * y + v[11] * z + v[15] > 0.4; }
-  private yOf(m: number) { return 2.5 + 2.7 * Math.tanh(((m - this.mid) * 0.17) / 2.7); }
+  private place(r: Role) { const [u, back] = SPOT[r][this.tall ? 'tall' : 'wide'], x = u * this.w, size = Math.min(this.w * (this.tall ? 0.27 : 0.125), this.h * 0.205) * (back ? 0.86 : 1); return { x, y: back ? this.baseY - this.h * (this.tall ? 0.168 : 0.175) : this.lineAt(x), size, back }; }
+  private hearing(r: Role) { return r !== 'answer' || !!this.player()?.reply; }
 
-  /* What the music says the land should look like. */
-  private read(p: Player) {
-    this.version = p.version; const P = this.parts; for (const k in P) P[k as Role].length = 0;
-    for (const s of p.pieces) for (const n of s.notes) if (!n.voice || n.p === 'pulse' || n.voice === 'lowstrings') P[n.p].push(n);
-    const [bl, bh] = this.band.range.bass, from = Math.floor(Math.max(this.now, 0)) - 26, L = LOOKS.get(this.band.id)!; this.mid = this.band.range.lead;
-    const low = P.bass.filter((n) => n.d >= 0.4);
-    for (let q = 0; q < RING * 4; q++) {
-      const beat = from + q / 4, i = mod(from * 4 + q, RING * 4) * 4, s = p.slotAt(Math.max(0, beat)), c = s?.c, root = low.findLast((n) => n.t <= beat + 0.01)?.m ?? bl, piece = p.pieceAt(Math.max(0, beat)), e = piece?.energy[clamp(Math.floor((beat - piece.t0) / 4), 0, piece.bars - 1)] ?? 0.2;
-      this.at[i] = clamp((root - bl) / (bh - bl), 0, 1) * (0.35 + e * 0.65); this.at[i + 1] = c ? { T: 0.15, S: 0.5, D: 0.95 }[c.fn] : 0.2; this.at[i + 2] = e;
-      const k = !c ? L.home : c.why === 'borrowed' ? L.lent : c.fn === 'T' ? L.home : c.fn === 'S' ? L.away : L.pull; for (let j = 0; j < 3; j++) this.bt[i + j] = k[j]; this.bt[i + 3] = s ? (piece.slots.indexOf(s) % 2 ? 0.8 : 0.2) : 0.2;
-    }
-    VOICED.forEach((r, v) => {
-      const ns = P[r]; let i = 0;
-      for (let q = 0; q < RING * FINE; q++) {
-        const beat = from + q / FINE, k = mod(from * FINE + q, RING * FINE); while (i < ns.length - 1 && ns[i + 1].t <= beat + 1e-6) i++;
-        const n = ns[i], nx = ns[i + 1]; if (!n) { this.widt[v][k] = 0; continue; }
-        const gap = nx ? nx.t - n.t : 9, w = Math.min(0.6, gap * 0.7), f = nx && beat > nx.t - w ? ease((beat - nx.t + w) / w) : 0, y0 = this.yOf(n.m), y1 = nx ? this.yOf(nx.m) : y0;
-        this.yt[v][k] = y0 + (y1 - y0) * f; const on = beat >= n.t - 0.4 && beat <= n.t + n.d + 0.1; this.widt[v][k] = on ? 0.55 + n.v * 0.6 : v === 2 || beat < ns[0].t - 0.4 || gap > 6 ? 0 : 0.3;
-        if (!v) this.at[mod(Math.floor(beat * 4), RING * 4) * 4 + 3] = clamp((this.yt[0][k] - 0.8) / 5, 0, 1);
-      }
-    });
-  }
-  /** While nothing plays, the hills copy whatever is being drawn. */
-  private echoLine(u: number, y: number) { const x = (u - 0.5) * this.span(); for (let q = -3; q <= 3; q++) { const i = mod(Math.round(x * 4) + q, RING * 4) * 4; this.at[i + 3] = clamp(y * 1.25 - 0.12, 0, 1); } }
-  private span() { return ((15.5 * Math.tan((38 * Math.PI) / 360) * 2 * this.w) / this.h) * 1.35; }
-  private ghostAt(u: number, y: number): Pt { const s = this.w < 700 ? 0.08 : 0.14; return { x: s + u * (1 - 2 * s), y: 0.25 + y * 0.38, t: 0 }; }
-
-  private melt(dt: number) {
-    const k = this.calm() ? 1 : 1 - Math.exp(-dt * 7), c = this.calm() ? 1 : 1 - Math.exp(-dt * 2.4), l = LOOKS.get(this.band.id)!;
-    for (let i = 0; i < this.af.length; i++) { this.af[i] += (this.at[i] - this.af[i]) * k; this.a[i] = this.af[i] * 255; this.bf[i] = i % 4 === 3 ? this.bt[i] : this.bf[i] + (this.bt[i] - this.bf[i]) * k; this.b[i] = this.bf[i] * 255; }
-    for (let v = 0; v < 3; v++) { const y = this.y[v], yt = this.yt[v], w = this.wid[v], wt = this.widt[v]; for (let i = 0; i < y.length; i++) { y[i] += (yt[i] - y[i]) * k; w[i] += (wt[i] - w[i]) * k; } }
-    for (const t of TINTS) for (let i = 0; i < 3; i++) this.col[t][i] += (l[t][i] - this.col[t][i]) * c;
-    this.mixf = Math.min(1, this.mixf + (this.calm() ? 1 : dt / 1.6));
-  }
-
-  /** How lit each player is: silenced ones go dark in the land as well as in the sound. */
-  private lit: Record<Role, number> = { lead: 1, counter: 1, bass: 1, chords: 1, pulse: 1, answer: 1 };
   private frame = (time: number) => {
     this.raf = requestAnimationFrame(this.frame);
-    const dt = Math.min(0.05, (time - this.last) / 1000 || 0.016), calm = this.calm(), p = this.player(), beat = p && this.phase === 'play' ? p.beat() : -1; this.last = time; if (!p || p.playing || this.phase === 'draw') this.clock += dt;
-    if (this.phase === 'play') { const b = p && p.pieces.length && beat > -50 && (beat !== -1 || this.now > -0.9) ? Math.max(-2, beat) : -2; this.now = calm ? Math.floor(Math.max(0, b) / 4) * 4 : b; if (p && p.pieces.length && p.version !== this.version) this.read(p); } else this.now = 0;
-    const real = this.phase === 'play' ? Math.max(-2, beat) : 0, look = p && this.phase === 'play' && p.pieces.length ? p.bandAt(real) : null; if (look && look !== this.band && p) { this.paint(look); this.read(p); }
-    // Lift the camera with the music.
-    if (p?.pieces.length) { const i = mod(Math.floor(Math.max(0, real) * 4), RING * 4) * 4; this.lift = this.af[i + 2] ?? 0; }
-    if (this.phase === 'draw') this.idle(time, calm);
-    this.camera(dt); this.melt(dt); this.flex(dt, real);
-    const s = this.scene, piece = p?.pieceAt(Math.max(0, real)), round = piece ? clamp(((piece.index % 6) + (real - piece.t0) / (piece.bars * 4)) / 6, 0, 1) : 0.12, tall = this.w / this.h < 0.8;
-    this.hits *= Math.exp(-dt * 5);
-    s.now = this.now; s.beat = calm ? 0 : this.phase === 'play' ? real : this.clock * 0.7; s.mixf = ease(this.mixf); s.aspect = this.w / this.h; s.time = calm ? 0 : this.clock; s.hit = this.hits; s.travel = ease(this.turn); s.dawn = this.phase === 'play' ? clamp((real - 250) / 420, 0, 1) : 0; s.phase = 0.02 + 0.96 * (round < 0.7 ? round * 0.72 : 0.504 + (round - 0.7) * 1.6);
-    this.put(this.eye[0] + (this.vp[3]) * 1000, 0, this.eye[2] + (this.vp[11]) * 1000); s.horizon = 1 - (2 * this.sy) / this.h; const k = ease(this.turn); s.moon = tall ? [0.8, 0.8, 0.055] : [0.62 - k * 0.12, 0.52 + k * 0.24, 0.15];
-    for (const r of ROLES) this.lit[r] += ((p && this.phase === 'play' && !p.on(r) ? 0 : 1) - this.lit[r]) * (calm ? 1 : 1 - Math.exp(-dt * 6)); s.road = this.lit.chords; s.hills = this.lit.bass;
-    this.weave(real); for (let i = 0; i < 3; i++) s.ribbons[i].alpha = this.phase === 'play' ? out((time - this.left - 1500) / 500) * (0.12 + 0.88 * this.lit[VOICED[i]]) : 0;
-    if (calm && this.phase === 'play') for (let i = 0; i < 3; i++) s.ribbons[i].alpha = 0.12 + 0.88 * this.lit[VOICED[i]];
-    this.land?.draw(s, this.a, this.b);
-    this.sketch(time, real, p); this.hooks.frame(this.phase === 'play' ? beat : -9);
+    const dt = Math.min(0.05, (time - this.last) / 1000 || 0.016), calm = this.calm(), p = this.player(), playing = this.phase === 'play', beat = p && playing ? p.beat() : -1; this.last = time; if (!p || p.playing || !playing) this.clock += dt;
+    if (playing) { this.real = p?.pieces.length && beat > -50 ? Math.max(-2, beat) : -2; this.now = calm ? Math.floor(Math.max(0, this.real) / 4) * 4 : this.real; } else this.real = this.now = 0;
+    if (p?.pieces.length && p.version !== this.version) { this.version = p.version; for (const r of ROLES) this.parts[r].length = 0; for (const s of p.pieces) for (const n of s.notes) if (!n.voice || n.p === 'pulse' || n.voice === 'lowstrings') this.parts[n.p].push(n); }
+    const look = p && playing && p.pieces.length ? p.bandAt(Math.max(0, this.real)) : null; if (look && look !== this.band) this.paint(look);
+    // Colour follows the harmony.
+    const l = LOOKS.get(this.band.id)!, k = calm ? 1 : 1 - Math.exp(-dt * 2.4); for (const t of TINTS) this.col[t] = mix(this.col[t], l[t], k);
+    const slot = playing ? p?.slotAt(Math.max(0, this.real)) : undefined, c = slot?.c; this.mood = mix(this.mood, !c ? l.home : c.why === 'borrowed' ? l.lent : c.fn === 'T' ? l.home : c.fn === 'S' ? l.away : l.pull, calm ? 1 : 1 - Math.exp(-dt * 5));
+    const piece = playing ? p?.pieceAt(Math.max(0, this.real)) : undefined, energy = piece?.energy[clamp(Math.floor((this.real - piece.t0) / 4), 0, piece.bars - 1)] ?? 0;
+    this.zoom += ((calm ? 1 : 1 + energy * 0.035) - this.zoom) * Math.min(1, dt * 0.7);
+    // The hills fold towards the current line, or towards the one being drawn.
+    if (!playing) this.idle(time, calm);
+    const target = playing && p ? p.line.y : null; for (let i = 0; i < N; i++) { const to = target ? target[i] : this.traced(i / (N - 1)); this.shape[i] += (to - this.shape[i]) * (calm ? 1 : Math.min(1, dt * 4)); }
+    this.listen(p, calm); this.flex(dt);
+    this.scene(p, energy, calm, time);
+    this.hooks.frame(playing ? beat : -9);
   };
 
-  /** Ribbons as strips of paper with a lit side, rebuilt each frame from the pitch rings. */
-  private weave(real: number) {
-    const step = 1 / FINE, start = Math.floor((this.now - 12) * FINE) / FINE; this.pn = 0;
-    for (let v = 0; v < 3; v++) {
-      const d = this.ribs[v], z = [0.2, -2.3, 1.7][v], deep = [0.85, 0.34, 0.4][v], ns = this.parts[VOICED[v]]; let i = 0, c = 0, ni = 0;
-      while (ni < ns.length - 1 && ns[ni + 1].t <= real) ni++;
-      const n = ns[ni], age = n && real >= n.t ? real - n.t : 9, amp = this.calm() ? 0 : 0.26 * Math.exp(-age * 3.2) * (v ? 0.6 : 1);
-      for (let b = start; b < this.now + 60; b += step) {
-        const k = mod(Math.round(b * FINE), RING * FINE), k2 = (k + 1) % (RING * FINE), x = b - this.now, dist = Math.abs(b - real); let y = this.y[v][k]; const w = this.wid[v][k];
-        if (dist < 5) y += amp * Math.sin(dist * 4.2 - age * 17) * Math.exp(-dist * 0.7);
-        if (!v && this.pull.off) y += this.pull.off * Math.exp(-(((b - this.pull.beat) / 1.5) ** 2));
-        const slope = (this.y[v][k2] - this.y[v][k]) * FINE, shade = clamp(0.62 + slope * 0.16, 0.1, 1), half = deep * w * 0.5;
-        if (!v && x > -3 && x < 40 && this.pn < 598 && (i % 2 === 0)) { this.put(x, y, z); this.px[this.pn++] = this.sx; this.px[this.pn++] = this.sy; } i++;
-        for (const e of [half, -half]) { d[c++] = x; d[c++] = y + (e > 0 ? 0 : 0.05 * w); d[c++] = z + e; d[c++] = shade; d[c++] = b - real; d[c++] = e > 0 ? 0 : 1; d[c++] = clamp(w * 5, 0, 1) * (v ? clamp((x + 7) / 4, 0, 1) : 1); }
-      }
-      this.scene.ribbons[v].count = c / 7;
+  /** Find the note each part is on, and start a ripple where one has just begun. */
+  private listen(p: Player | null, calm: boolean) {
+    this.nr = 0; const playing = this.phase === 'play';
+    for (const r of ROLES) {
+      this.lit[r] += ((p && playing && !p.on(r) ? 0.28 : 1) - this.lit[r]) * (calm ? 1 : 0.15);
+      let hit: Note | null = null; if (playing) { const ns = this.parts[r]; for (let i = ns.length - 1; i >= 0; i--) if (ns[i].t <= this.real) { hit = ns[i]; break; } }
+      this.played[r] = hit;
+      const age = hit ? this.real - hit.t : 9;
+      if (!calm && hit && age < 1.6 && this.nr < 6 && this.lit[r] > 0.5 && this.hearing(r)) { const o = this.nr++ * 3, at = this.place(r); this.ripples[o] = at.x; this.ripples[o + 1] = age * 0.6; this.ripples[o + 2] = (r === 'pulse' && !/kick|ge|taiko|timp/.test(hit.voice ?? '') ? 4 : 11) * hit.v; }
     }
   }
+  private pose(r: Role, p: Player | null, calm: boolean): { pose: Pose; shape: Parameters<typeof figure>[1]; size: number } {
+    const n = this.played[r], band = p && this.phase === 'play' ? p.bandAt(Math.max(0, this.real)) : this.band, picks = p?.picks ?? this.picks;
+    const v = resolve(n ?? { p: r, t: 0, d: 1, m: 60, v: 0, o: 0 }, band, picks), age = n ? this.real - n.t : 9, on = !!n && age < n.d + 0.05 && this.lit[r] > 0.5;
+    const kit = (picks.pulse ?? band.kit) as KitId | undefined, inst = v.inst ?? INST.get(v.synth), struck = r === 'pulse' && (DRUMS.has(v.synth) || !inst);
+    const shape = struck ? KITS[kit ?? 'machine'].shape : inst?.shape ?? (v.synth === 'lowdrone' || v.synth === 'lowstrings' || v.synth === 'spicc' || v.synth === 'sarangi' ? 'bowed' : v.synth === 'tanpura' ? 'guitar' : v.synth === 'whistle' ? 'flute' : 'keys');
+    const [lo, hi] = r === 'bass' ? band.range.bass : r === 'chords' ? band.range.chords : r === 'counter' ? band.range.counter : [(r === 'answer' ? band.range.answer : band.range.lead) - 10, (r === 'answer' ? band.range.answer : band.range.lead) + 12];
+    const ring = this.lit[r] < 0.5 || !n ? 0 : calm ? (on ? 1 : 0) : on && !struck ? 0.55 + 0.45 * Math.exp(-age * 2) : Math.exp(-age * 3);
+    return { shape, size: inst && !struck ? inst.size : 1, pose: { age: this.lit[r] > 0.5 ? age : 9, on, ring, pitch: clamp(((n?.m ?? lo) - lo) / Math.max(5, hi - lo), 0, 1), midi: n?.m ?? 0, hit: n?.voice, time: this.clock, calm, asleep: this.phase === 'draw' } };
+  }
+  /** Choices made before anything plays still show on the sleeping cast. */
+  picks: Player['picks'] = {};
 
-  /* The flat layer: the stroke, falling marks, beads, chord names, the star map. */
-  private sketch(time: number, real: number, p: Player | null) {
-    const { g, w, h } = this, calm = this.calm(); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round';
-    if (!this.land) { g.fillStyle = css(this.col.sky); g.fillRect(0, 0, w, h); }
-    if (this.phase === 'play' && p?.pieces.length) {
-      const show = calm ? 1 : clamp((time - this.left - 1300) / 700, 0, 1); g.globalAlpha = show;
-      this.names(p, real); this.marks(real); this.beads(real); this.stars(p, real); g.globalAlpha = 1;
-      if (show < 1) this.becoming(time);
+  /* Painting */
+  private scene(p: Player | null, energy: number, calm: boolean, time: number) {
+    const { g, w, h, col } = this, base = this.baseY, playing = this.phase === 'play', mood = this.mood;
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.globalAlpha = 1; g.lineCap = g.lineJoin = 'round';
+    const sky = g.createLinearGradient(0, 0, 0, base); sky.addColorStop(0, css(col.sky)); sky.addColorStop(0.62, css(mix(col.sky, col.low, 0.8))); sky.addColorStop(1, css(mix(col.low, mood, 0.55))); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    // Paper stars and the disc.
+    g.fillStyle = css(col.ribbon, 0.75); for (let i = 0; i < 46; i++) { const x = mod(i * 197.3 - (calm ? 0 : this.now * (1.5 + (i % 3))), w), y = mod(i * 89.7, base * 0.55), r = 0.8 + (i % 4) * 0.45; g.globalAlpha = calm ? 0.6 : 0.4 + 0.35 * Math.sin(this.clock * (0.5 + (i % 5) * 0.3) + i); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.globalAlpha = 1;
+    const R = Math.min(w, h) * (this.tall ? 0.075 : 0.1), mx = w * (this.tall ? 0.87 : 0.76), my = h * (this.tall ? 0.4 : 0.22);
+    g.fillStyle = css(col.disc, 0.1); g.beginPath(); g.arc(mx, my, R * (1.5 + (calm ? 0 : energy * 0.25)), 0, 7); g.fill(); g.fillStyle = css(col.disc); g.beginPath(); g.arc(mx, my, R, 0, 7); g.fill();
+
+    g.save(); g.translate(w / 2, base); g.scale(this.zoom, this.zoom); g.translate(-w / 2, -base);
+    // Three folds of hills made from the same line, each moving at its own pace.
+    const fold = (lift: number, height: number, stretch: number, speed: number, colour: string, edge: string) => {
+      const path = (dy: number) => { g.beginPath(); g.moveTo(-60, h + 60); for (let x = -60; x <= w + 72; x += 12) g.lineTo(x, base - lift - this.lift(this.shape as unknown as number[], x / stretch + this.now * speed + lift) * height + dy); g.lineTo(w + 72, h + 60); g.closePath(); };
+      g.fillStyle = 'rgba(0,0,0,.2)'; path(-7); g.fill(); g.fillStyle = edge; path(-1.5); g.fill(); g.fillStyle = colour; path(1); g.fill();
+    };
+    fold(h * 0.21, h * 0.075, w / 26, 0.18, css(mix(col.low, col.hill, 0.45)), css(mix(col.hill, mood, 0.7)));
+    fold(h * 0.12, h * 0.055, w / 40, 0.4, css(mix(col.hill, mood, 0.28)), css(mix(mood, col.ribbon, 0.25)));
+    // Light falls on whoever is playing, in the colour of the chord.
+    const cast = ROLES.filter((r) => this.hearing(r)), poses = cast.map((r) => ({ r, ...this.pose(r, p, calm), at: this.place(r) }));
+    if (playing) for (const c of poses) { const a = c.pose.ring * 0.16 * this.lit[c.r]; if (a < 0.01) continue; g.fillStyle = css(mix(mood, col.ribbon, 0.45), a); g.beginPath(); g.moveTo(c.at.x - 6, -40); g.lineTo(c.at.x + 6, -40); g.lineTo(c.at.x + c.at.size * 0.6, c.at.y); g.lineTo(c.at.x - c.at.size * 0.6, c.at.y); g.fill(); }
+    const stand = (c: (typeof poses)[number]) => {
+      const s = (c.at.size / 100) * c.size, paint: Paint = { body: css(col[DRESS[c.r]]), dark: css(col.sky), accent: css(mix(col[DRESS[c.r]], c.r === 'lead' ? col.pull : col.ribbon, 0.5)), paper: css(col.ribbon) };
+      g.save(); g.translate(c.at.x, c.at.y); g.scale(s, s); g.globalAlpha = this.lit[c.r]; figure(g, c.shape, paint, c.pose); g.restore();
+      if (playing && !calm) this.notes(c.r, c.at.x, c.at.y - c.at.size, col[DRESS[c.r]]);
+    };
+    // Those at the back stand on their own paper shelves.
+    for (const c of poses) if (c.at.back) { const half = c.at.size * 0.55; g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.roundRect(c.at.x - half + 4, c.at.y + 3, half * 2, 11, 5); g.fill(); g.fillStyle = css(mix(col.hill, col.ribbon, 0.35)); g.beginPath(); g.roundRect(c.at.x - half, c.at.y - 1, half * 2, 9, 5); g.fill(); line2(g, css(col.ribbon, 0.25), 1.5, c.at.x, c.at.y + 8, c.at.x, this.lineAt(c.at.x)); stand(c); }
+    // The floor, and the line itself.
+    const trace = () => { g.beginPath(); for (let x = -40; x <= w + 46; x += 6) { if (x === -40) g.moveTo(x, this.lineAt(x)); else g.lineTo(x, this.lineAt(x)); } };
+    trace(); g.lineTo(w + 60, h + 60); g.lineTo(-60, h + 60); g.closePath(); g.fillStyle = css(col.ground); g.fill();
+    if (playing && p?.pieces.length) this.names(p);
+    const show = !playing || calm ? 1 : clamp((time - this.left - 1100) / 450, 0, 1);
+    g.save(); g.translate(0, 8); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 9; trace(); g.stroke(); g.restore();
+    g.globalAlpha = (playing ? 1 : 0.3) * show; g.strokeStyle = css(col.ribbon); g.lineWidth = playing ? Math.max(5, h * 0.009) : 4; trace(); g.stroke(); g.globalAlpha = 1;
+    for (const c of poses) if (!c.at.back) stand(c);
+    if (playing && calm) line2(g, css(col.second), 2, this.headX + (this.real - this.now) * this.beatPx, base + 20, this.headX + (this.real - this.now) * this.beatPx, base + 60);
+    g.restore();
+
+    // The flat layer: the stroke being drawn, the one turning into the stage, and the bend handle.
+    if (!playing && this.stroke.length > 1) { const e = this.stroke.at(-1)!; this.brush(this.stroke, css(col.ribbon, this.down ? 1 : this.hand), 1); if (!this.down && this.hand > 0.1) { g.fillStyle = css(col.second, this.hand); g.beginPath(); g.arc(e.x, e.y, 8, 0, 7); g.fill(); } }
+    if (playing && show < 1) this.becoming(time);
+    if (this.down?.mode === 'reply' && this.stroke.length > 1) this.brush(this.stroke, css(col.second), 1);
+    if (this.pull.on) { g.strokeStyle = css(col.second); g.lineWidth = 3; g.beginPath(); g.arc(this.pull.x, this.pull.y, 18, 0, 7); g.stroke(); }
+  }
+  /** Notes leave their player as scraps of paper: higher notes fly higher. */
+  private notes(r: Role, x: number, top: number, colour: V3) {
+    const { g } = this, ns = this.parts[r]; if (r === 'pulse' || this.lit[r] < 0.5) return;
+    for (let i = ns.length - 1, shown = 0; i >= 0 && shown < 5; i--) {
+      const n = ns[i], age = this.real - n.t; if (age < 0) continue; if (age > 3) break; shown++;
+      const X = x + Math.sin(age * 2.1 + n.m) * 14 + age * 9, Y = top - age * (20 + ((n.m % 24) / 24) * 34), s = 4 + n.v * 4;
+      g.save(); g.translate(X, Y); g.rotate(Math.sin(age * 3 + n.m) * 0.4); g.globalAlpha = (1 - age / 3) * 0.9; g.fillStyle = g.strokeStyle = css(colour);
+      g.beginPath(); g.ellipse(0, 0, s, s * 0.72, -0.4, 0, 7); g.fill(); g.lineWidth = 2; g.beginPath(); g.moveTo(s * 0.85, -1); g.lineTo(s * 0.85, -s * 3); if (n.d < 1) g.lineTo(s * 1.8, -s * 2.2); g.stroke(); g.restore();
     }
-    if (this.down && (this.down.mode === 'draw' || this.down.mode === 'reply') && this.stroke.length > 1) this.brush(this.stroke, this.down.mode === 'reply' ? css(this.col.second) : css(this.col.ribbon), 1);
-    if (this.pull.on) { g.strokeStyle = css(this.col.ribbon); g.lineWidth = 2; g.beginPath(); g.arc(this.pull.x, this.pull.y, 17, 0, 7); g.stroke(); }
+  }
+  /** Chord names, cut out of the floor where each chord begins. */
+  private names(p: Player) {
+    const { g, col } = this, size = clamp(this.w * 0.022, 20, 30); g.font = `700 ${size}px ${this.font}`; g.textBaseline = 'top';
+    for (const s of p.pieces) for (const c of s.slots) {
+      const x = this.headX + (c.t - this.now) * this.beatPx; if (x < -80 || x > this.w + 40) continue;
+      const here = this.real >= c.t && this.real < c.t + c.d; g.fillStyle = here ? css(col.second) : css(col.ribbon, this.real > c.t ? 0.22 : 0.45); g.fillText(c.c.name, x, this.lineAt(x) + 16, Math.max(28, c.d * this.beatPx - 10));
+    }
   }
   /** A tapered stroke: thin where the hand was fast. */
-  private brush(pts: { x: number; y: number; t: number }[], colour: string, wide: number, upto = 1) {
-    const { g } = this, n = Math.max(2, Math.floor(pts.length * upto)); g.strokeStyle = colour;
-    for (let i = 1; i < n; i++) { const a = pts[i - 1], b = pts[i], v = Math.hypot(b.x - a.x, b.y - a.y) / Math.max(4, b.t - a.t), t = Math.min(1, i / 8, (n - i + 2) / 5); g.lineWidth = Math.max(1.4, (8.5 - Math.min(5, v * 1.9)) * t) * wide; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+  private brush(pts: { x: number; y: number; t: number }[], colour: string, wide: number) {
+    const { g } = this, n = pts.length; g.strokeStyle = colour;
+    for (let i = 1; i < n; i++) { const a = pts[i - 1], b = pts[i], v = Math.hypot(b.x - a.x, b.y - a.y) / Math.max(4, b.t - a.t), t = Math.min(1, i / 8, (n - i + 2) / 5); g.lineWidth = Math.max(1.4, (9 - Math.min(5, v * 1.9)) * t) * wide; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
   }
+  /** The first moment: the stroke is let go, rings like a string, and lies down as the stage. */
+  private becoming(time: number) {
+    const { g, w, h } = this, t = time - this.left, k = ease((t - 180) / 1100), ring = 20 * Math.exp(-t / 260) * Math.sin(t / 21), pts = this.cloud;
+    g.globalAlpha = 1 - clamp((t - 1300) / 250, 0, 1); g.strokeStyle = css(this.col.ribbon); g.lineWidth = 7; g.beginPath();
+    for (let i = 0; i <= 120; i++) { const u = i / 120, f = u * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(f)), a = pts[j], b = pts[j + 1], x0 = (a.x + (b.x - a.x) * (f - j)) * w, y0 = (1 - a.y - (b.y - a.y) * (f - j)) * h, x = x0 + (u * w - x0) * k, y = y0 + (this.lineAt(u * w) - y0) * k + ring * Math.sin(u * Math.PI) * Math.cos(u * 22); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.stroke(); g.globalAlpha = 1;
+  }
+
+  /* While nothing plays, an example draws itself, waits, lets go, and another one starts. */
+  private ghostAt(u: number, y: number): Pt { const s = this.w < 700 ? 0.08 : 0.14; return { x: s + u * (1 - 2 * s), y: 0.27 + y * 0.3, t: 0 }; }
+  private traced(u: number) { const s = this.stroke; if (s.length < 2) return this.examples[this.ghost].y[Math.round(u * (N - 1))]; return clamp(1 - (s[Math.round(u * (s.length - 1))].y / this.h - 0.2) * 1.6, 0, 1); }
   private idle(time: number, calm: boolean) {
     if (this.down?.mode === 'draw') return;
-    // An example draws itself, waits, lets go, and another one starts.
     const l = this.examples[this.ghost], t = (time - this.born - 350) / 1000, secs = 2.1; if (!calm && t > secs + 3.6 && this.examples.length > 1) { this.ghost = (this.ghost + 1) % this.examples.length; this.born = time; return; }
-    const u = calm ? 1 : ease(clamp(t / secs, 0, 1)) * 0.6 + clamp(t / secs, 0, 1) * 0.4, n = Math.max(0, Math.round(u * 160)); this.stroke.length = 0;
-    for (let i = 0; i <= n; i++) { const k = i / 160, q = this.ghostAt(k, at(l.y, k)); this.stroke.push({ x: q.x * this.w, y: (1 - q.y) * this.h, t: i * 14 }); this.echoLine(q.x, q.y); }
-    this.hand = calm ? 1 : clamp(t * 3, 0, 1) * (this.examples.length > 1 ? 1 - clamp((t - secs - 2.9) / 0.6, 0, 1) : 1);
-    queueMicrotask(() => { if (this.phase !== 'draw' || this.down || this.stroke.length < 2 || this.hand < 0.03) return; const { g } = this; this.brush(this.stroke, css(this.col.ribbon.map((v, i) => this.col.low[i] + (v - this.col.low[i]) * 0.78 * this.hand)), 0.8); const e = this.stroke.at(-1)!; if (u < 1) { g.fillStyle = css(this.col.second, this.hand); g.beginPath(); g.arc(e.x, e.y, 9, 0, 7); g.fill(); } });
-  }
-  /** The first moment: the stroke is let go, rings like a string, and lies down along the road. */
-  private becoming(time: number) {
-    const { g, w, h } = this, t = time - this.left, k = ease((t - 240) / 1350), ring = 20 * Math.exp(-t / 260) * Math.sin(t / 21), pts = this.cloud, fade = 1 - out((t - 1500) / 450); if (fade <= 0) return;
-    g.globalAlpha = fade; g.strokeStyle = css(this.col.ribbon); const m = 120; let ox = 0, oy = 0;
-    for (let i = 0; i <= m; i++) {
-      const u = i / m, f = u * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(f)), a = pts[j], b = pts[j + 1], x0 = (a.x + (b.x - a.x) * (f - j)) * w, y0 = (1 - a.y - (b.y - a.y) * (f - j)) * h, beat = u * 32, q = mod(Math.round(beat * FINE), RING * FINE); this.put(beat - this.now, this.y[0][q], 0.2);
-      const x = x0 + (this.sx - x0) * k, y = y0 + (this.sy - y0) * k + ring * Math.sin(u * Math.PI) * Math.cos(u * 22); g.lineWidth = Math.max(0.8, 7 + (clamp(this.sw * 0.12, 1, 16) - 7) * k); if (i) { g.beginPath(); g.moveTo(ox, oy); g.lineTo(x, y); g.stroke(); } ox = x; oy = y;
-    }
-    // The notes it was heard as.
-    const pop = clamp((t - 120) / 500, 0, 1); g.fillStyle = css(this.col.second); for (const n of this.parts.lead) { if (n.t >= 32) break; const u = (n.t + 0.2) / 32; if (u > pop * 1.05) break; const f = u * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(f)), a = pts[j], b = pts[j + 1]; this.put(n.t - this.now, this.yOf(n.m), 0.2); const x0 = (a.x + (b.x - a.x) * (f - j)) * w, y0 = (1 - a.y - (b.y - a.y) * (f - j)) * h, s = Math.min(1, (pop * 1.05 - u) * 9); g.beginPath(); g.arc(x0 + (this.sx - x0) * k, y0 + (this.sy - y0) * k, (7 + 5 * Math.sin(s * Math.PI)) * s * (1 - k * 0.5), 0, 7); g.fill(); }
-    g.globalAlpha = 1;
-  }
-  /** Chord names, painted on the ground where each chord begins. */
-  private names(p: Player, real: number) {
-    const { g } = this, base = g.globalAlpha; g.globalAlpha = base * (0.15 + 0.85 * this.lit.chords); g.textBaseline = 'alphabetic';
-    for (const s of p.pieces) for (const c of s.slots) {
-      const x = c.t - this.now; if (x < -7 || x > 34) continue;
-      const X = x + 0.18, Z = 2.1, G = -0.5 + { T: 0.075, S: 0.25, D: 0.475 }[c.c.fn]; if (!this.put(X, G, Z)) continue; const ax = this.sx, ay = this.sy; this.put(X + 1, G, Z); const bx = this.sx - ax, by = this.sy - ay; this.put(X, G, Z - 1); const cx = this.sx - ax, cy = this.sy - ay, here = real >= c.t && real < c.t + c.d, k = 1.05 / 100;
-      g.save(); g.transform(bx * k, by * k, -cx * k, -cy * k, ax, ay); g.font = `700 100px ${this.font}`; g.fillStyle = here ? css(this.col.ribbon) : css(this.col.sky, real > c.t ? 0.5 : 0.78); g.fillText(c.c.name, 0, 0, c.d * 86); g.restore();
-    }
-    g.globalAlpha = base;
-  }
-  /** Percussion falls so that it lands exactly when it sounds, then leaves a mark on the road. */
-  private marks(real: number) {
-    const { g } = this, calm = this.calm(), form = this.band.look.form, whole = g.globalAlpha, base = whole * this.lit.pulse;
-    for (const n of this.parts.pulse) {
-      const x = n.t - this.now, a = n.t - real; if (x < -9) continue; if (a > 2.6) break;
-      const v = n.voice ?? 'pizz', big = v === 'kick' || v === 'softkick' || v === 'timp' || v === 'taiko' || v === 'ge', tiny = v === 'hat' || v === 'shaker' || v === 'brush' || v === 'te' || v === 'rim', z = big ? 0.9 : tiny ? -1.9 + ((n.t * 4) % 3) * 0.2 : v === 'pizz' ? -1.2 + (n.m % 5) * 0.35 : -0.9, G = -0.42;
-      if (v === 'swell' || v === 'riser') continue;
-      const fall = a > 0 && !calm ? (a / 2.6) ** 1.35 * 9 : 0, size = (big ? 0.55 : tiny ? 0.15 : 0.32) * (0.5 + n.v * 0.6); if (!this.put(x, G + fall, z)) continue;
-      const X = this.sx, Y = this.sy, S = this.sw; g.fillStyle = g.strokeStyle = css(this.col.mark); g.globalAlpha = base * (a > 0 ? 0.25 + 0.75 * (1 - a / 2.6) : Math.max(0.2, 0.85 - Math.max(0, -a) * 0.09));
-      if (a > 0 && !calm) {
-        const len = size * S * (form === 1 ? 1 : 1.5 + a * 1.6);
-        if (form === 1) g.fillRect(X - size * S * 0.5, Y - size * S, size * S, size * S); else { g.lineWidth = Math.max(1, size * S * (form === 3 ? 0.36 : form === 4 ? 0.34 : 0.2)); g.beginPath(); g.moveTo(X, Y); g.lineTo(X, Y - len); g.stroke(); }
-      } else {
-        const age = Math.max(0, -a), r = size * S * (1 + (calm ? 0 : 1.6 * out(age * 1.6))); if (big && age < 0.12) this.hits = Math.max(this.hits, n.v);
-        this.put(x + 1, G, z); const tilt = 0.34; g.lineWidth = Math.max(1, size * S * 0.16 * (1 - Math.min(0.8, age * 0.4)));
-        if (form === 1) { this.put(x, G, z - size); const ux = this.sx - X, uy = this.sy - Y; this.put(x + size, G, z); g.beginPath(); g.moveTo(X, Y); g.lineTo(this.sx, this.sy); g.lineTo(this.sx + ux, this.sy + uy); g.lineTo(X + ux, Y + uy); g.closePath(); g.fill(); }
-        else { g.beginPath(); g.ellipse(X, Y, r, r * tilt, 0, 0, 7); g.stroke(); if (form === 4 && !calm && age < 2) { g.globalAlpha *= 0.5; g.beginPath(); g.ellipse(X, Y, r * (1.3 + age), r * tilt * (1.3 + age), 0, 0, 7); g.stroke(); } }
-      }
-    }
-    g.globalAlpha = whole;
-  }
-  /** Notes on the ribbon: they jump when they are played. */
-  private beads(real: number) {
-    const { g } = this, base = g.globalAlpha; for (const [v, r] of [[0, 'lead'], [2, 'answer'], [1, 'counter']] as const) for (const n of this.parts[r]) {
-      const x = n.t - this.now; if (x < -8) continue; if (x > 30) break; const age = real - n.t, on = age >= 0 && age < n.d, hop = age >= 0 && !this.calm() ? Math.sin(Math.min(1, age * 1.7) * Math.PI) * (v ? 0.35 : 0.75) * n.v * Math.exp(-age) : 0, k = mod(Math.round(n.t * FINE), RING * FINE);
-      let y = this.y[v][k]; if (!v && this.pull.off) y += this.pull.off * Math.exp(-(((n.t - this.pull.beat) / 1.5) ** 2));
-      if (!this.put(x, y + 0.16 + hop, [0.2, -2.3, 1.7][v])) continue; const s = this.sw * (v ? 0.09 : 0.13) * (on ? 1.5 : 1); g.globalAlpha = base * (0.1 + 0.9 * this.lit[r]) * clamp((34 - x) / 12, 0, 1) * (v ? clamp((x + 7) / 4, 0, 1) : 1) * (age > n.d ? 0.55 : 1); g.fillStyle = on ? css(v ? this.col.ribbon : this.col.second) : age > 0 ? css(v ? this.col.second : this.col.ribbon) : css(this.col.sky); g.strokeStyle = css(v ? this.col.second : this.col.ribbon); g.lineWidth = Math.max(1, this.sw * 0.025); g.beginPath(); g.arc(this.sx, this.sy, Math.max(1.2, s), 0, 7); g.fill(); if (age <= 0) g.stroke();
-    }
-    g.globalAlpha = base;
-    if (this.calm()) { this.put(real - this.now, 0, 0); g.strokeStyle = css(this.col.second); g.lineWidth = 2; g.beginPath(); g.moveTo(this.sx, this.sy); this.put(real - this.now, 6, 0); g.lineTo(this.sx, this.sy); g.stroke(); }
-  }
-  /** In the development the stars join up: the two bars being played, as a map. */
-  private stars(p: Player, real: number) {
-    const s = p.pieceAt(Math.max(0, real)); if (!s?.ops.length || this.w < 700) return; const { g, w, h } = this, base = g.globalAlpha, i = Math.floor((real - s.t0) / 8), t0 = s.t0 + i * 8, ns = this.parts.lead.filter((n) => n.t >= t0 - 0.01 && n.t < t0 + 7.99), u = (real - t0) / 8; if (!ns.length) return;
-    const lo = Math.min(...ns.map((n) => n.m)), hi = Math.max(...ns.map((n) => n.m)), X = (t: number) => w * 0.56 + ((t - t0) / 8) * w * 0.3, Y = (m: number) => h * 0.29 - ((m - lo) / Math.max(7, hi - lo)) * h * 0.15; g.globalAlpha = base * Math.min(1, u * 8, (1 - u) * 10); g.strokeStyle = css(this.col.second, 0.75); g.lineWidth = 1.8;
-    g.beginPath(); ns.forEach((n, k) => { if (n.t > real) return; const a = ns[k + 1]; g.moveTo(X(n.t), Y(n.m)); if (a) { const f = clamp((real - n.t) / Math.max(0.01, a.t - n.t), 0, 1); g.lineTo(X(n.t) + (X(a.t) - X(n.t)) * f, Y(n.m) + (Y(a.m) - Y(n.m)) * f); } }); g.stroke();
-    for (const n of ns) { const on = real >= n.t && real < n.t + n.d; g.fillStyle = css(on ? this.col.second : this.col.ribbon); g.beginPath(); g.arc(X(n.t), Y(n.m), on ? 7 : 3.6, 0, 7); g.fill(); } g.globalAlpha = base;
+    const u = calm ? 1 : ease(clamp(t / secs, 0, 1)) * 0.6 + clamp(t / secs, 0, 1) * 0.4, n = Math.max(0, Math.round(u * 120)); this.stroke.length = 0;
+    for (let i = 0; i <= n; i++) { const k = i / 160 * (160 / 120), q = this.ghostAt(k, at(l.y, k)); this.stroke.push({ x: q.x * this.w, y: (1 - q.y) * this.h, t: i * 16 }); }
+    this.hand = calm ? 0.8 : 0.8 * clamp(t * 3, 0, 1) * (this.examples.length > 1 ? 1 - clamp((t - secs - 2.9) / 0.6, 0, 1) : 1);
   }
 
   /* The hand */
-  private grabbable(x: number, y: number) { let d = 1e9; for (let i = 0; i < this.pn; i += 2) d = Math.min(d, Math.hypot(this.px[i] - x, this.px[i + 1] - y)); return d < 40; }
+  private grabbable(x: number, y: number) { return Math.abs(this.lineAt(x) - y) < 30; }
+  private whoAt(x: number, y: number) { return ROLES.filter((r) => this.hearing(r)).find((r) => { const a = this.place(r); return Math.abs(x - a.x) < a.size * 0.45 && y < a.y + 6 && y > a.y - a.size; }); }
+  private local(e: PointerEvent) { const r = this.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as const; }
   private onDown = (e: PointerEvent) => {
-    if (this.down || e.button) return; const r = this.ink.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; this.ink.setPointerCapture(e.pointerId); const t = performance.now();
-    if (this.phase === 'draw') { this.stroke = [{ x, y, t }]; for (let i = 3; i < this.at.length; i += 4) this.at[i] = 0; this.down = { x, y, t, id: e.pointerId, mode: 'draw' }; return; }
-    const p = this.player(); if (!p?.pieces.length || !p.playing) return;
-    if (this.grabbable(x, y)) { this.down = { x, y, t, id: e.pointerId, mode: 'bend' }; this.pull.on = true; this.pull.x = x; this.pull.y = y; this.ink.style.cursor = 'grabbing'; return; }
+    if (this.down || e.button) return; const [x, y] = this.local(e), t = performance.now(); this.canvas.setPointerCapture(e.pointerId);
+    if (this.phase === 'draw') { this.stroke = [{ x, y, t }]; this.down = { x, y, t, id: e.pointerId, mode: 'draw' }; return; }
+    const p = this.player(); if (!p?.pieces.length) return;
+    const role = this.whoAt(x, y); if (role) { this.down = { x, y, t, id: e.pointerId, mode: 'tap', role }; return; }
+    if (!p.playing) return;
+    if (this.grabbable(x, y)) { this.down = { x, y, t, id: e.pointerId, mode: 'bend' }; Object.assign(this.pull, { on: true, x, y, from: y, beat: this.now + (x - this.headX) / this.beatPx }); this.canvas.style.cursor = 'grabbing'; return; }
     const d: Down = { x, y, t, id: e.pointerId, mode: 'wait' }; this.down = d; this.stroke = [{ x, y, t }]; setTimeout(() => { if (this.down === d && d.mode === 'wait') { d.mode = 'hold'; this.hooks.hold(true); } }, 260);
   };
   private onMove = (e: PointerEvent) => {
-    const r = this.ink.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, d = this.down; this.mx += (x / this.w - this.mx) * 0.2; this.my += (y / this.h - this.my) * 0.2;
-    if (!d) { this.ink.style.cursor = this.phase === 'draw' ? 'crosshair' : this.grabbable(x, y) ? 'grab' : 'default'; return; } if (d.id !== e.pointerId) return;
+    const [x, y] = this.local(e), d = this.down;
+    if (!d) { this.canvas.style.cursor = this.phase === 'draw' ? 'crosshair' : this.whoAt(x, y) ? 'pointer' : this.grabbable(x, y) ? 'grab' : 'default'; return; } if (d.id !== e.pointerId) return;
     if (d.mode === 'bend') { this.pull.x = x; this.pull.y = y; return; }
     if (d.mode === 'wait' && Math.hypot(x - d.x, y - d.y) > 9) d.mode = 'reply';
-    if (d.mode === 'draw' || d.mode === 'reply') for (const q of e.getCoalescedEvents?.() ?? [e]) { const px = q.clientX - r.left, py = q.clientY - r.top, l = this.stroke.at(-1)!; if (Math.hypot(px - l.x, py - l.y) < 1.5) continue; this.stroke.push({ x: px, y: py, t: q.timeStamp || performance.now() }); if (d.mode === 'draw') this.echoLine(px / this.w, 1 - py / this.h); }
+    if (d.mode === 'draw' || d.mode === 'reply') for (const q of e.getCoalescedEvents?.() ?? [e]) { const [px, py] = this.local(q), l = this.stroke.at(-1)!; if (Math.hypot(px - l.x, py - l.y) >= 1.5) this.stroke.push({ x: px, y: py, t: q.timeStamp || performance.now() }); }
   };
   private onUp = (e: PointerEvent) => {
-    const d = this.down; if (!d || d.id !== e.pointerId) return; this.down = null; this.ink.style.cursor = '';
+    const d = this.down; if (!d || d.id !== e.pointerId) return; this.down = null; this.canvas.style.cursor = '';
+    if (d.mode === 'tap') { this.hooks.tap(d.role!); return; }
     if (d.mode === 'hold') this.hooks.hold(false);
     if (d.mode === 'bend') { this.pull.on = false; return; }
     if (d.mode !== 'draw' && d.mode !== 'reply') return;
     const s = this.stroke, h0 = d.mode === 'draw' ? 0 : Math.min(...s.map((q) => q.y)), h1 = d.mode === 'draw' ? this.h : Math.max(...s.map((q) => q.y)), room = Math.max(h1 - h0, this.h * 0.3), pts = s.map((q) => ({ x: q.x / this.w, y: 1 - (q.y - h0) / room, t: q.t })), l = read(pts); this.stroke = [];
     if (!l) { this.born = performance.now(); return; } if (d.mode === 'draw') this.hooks.drawn(l, s.map((q) => ({ x: q.x / this.w, y: 1 - q.y / this.h, t: q.t }))); else this.hooks.reply(l);
   };
-  /** Bending: the ribbon stays under the finger; the line it was made from is changed a few times a second. */
-  private flex(dt: number, real: number) {
-    const q = this.pull, p = this.player();
-    if (!q.on || !p?.pieces.length) { q.vel += (-q.off * 240 - q.vel * 13) * dt; q.off += q.vel * dt; if (Math.abs(q.off) < 0.003 && Math.abs(q.vel) < 0.02) q.off = q.vel = 0; return; }
-    let best = 0, low = 1e9; for (let i = 0; i < this.pn; i += 2) { const d = Math.abs(this.px[i] - q.x); if (d < low) { low = d; best = i / 2; } }
-    const b = Math.max(real + 0.5, this.now - 3 + best / 4 + 0.125), y = this.y[0][mod(Math.round(b * FINE), RING * FINE)]; this.put(b - this.now, y, 0.2); const want = clamp(y + (this.sy - q.y) / this.sw, 0.4, 7) - y; q.off += (want - q.off) * Math.min(1, dt * 30); q.vel = 0; q.beat = b;
-    if (performance.now() - q.sent > 170 && Math.abs(want) > 0.12) { q.sent = performance.now(); this.hooks.bend(this.bent(p, b, want / 0.16)); }
+  /** Bending: the line stays under the finger; the one the music was made from is changed a few times a second. */
+  private flex(dt: number) {
+    const q = this.pull;
+    if (!q.on) { q.vel += (-q.off * 240 - q.vel * 13) * dt; q.off += q.vel * dt; if (Math.abs(q.off) < 0.003 && Math.abs(q.vel) < 0.02) q.off = q.vel = 0; return; }
+    const want = clamp((q.from - q.y) / (this.amp * 4), -0.5, 0.5); q.off += (want - q.off) * Math.min(1, dt * 30); q.vel = 0;
+    const p = this.player(); if (p && performance.now() - q.sent > 170 && Math.abs(want) > 0.04) { q.sent = performance.now(); q.from = q.y; q.off = 0; this.hooks.bend(this.bent(p, q.beat, want)); }
   }
-  /** Which part of the drawn line a beat came from, moved by a number of semitones. */
-  bent(p: Player, beat: number, semis: number): Line {
-    const s = p.pieceAt(beat), whole = (s.kind === 'intro' && !s.variation) || s.kind === 'theme' || s.kind === 'climax', op = s.ops[Math.floor((beat - s.t0) / 8)], tr = traits(p.line), steps = 4 + 7 * clamp(tr.range * 1.15, 0, 1), into = mod(beat - s.t0, 4), u = whole ? (beat - s.t0) / 32 : (op === 'augmentation' ? mod(beat - s.t0, 8) / 2 : op === 'backwards' ? 4 - into : into) / 32, dy = ((semis / 1.72) * Math.max(0.08, tr.range)) / steps * (op === 'inversion' ? -1 : 1);
-    return bend(p.line, u, clamp(dy * 0.8, -0.3, 0.3));
-  }
+  /** The drawn line pulled up or down (by a share of its height) at the place a beat stands on it. */
+  bent(p: Player, beat: number, by: number): Line { return bend(p.line, mod(beat, 32) / 32, clamp(by, -0.3, 0.3)); }
 }
+const line2 = (g: CanvasRenderingContext2D, c: string, w: number, x0: number, y0: number, x1: number, y1: number) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };

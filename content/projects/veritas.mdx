@@ -1,0 +1,50 @@
+---
+title: Veritas
+order: 8
+summary: A browser extension that tells you which way a news site leans, and finds the same story from the other side.
+caveat: "It judged the outlet, not the article, and it leaned on paid services. The extension is no longer in the Chrome store."
+label: JavaScript / student team, 2020
+ribbon: "Chrome extension · 1,651 news sites in five groups · Mozilla MVP Lab, summer 2020"
+thesis: Reading the same story from two sides should take one click.
+code: https://github.com/priyanshu-mishra/Veritas
+threads: [interfaces]
+terrain: "One story goes in. Five tellings come out."
+terrainIndex: 7
+began: "2020-05-29"
+when: May to June 2020
+added: 2026-12-23
+---
+
+## The idea
+
+In the summer of 2020 a few of us at university entered the Mozilla MVP Lab. Our problem was a familiar one: two news sites can report the same event and leave you with two different impressions. Often nothing in either story is false. The difference is in which words were picked and what was left out.
+
+Veritas was a small button in Chrome. It told you which way the site you were reading tends to lean, and offered the same story from elsewhere on the spectrum. The project was offered a place in the Mozilla Open Lab 2020.
+
+<Figure caption="An invented story with invented headlines, to show the idea. Pick a telling, then mark the words that carry an opinion. Nothing here comes from a real outlet.">
+  <SpectrumWidget />
+</Figure>
+
+## How it worked
+
+1. The extension checked the site’s address against five lists we had put together: left, left-centre, centre, right-centre and right. There were 1,651 addresses in all.
+2. It compared the page title with the headings on the page, to work out what the story was called.
+3. A text service pulled the keywords out of that headline.
+4. Those keywords went into five separate searches, one for each group of sites.
+5. If a result shared enough keywords with the original, its button lit up. If nothing matched, the button stayed grey.
+
+It was about as simple as it sounds: one popup, one script and five long lists.
+
+## What didn’t work
+
+The label belonged to the outlet, not to the article. A careful piece in a partisan paper got the paper’s label, and so did a sloppy one.
+
+Matching on keywords is crude. Two unrelated stories about the same politician could pass as the same story.
+
+It also depended on two outside services, called straight from the extension with our access keys in the code. I would not do that now. Keys belong on a server, where nobody can read them.
+
+And somebody has to decide what counts as the centre. We used fixed lists, which hides that decision inside a file. If I built it again I would show the reader where a rating came from, and compare the wording of the articles themselves.
+
+## Why it is still here
+
+It is the oldest project on this site and the roughest code. I keep it here because the question underneath it, how do you know what to believe, turns up again in almost everything that came after.

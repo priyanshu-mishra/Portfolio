@@ -8,8 +8,8 @@ import { createRide, type Ride, type Status } from './engine';
 import { INK, INK_DIM, WEATHERS, cabin, clock, readHash, skyBody, type Weather } from './journey';
 import './room.css';
 
-const face = Overpass({ subsets: ['latin'] });
-const mono = Overpass_Mono({ subsets: ['latin'], weight: ['400', '600'] });
+const face = Overpass({ subsets: ['latin'], preload: false });
+const mono = Overpass_Mono({ subsets: ['latin'], weight: ['400', '600'], preload: false });
 
 function firstView() {
   const q = readHash(window.location.hash), now = new Date();

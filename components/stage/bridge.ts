@@ -80,7 +80,7 @@ export const live = {
     apexAction: 'none' as 'none' | 'order' | 'crash' | 'replay',
     navalThreshold: 0.52,
     dcShockBp: 0,
-    koduSeq: 0,
+    veritasPick: -1, koduSeq: 0,
     koduPairs: 12,
     creditHold: 0,
     creditStale: false,
@@ -113,7 +113,7 @@ export const live = {
   /** Stage stress-test envelope (0..1). */
   stress: 0,
   /** What the playground's toys (components/side/Toy.tsx) are set to. */
-  toy: { seq: Uint8Array.from('10001000' + '00100010' + '11011011' + '10010100', Number), step: -1, bpm: 96, swing: 0.24, press: 0, stop: 0.29, ask: 0, page: 0 },
+  toy: { seq: Uint8Array.from('10001000' + '00100010' + '11011011' + '10010100', Number), step: -1, bpm: 96, swing: 0.24, stop: 0.29, ask: 0, page: 0 },
   /** One-shot: called with the canvas right after the next frame is drawn. */
   snap: null as null | ((canvas: HTMLCanvasElement) => void),
   /** Opt-in event soundscape state (default off until user enables). */

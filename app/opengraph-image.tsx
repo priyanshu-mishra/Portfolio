@@ -7,13 +7,13 @@ import { site } from '@/content/site';
 const serif = await readFile(join(process.cwd(), 'assets/fonts/InstrumentSerif-Regular.ttf'));
 const mono = await readFile(join(process.cwd(), 'assets/fonts/GeistMono-Regular.ttf'));
 
-export const alt = `${site.name}: engineer and MSc FinTech student at Frankfurt School`;
+export const alt = `${site.name}: builder and MSc FinTech student at Frankfurt School`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 const INK = '#0E0E0E';
-const PAPER = '#EEECE6';
-const PIN = '#9DB8FF';
+const PAPER = '#FFFFFF';
+const PIN = '#D23A1C';
 
 /** A dotted sphere: a Fibonacci lattice, tilted, front hemisphere only, dimmer toward the limb. */
 function sphereDots(r: number, n = 420) {
@@ -46,7 +46,7 @@ export default function Image() {
             <div style={{ display: 'flex', fontFamily: 'Instrument Serif', fontSize: 132, lineHeight: 0.95, letterSpacing: -2 }}>Priyanshu</div>
             <div style={{ display: 'flex', fontFamily: 'Instrument Serif', fontSize: 132, lineHeight: 0.95, letterSpacing: -2 }}>Mishra</div>
             <div style={{ display: 'flex', width: 420, height: 1, background: INK, opacity: 0.3, margin: '36px 0 24px' }} />
-            <div style={{ display: 'flex', fontFamily: 'Geist Mono', fontSize: 22, letterSpacing: 0.3 }}>Engineer · MSc FinTech, Frankfurt School</div>
+            <div style={{ display: 'flex', fontFamily: 'Geist Mono', fontSize: 22, letterSpacing: 0.3 }}>I build things to see how they work</div>
           </div>
         </div>
         <svg width={C * 2} height={C * 2} viewBox={`${-C} ${-C} ${C * 2} ${C * 2}`} style={{ alignSelf: 'center' }}>

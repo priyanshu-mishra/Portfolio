@@ -7,7 +7,7 @@ import { Engine } from './engine';
 import { ALIGNS, BEHAVIOURS, FACES, FORMATS, MAX_TEXT, START, THEMES, fromHash, surprise, toHash, type State } from './logic';
 import './room.css';
 
-const flex = Roboto_Flex({ subsets: ['latin'], axes: ['wdth', 'opsz'] });
+const flex = Roboto_Flex({ subsets: ['latin'], axes: ['wdth', 'opsz'], preload: false });
 // the others are only downloaded when somebody chooses them
 const anybody = Anybody({ subsets: ['latin'], axes: ['wdth'], preload: false });
 const fraunces = Fraunces({ subsets: ['latin'], axes: ['SOFT', 'opsz'], preload: false });

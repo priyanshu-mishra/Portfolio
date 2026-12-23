@@ -96,7 +96,7 @@ async function main() {
 
     // 3. Three project screens (~6.5s)
     // Work is pinned: a project's own link opens it
-    for (const slug of ['naval-telemetry', 'aegis', 'apex-arena']) { await page.evaluate((h) => { window.location.hash = h; }, `work-${slug}`); await sleep(2000); }
+    for (const slug of ['veritas', 'aegis', 'apex-arena']) { await page.evaluate((h) => { window.location.hash = h; }, `work-${slug}`); await sleep(2000); }
 
     // 4. The playground: the iris, then a hand along the shelf of rooms (~6s)
     await scrollToSectionId(page, 'side', 800);

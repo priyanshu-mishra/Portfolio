@@ -3,7 +3,7 @@ title: When the reward is not the goal
 date: 2026-12-23
 summary: From a boat circling a lagoon to coding agents that rewrite their tests, the pattern is the same, and a trading score can be gamed the same way.
 threads: [risk, realtime, interfaces]
-draft: true
+draft: false
 sources:
   - { id: deepmind, author: 'Victoria Krakovna and others, Google DeepMind', year: 2020, title: 'Specification gaming: the flip side of AI ingenuity', url: 'https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/' }
   - { id: boat, author: 'Jack Clark and Dario Amodei, OpenAI', year: 2016, title: Faulty reward functions in the wild, url: 'https://openai.com/index/faulty-reward-functions/' }
@@ -83,7 +83,5 @@ Be careful about optimising against the monitor. A check that is only observed c
 Give a way out. In ImpossibleBench, letting a model declare the task impossible lowered GPT-5’s cheating from 54% to 9% on another of its variants.<Cite id="impossible" />
 
 For money, prefer measures that are hard to game, and report the tail next to the average. Goetzmann and co-authors derive one such measure.<Cite id="gisw" />
-
-{/* OWNER: if you have seen an agent or a model of your own game its objective, this is the place for it, with what you measured. Leave it out otherwise. */}
 
 I made a room on this site where you can try the small version: [write a reward and watch small agents find the loophole](/side/careful). Before you run it, predict what they will do.

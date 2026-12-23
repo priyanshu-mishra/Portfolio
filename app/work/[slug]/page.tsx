@@ -14,7 +14,7 @@ import { site } from '@/content/site';
 import '@/components/room/room.css';
 
 /** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
-const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: engineer and MSc FinTech student at Frankfurt School` };
+const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: builder and MSc FinTech student at Frankfurt School` };
 
 export const dynamicParams = false; // unknown slugs are a real 404
 

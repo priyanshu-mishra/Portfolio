@@ -9,8 +9,8 @@ import { Paper } from './sound';
 import { Stage } from './view';
 import './room.css';
 
-const antique = Zen_Antique({ subsets: ['latin'], weight: '400' });
-const gothic = Zen_Kaku_Gothic_New({ subsets: ['latin'], weight: ['400', '700'] });
+const antique = Zen_Antique({ subsets: ['latin'], weight: '400', preload: false });
+const gothic = Zen_Kaku_Gothic_New({ subsets: ['latin'], weight: ['400', '700'], preload: false });
 
 const PATTERNS: { id: Id; name: string; fact: string; source?: [string, string] }[] = [
   { id: 'miura', name: 'Miura-ori', fact: 'It opens in one pull. Japan’s Space Flyer Unit deployed a flat array folded this way.', source: ['Miura fold', 'https://en.wikipedia.org/wiki/Miura_fold'] },

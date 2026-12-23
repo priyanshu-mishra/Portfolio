@@ -1,9 +1,9 @@
 export const THREADS = [
   { id: 'all', label: 'All' },
-  { id: 'risk', label: 'Risk & tail events' },
-  { id: 'networks', label: 'Networks & contagion' },
-  { id: 'realtime', label: 'Real-time systems' },
-  { id: 'interfaces', label: 'Interfaces & craft' },
+  { id: 'risk', label: 'Risk' },
+  { id: 'networks', label: 'Networks' },
+  { id: 'realtime', label: 'Real-time' },
+  { id: 'interfaces', label: 'Interfaces' },
 ] as const;
 
 export type ThreadFilter = (typeof THREADS)[number]['id'];

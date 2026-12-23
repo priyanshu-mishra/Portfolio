@@ -1,11 +1,12 @@
 /**
  * Seeds for the living forms (sim/shaders/motion.ts moves them) and the small textures they read:
- * the poses of the throw, the published forecasts and the recorded order book.
+ * the published forecasts and the recorded order book.
  */
 import { RECORD_ROWS, type ApexRecord } from './form-data';
 import type { VarRecord } from './forms';
+import { AGENTS, loss, PATHS } from './living-sim';
 
-const TAU = Math.PI * 2, R = Math.random;
+const R = Math.random;
 type Put = (x: number, y: number, z: number, w: number) => void;
 /** Fills exactly n seeds; `draw(put, left)` may stop early and the rest repeat what it placed. */
 function seeds(n: number, draw: (put: Put, n: number, room: () => number) => void) {
@@ -14,119 +15,64 @@ function seeds(n: number, draw: (put: Put, n: number, room: () => number) => voi
   for (let i = k; i < n && k > 0; i++) a.copyWithin(i * 4, (i % k) * 4, (i % k) * 4 + 4);
   return a;
 }
-const ball = (r: number): [number, number, number] => { const y = R() * 2 - 1, a = R() * TAU, s = Math.sqrt(1 - y * y), d = r * Math.cbrt(R()); return [d * s * Math.cos(a), d * y, d * s * Math.sin(a)]; };
 
-// ── Risk ──
-/** Basis points to x, for the sand and for the pointer's limit. */
-export const SAND_X = 0.0046;
-export function sandSeeds(V: VarRecord) {
-  const T = V.r.length, g = 0.046, lanes = 9, pile = new Map<string, number>();
-  const slot = V.r.map((bp) => {
-    const c = Math.round((bp * SAND_X) / g); let best = 0, low = 1e9;
-    for (let l = 0; l < lanes; l++) { const h = (pile.get(`${c},${l}`) ?? 0) + Math.abs(l - 4) * 1.1; if (h < low - 1e-6 || (h < low + 0.5 && R() < 0.4)) { low = h; best = l; } }
-    const h = pile.get(`${c},${best}`) ?? 0; pile.set(`${c},${best}`, h + 1);
-    return [Math.max(-2.9, c * g) + (R() - 0.5) * 0.02, -0.93 + h * g * 0.86, (best - 4) * g * 1.7 + (R() - 0.5) * 0.02];
-  });
+// ── Risk: a sun of real trading days ──
+/**
+ * Scale: a day's plume starts at radius FLARE_R0 and grows FLARE_K units per basis point lost, so the worst day in
+ * public/data/aegis-var.json (6 March 2020, −7.86%) reaches 0.36 + 786 × 0.002 = 1.93. Gains draw no plume.
+ */
+export const FLARE_R0 = 0.36, FLARE_K = 0.002;
+export const flareSeeds = (V: VarRecord) => {
+  const T = V.r.length, loss = V.r.map((r) => Math.max(0, -r));
+  // dots in proportion to the area of each plume: a longer one is also a wider one
+  const cum = new Float64Array(T); let S = 0; loss.forEach((l, i) => { S += 8 + l * 0.6 + l * l * 0.02; cum[i] = S; });
   return (n: number) => seeds(n, (put, _n, room) => {
-    const per = Math.floor((n * 0.88) / T);
-    slot.forEach(([x, y, z], i) => { for (let j = 0; j < per; j++) { const b = ball(0.022); put(x + b[0], y + b[1], z + b[2], (i / T) * 0.9); } });
-    const m = room(); for (let i = 0; i < m; i++) { const rim = i % 3; put(R(), -0.975 - (rim === 0 ? R() * 0.05 : 0), rim === 0 ? 0.46 : (R() - 0.5) * 0.92, rim === 0 ? 1.95 : 1.62); }
+    const m = Math.floor(n * 0.82); let day = 0;
+    for (let i = 0; i < m; i++) { const at = ((i + 0.5) / m) * S; while (day < T - 1 && cum[day] < at) day++; put((day + 0.5) / T, R(), R() * 2 - 1, loss[day]); }
+    const ring = Math.floor(n * 0.08); for (let i = 0; i < ring; i++) put(R(), R(), R() * 2 - 1, -1); // the limit
+    const k = room(); for (let i = 0; i < k; i++) put(R(), R(), R() * 2 - 1, -2); // the surface the days stand on
   });
-}
-/** Days worse than x, for the caption under the pointer. */
+};
+/** Days worse than x (basis points), for the caption under the pointer. */
 export const daysPast = (V: VarRecord, bp: number) => V.r.reduce((a, r) => a + (r < bp ? 1 : 0), 0);
 
-// ── Markets ──
-export const flockSeeds = (A: ApexRecord) => (n: number) => seeds(n, (put, _n, room) => {
-  const m = Math.floor(n * 0.94); for (let i = 0; i < m; i++) { const b = ball(1); put(b[0], b[1], b[2], i % 2 ? 1 : 0.02); }
-  const k = room(), f = A.f; for (let i = 0; i < k; i++) { const u = i / k, q = u * (f.length - 1), a = Math.floor(q), p = f[a][0] + (f[Math.min(f.length - 1, a + 1)][0] - f[a][0]) * (q - a); put((u - 0.5) * 5.2, (p - 2160) * 0.0035 + (R() - 0.5) * 0.012, (R() - 0.5) * 0.012, 3); }
+// ── AI, AI safety, Markets: seeds say what a dot is; the state they follow is in living-sim.ts ──
+export const aiSeeds = (n: number) => seeds(n, (put, _n, room) => {
+  // contour lines, walked onto their level here so the shader only has to follow the pointer's dent
+  const flat = { x: 0, z: 0, depth: 0 }, m = Math.floor(n * 0.52);
+  for (let i = 0; i < m; i++) {
+    let x = (R() - 0.5) * 4.5, z = (R() - 0.5) * 3.3;
+    const level = Math.round(loss(x, z, flat)[0] / 0.13) * 0.13;
+    for (let j = 0; j < 4; j++) {
+      const [h, gx, gz] = loss(x, z, flat), k = (h - level) / Math.max(gx * gx + gz * gz, 0.12), cut = Math.min(1, 0.16 / Math.max(Math.hypot(gx, gz) * Math.abs(k), 1e-4));
+      x -= gx * k * cut; z -= gz * k * cut;
+    }
+    put(x, R(), z, 0);
+  }
+  const k = room(); for (let i = 0; i < k; i++) put(i % PATHS, Math.floor(R() * 3), Math.pow(R(), 1.8), 1); // descending grains
+});
+export const safetySeeds = (n: number) => seeds(n, (put, _n, room) => {
+  const m = Math.floor(n * 0.8); for (let i = 0; i < m; i++) put(i % AGENTS, Math.sqrt(R()), R() * 2 - 1, 0); // agents
+  const ring = Math.floor(n * 0.12); for (let i = 0; i < ring; i++) put(R(), R() * 2 - 1, i % 4, 1); // the ring
+  const k = room(); for (let i = 0; i < k; i++) put(R(), R(), i % 5, 2); // the light
+});
+export const tideSeeds = (n: number) => seeds(n, (put, _n, room) => {
+  const m = Math.floor(n * 0.86); for (let i = 0; i < m; i++) put(R(), R(), R(), i % 2); // buyers and sellers
+  const tape = Math.floor(n * 0.07); for (let i = 0; i < tape; i++) put(R(), R() * 2 - 1, R(), 2);
+  const k = room(); for (let i = 0; i < k; i++) put(R(), R(), R(), 3); // the large order
 });
 
-// ── Sea ──
-export const waveSeeds = (n: number) => seeds(n, (put, _n, room) => {
-  // most dots sit on lines that run along the wave, the way a woodcut would cut them
-  const lines = 118, m = Math.floor(n * 0.86);
-  for (let i = 0; i < m; i++) { const l = i % lines, u = (l + 0.5) / lines, v = u < 0.36 ? u * 0.42 / 0.36 : u < 0.56 ? 0.42 + (u - 0.36) * 0.9 : u < 0.84 ? 0.6 + (u - 0.56) * 0.857 : 0.84 + (u - 0.84); put(v + (R() - 0.5) * 0.0012, R(), ((Math.floor(i / lines) + R()) / Math.ceil(m / lines) - 0.5) * 5.4, 0); }
-  const s = Math.floor(n * 0.11); for (let i = 0; i < s; i++) put(R(), R(), (R() - 0.5) * 5.2, 2);
-  // the boat: a hull, a mast, one sail
-  const b = room(); for (let i = 0; i < b; i++) {
-    const c = i % 10;
-    if (c < 5) { const u = R() * 2 - 1, k = R(), w = 0.055 * (1 - u * u); put(u * (0.17 + 0.05 * k), 0.075 * k + 0.05 * u * u, (R() < 0.5 ? -1 : 1) * w * (0.5 + 0.5 * k), 4); }
-    else if (c < 9) { const u = R(), k = R() * (1 - u); put(0.015 + k * 0.17, 0.09 + u * 0.36, 0.02 * Math.sin(k * 5), 4); }
-    else put(0, 0.05 + R() * 0.43, 0, 4);
-  }
-});
-
-// ── Mat: two bodies, a shoulder throw. Side view; x is the way it goes, z only separates left from right ──
-const JOINTS = 15; // head, neck, pelvis, then left and right: shoulder, elbow, hand, hip, knee, foot
-const L = { torso: 0.31, neck: 0.125, arm: 0.17, fore: 0.17, thigh: 0.245, shin: 0.25 };
-type V2 = [number, number];
-interface Pose { p: V2; a: number; face: number; feet: [V2, V2]; hands: [V2, V2]; nod?: number }
-/** Attacker, thrown. Angles in degrees clockwise from upright. Hands and feet are where they are; the joints between are solved. */
-const KEYS: [Pose, Pose][] = [
-  [{ p: [0.02, 0.485], a: -9, face: -1, feet: [[-0.1, 0], [0.16, 0]], hands: [[-0.25, 0.74], [-0.27, 0.66]] }, { p: [-0.5, 0.485], a: 9, face: 1, feet: [[-0.63, 0], [-0.37, 0]], hands: [[-0.23, 0.76], [-0.21, 0.67]] }],
-  [{ p: [0, 0.475], a: -13, face: -1, feet: [[-0.15, 0], [0.16, 0]], hands: [[-0.28, 0.72], [-0.3, 0.64]] }, { p: [-0.45, 0.485], a: 13, face: 1, feet: [[-0.6, 0], [-0.3, 0]], hands: [[-0.2, 0.74], [-0.19, 0.65]] }],
-  [{ p: [-0.03, 0.42], a: 4, face: 0.2, feet: [[-0.16, 0], [0.12, 0]], hands: [[-0.18, 0.72], [-0.2, 0.6]] }, { p: [-0.33, 0.49], a: 20, face: 1, feet: [[-0.55, 0], [-0.22, 0]], hands: [[-0.02, 0.7], [0.02, 0.66]] }],
-  [{ p: [0, 0.35], a: 30, face: 1, feet: [[-0.13, 0], [0.13, 0]], hands: [[0.2, 0.62], [0.24, 0.55]] }, { p: [-0.17, 0.5], a: 38, face: 1, feet: [[-0.5, 0.02], [-0.3, 0]], hands: [[0.26, 0.6], [0.2, 0.52]] }],
-  [{ p: [0, 0.42], a: 62, face: 1, feet: [[-0.13, 0], [0.13, 0]], hands: [[0.36, 0.42], [0.42, 0.36]] }, { p: [-0.13, 0.67], a: 82, face: 1, feet: [[-0.6, 0.6], [-0.56, 0.42]], hands: [[0.42, 0.42], [0.36, 0.34]] }],
-  [{ p: [-0.01, 0.46], a: 92, face: 1, feet: [[-0.13, 0], [0.13, 0]], hands: [[0.4, 0.24], [0.44, 0.2]] }, { p: [0.03, 0.83], a: 132, face: 1, feet: [[-0.36, 1.12], [-0.26, 1.2]], hands: [[0.46, 0.24], [0.6, 0.42]] }],
-  [{ p: [-0.02, 0.475], a: 106, face: 1, feet: [[-0.13, 0], [0.13, 0]], hands: [[0.36, 0.16], [0.42, 0.14]] }, { p: [0.33, 0.76], a: 186, face: 1, feet: [[0.26, 1.24], [0.42, 1.2]], hands: [[0.4, 0.15], [0.62, 0.4]] }],
-  [{ p: [-0.02, 0.475], a: 104, face: 1, feet: [[-0.13, 0], [0.13, 0]], hands: [[0.34, 0.15], [0.4, 0.14]] }, { p: [0.6, 0.4], a: 238, face: 1, feet: [[0.98, 0.66], [1.0, 0.5]], hands: [[0.36, 0.15], [0.62, 0.05]] }],
-  [{ p: [0, 0.44], a: 82, face: 1, feet: [[-0.13, 0], [0.15, 0]], hands: [[0.35, 0.17], [0.42, 0.16]] }, { p: [0.72, 0.085], a: 268, face: 1, feet: [[1.12, 0.2], [1.16, 0.03]], hands: [[0.38, 0.18], [0.62, 0.03]] }],
-  [{ p: [0.03, 0.42], a: 58, face: 1, feet: [[-0.15, 0], [0.2, 0]], hands: [[0.36, 0.22], [0.46, 0.18]] }, { p: [0.73, 0.075], a: 270, face: 1, feet: [[1.1, 0.03], [1.18, 0.03]], hands: [[0.4, 0.2], [0.6, 0.03]] }],
-];
-/** Two-bone reach from a towards t; `bend` picks the side the middle joint goes to. */
-function reach(a: V2, t: V2, l1: number, l2: number, bend: number): [V2, V2] {
-  const dx = t[0] - a[0], dy = t[1] - a[1], d = Math.max(0.02, Math.min(l1 + l2 - 0.004, Math.hypot(dx, dy))), k = Math.atan2(dy, dx), c = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))) * bend;
-  return [[a[0] + Math.cos(k + c) * l1, a[1] + Math.sin(k + c) * l1], [a[0] + Math.cos(k) * d, a[1] + Math.sin(k) * d]];
-}
-function body(P: Pose, off: number, out: Float32Array, row: number) {
-  const a = (P.a * Math.PI) / 180, up: V2 = [Math.sin(a), Math.cos(a)], neck: V2 = [P.p[0] + up[0] * L.torso, P.p[1] + up[1] * L.torso], n = a + P.face * 0.22, turn = Math.cos((P.face * Math.PI) / 2), put = (j: number, p: V2, z: number) => { const o = (row * 32 + off + j) * 4; out[o] = p[0] * 1.42; out[o + 1] = p[1] * 1.42; out[o + 2] = z * 1.42; out[o + 3] = 1; };
-  put(0, [neck[0] + Math.sin(n) * L.neck, neck[1] + Math.cos(n) * L.neck], 0); put(1, neck, 0); put(2, P.p, 0);
-  for (const s of [0, 1]) {
-    // a body seen side-on hides its width in depth; turning brings the shoulders across the picture
-    const side = s ? 1 : -1, sh: V2 = [neck[0] - up[0] * 0.035 + side * 0.07 * turn, neck[1] - up[1] * 0.035], hip: V2 = [P.p[0] + side * 0.035 * turn, P.p[1]], f = P.face < 0 ? -1 : 1;
-    const [el, ha] = reach(sh, P.hands[s], L.arm, L.fore, -f), [kn, fo] = reach(hip, [P.feet[s][0], P.feet[s][1] + 0.02], L.thigh, L.shin, f), o = 3 + s * 6;
-    put(o, sh, side * 0.095); put(o + 1, el, side * 0.12); put(o + 2, ha, side * 0.075); put(o + 3, hip, side * 0.055); put(o + 4, kn, side * 0.075); put(o + 5, fo, side * 0.07);
-  }
-}
-const SEGS: [number, number, number, number][] = [[0, 0, 0.098, 0.098], [2, 1, 0.118, 0.142], [1, 0, 0.05, 0.045], [3, 9, 0.075, 0.075], ...[3, 9].flatMap((o): [number, number, number, number][] => [[o, o + 1, 0.062, 0.046], [o + 1, o + 2, 0.045, 0.032], [o + 3, o + 4, 0.092, 0.06], [o + 4, o + 5, 0.06, 0.038]])];
-/** 48 poses of 15 + 15 joints, and on the last row which joints each limb runs between and how thick it is. */
-export function throwPoses() {
-  const W = 32, H = 49, d = new Float32Array(W * H * 4), N = KEYS.length - 1;
-  const mix = (k: (p: Pose) => number[], who: 0 | 1, t: number) => { // Catmull-Rom through the keys
-    const i = Math.min(N - 1, Math.floor(t)), u = t - i, g = (j: number) => k(KEYS[Math.max(0, Math.min(N, j))][who]), a = g(i - 1), b = g(i), c = g(i + 1), e = g(i + 2);
-    return b.map((_, q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * u + (2 * a[q] - 5 * b[q] + 4 * c[q] - e[q]) * u * u + (3 * b[q] - a[q] - 3 * c[q] + e[q]) * u * u * u));
-  };
-  for (let r = 0; r < 48; r++) for (const who of [0, 1] as const) {
-    const t = (r / 47) * N, v = mix((p) => [...p.p, p.a, p.face, ...p.feet.flat(), ...p.hands.flat()], who, t);
-    body({ p: [v[0], v[1]], a: v[2], face: v[3], feet: [[v[4], Math.max(0, v[5])], [v[6], Math.max(0, v[7])]], hands: [[v[8], v[9]], [v[10], v[11]]] }, who * JOINTS, d, r);
-  }
-  for (const who of [0, 1]) SEGS.forEach(([a, b, ra, rb], i) => d.set([a + who * JOINTS, b + who * JOINTS, ra, rb], (48 * W + who * SEGS.length + i) * 4));
-  return { w: W, h: H, d };
-}
-export const throwSeeds = (n: number) => seeds(n, (put, _n, room) => {
-  const len = SEGS.map(([a, b, ra, rb]) => (a === b ? 0.11 : (a === 2 ? 0.42 : a === 1 ? 0.05 : a === 3 && b === 9 ? 0.05 : 0.33) * (ra + rb) * 1.9)), S = len.reduce((a, b) => a + b, 0);
-  for (const who of [0, 1]) len.forEach((l, i) => { const m = Math.floor((l / S) * n * 0.475); for (let j = 0; j < m; j++) put(who * SEGS.length + i + R() * 0.98, R(), (j + R()) / m, who); });
-  // the path of the thrown one's feet and head, the way Marey drew his
-  const m = room(), J = [JOINTS + 8, JOINTS + 14, JOINTS]; for (let i = 0; i < m; i++) put(J[i % 3], 0, (i + R()) / m, 2);
-});
-
-// ── Light: the skyline from the river side, from the same OpenStreetMap footprints as the city model ──
-export const obscuraSeeds = (J: { r: number; b: number[][] }) => {
-  const s = 1.3 / 520, B = J.b.map(([h, m, ...f]) => { let a = 1e9, b = -1e9; for (let i = 0; i < f.length; i += 2) { a = Math.min(a, f[i]); b = Math.max(b, f[i]); } return { a, b, h, m }; }).filter((k) => k.b > -520 && k.a < 520 && k.h > 14);
-  const area = B.map((k) => (Math.min(520, k.b) - Math.max(-520, k.a)) * (k.h - k.m) * (k.h > 90 ? 1.5 : k.h > 40 ? 0.8 : 0.3)), cum: number[] = []; let S = 0; area.forEach((v) => { S += v; cum.push(S); });
-  const roof = (): [number, number] => {
-    let lo = 0, hi = cum.length - 1; const t = R() * S; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < t) lo = m + 1; else hi = m; }
-    const k = B[lo], e = R(), a = Math.max(-520, k.a), b = Math.min(520, k.b), x = e < 0.16 ? a : e < 0.32 ? b : a + R() * (b - a), y = e > 0.9 ? k.h : k.m + R() * (k.h - k.m);
-    return [x * s, (e > 0.32 && e < 0.9 ? Math.round(y / 9) * 9 : y) * s - 0.42];
-  };
-  return (n: number) => seeds(n, (put, _n, room) => {
-    const m = Math.floor(n * 0.93); for (let i = 0; i < m; i++) { const [x, y] = roof(), c = i % 20; put(x, y, R(), c < 10 ? 0 : c < 14 ? 1 : 2); }
-    const k = room(), A = 0, F = 1.75, h = 0.85, w = 1.35; for (let i = 0; i < k; i++) {
-      const c = i % 8, u = R() * 2 - 1;
-      if (c < 3) { const a = R() * TAU, d = 0.02 + 0.5 * Math.pow(R(), 2.2); put(0, Math.sin(a) * d, Math.cos(a) * d, 3.75); }
-      else if (c < 5) put(R() < 0.5 ? A : F, u * h, R() < 0.5 ? -w : w, 3.7); else if (c < 7) put(R() < 0.5 ? A : F, R() < 0.5 ? -h : h, u * w, 3.7); else put(A + R() * (F - A), R() < 0.5 ? -h : h, R() < 0.5 ? -w : w, 3.7);
+// ── Photography: the skyline from the river side, from the same OpenStreetMap footprints as the city model ──
+/** x, y: a point on a building's face; z: how far back that building stands, 0 near to 1 far; w: 1 if its lights are warm. */
+export const focusSeeds = (J: { r: number; b: number[][] }) => {
+  const s = 1.85 / 520, B = J.b.map(([h, m, ...f]) => { let a = 1e9, b = -1e9, y = 0; for (let i = 0; i < f.length; i += 2) { a = Math.min(a, f[i]); b = Math.max(b, f[i]); y += f[i + 1]; } return { a, b, h, m, depth: Math.max(0, Math.min(1, (y / (f.length / 2) + 420) / 840)) }; }).filter((k) => k.b > -520 && k.a < 520 && k.h > 14);
+  const area = B.map((k) => (Math.min(520, k.b) - Math.max(-520, k.a)) * (k.h - k.m) * (k.h > 90 ? 1.6 : k.h > 40 ? 0.7 : 0.25)), cum: number[] = []; let S = 0; area.forEach((v) => { S += v; cum.push(S); });
+  return (n: number) => seeds(n, (put) => {
+    for (let i = 0; i < n; i++) {
+      let lo = 0, hi = cum.length - 1; const t = R() * S; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < t) lo = m + 1; else hi = m; }
+      const k = B[lo], e = R(), a = Math.max(-520, k.a), b = Math.min(520, k.b), x = e < 0.14 ? a : e < 0.28 ? b : a + R() * (b - a), y = e > 0.9 ? k.h : k.m + R() * (k.h - k.m);
+      // edges and roof, then rows of lit windows
+      put(x * s, (e > 0.28 && e < 0.9 ? Math.round(y / 11) * 11 : y) * s * 1.5 - 0.8, k.depth, lo % 3 === 0 ? 1 : 0);
     }
   });
 };
@@ -158,7 +104,15 @@ export const arenaSeeds = (n: number) => seeds(n, (put, _n, room) => {
   const m = Math.floor(n * 0.965); for (let i = 0; i < m; i++) put(Math.sqrt(R() * 0.96 + 0.04), R(), i % 10 < 7 ? 1 : R(), i % 2);
   const k = room(); for (let i = 0; i < k; i++) put(0.022 + 0.008 * R(), R(), Math.pow(R(), 0.7), 2);
 });
-export const threadSeeds = (n: number) => seeds(n, (put) => { for (let i = 0; i < n; i++) put((Math.floor(i / 7) + R()) / Math.ceil(n / 7), i % 7, R(), 0); });
+export const threadSeeds = (n: number) => seeds(n, (put) => { for (let i = 0; i < n; i++) put((Math.floor(i / 8) + R()) / Math.ceil(n / 8), i % 8, R(), 0); });
+
+/** Veritas: lines of text into a prism, five columns out. w: 0 the story coming in, 1 the prism, 2 the fan, 3 + k column k. */
+export const veritasSeeds = (n: number) => seeds(n, (put, _n, room) => {
+  const story = Math.floor(n * 0.27); for (let i = 0; i < story; i++) put(R(), Math.floor(R() * 9), R(), 0);
+  const prism = Math.floor(n * 0.09); for (let i = 0; i < prism; i++) put(R(), i % 3, R(), 1);
+  const fan = Math.floor(n * 0.06); for (let i = 0; i < fan; i++) put(R(), i % 5, R(), 2);
+  const k = room(); for (let i = 0; i < k; i++) put(R(), Math.floor(R() * 13), R(), 3 + (i % 5));
+});
 
 /** What the project's own demo shows: three real test receipts from it, and what the 1.72M model answered. The last answer is wrong. */
 const RECEIPTS = [['WMT * NBR3341 AR', 'Walmart'], ['AUTO DBT NFLX * 8Q7N', 'Netflix'], ['SWVC EXP 991 TX', 'Southwest Airlines']];

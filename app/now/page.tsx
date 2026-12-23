@@ -6,7 +6,7 @@ import { LOG, NOW, currentNow } from '@/content/now';
 import { site } from '@/content/site';
 
 /** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
-const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: engineer and MSc FinTech student at Frankfurt School` };
+const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: builder and MSc FinTech student at Frankfurt School` };
 
 const description = 'A dated, versioned record of what Priyanshu Mishra is working on, with a source for every entry.';
 

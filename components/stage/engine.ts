@@ -26,7 +26,8 @@ import { worldLook, type WorkPalette } from './worlds';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
 
 /** Work forms by project index (content terrainIndex). */
-const WORK_FORMS = ['vessel', 'arena', 'signal', 'stacks', 'rails', 'roots', 'reader'] as const;
+const WORK_FORMS = ['vessel', 'arena', 'signal', 'stacks', 'rails', 'roots', 'reader', 'veritas'] as const;
+const ANSWERS = new Set(['ai', 'safety', 'flare', 'tides', 'focus', 'layout']);
 /** How far the globe's solid parts have arrived: only once its dots have, and gone before they leave. */
 const solid = (p: number) => { const u = Math.min(1, Math.max(0, p < 1 ? (p - 0.8) / 0.2 : 1 - (p - 1) / 0.35)); return u * u * (3 - 2 * u); };
 
@@ -308,7 +309,8 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     U.uFocus.value += (focusGoal - U.uFocus.value) * k;
     // the playground's lens: wide open blurs, stopped down keeps everything sharp
     U.uDof.value = live.sideForm === 'iris' ? dof * (1 + w[3] * (2.4 * (1 - live.toy.stop) - 0.9)) : dof;
-    U.uRepel.value = reduced ? 0 : (1 - room) * (1 - 0.8 * w[0] * netK);
+    // forms that answer the pointer themselves need no hole punched under it
+    U.uRepel.value = reduced ? 0 : (1 - room) * (1 - 0.8 * w[0] * netK) * (1 - (ANSWERS.has(live.heroForm) ? w[0] : 0));
     U.uNameZ.value = INTRO_DIST;
     U.uNameSize.value = (heroDot * dpr * INTRO_DIST) / Math.max(1e-3, U.uSize.value * U.uPx.value);
     U.uPtr.value.set(live.ndcX, live.ndcY);

@@ -12,17 +12,17 @@ export type WorkPalette = keyof typeof WORK_PALETTES;
 
 /** Each project's two colours: calm first, then the thing to look at. */
 export const PROJECT_COLORS = [
-  ['#45E0BC', '#FF5A45'], ['#35D6AE', '#FF5340'], ['#46C6E8', '#FF6A4D'], ['#5E92FF', '#FFC04D'], ['#8E7BFF', '#46F0B0'], ['#5C9BFF', '#8CF5CF'], ['#C3D0FF', '#FE7C3E'],
+  ['#45E0BC', '#FF5A45'], ['#35D6AE', '#FF5340'], ['#46C6E8', '#FF6A4D'], ['#5E92FF', '#FFC04D'], ['#8E7BFF', '#46F0B0'], ['#5C9BFF', '#8CF5CF'], ['#C3D0FF', '#FE7C3E'], ['#AEBBD8', '#FFD27A'],
 ] as const;
 
 /** Some of the hero's forms bring their own ink. */
 const HERO_LOOK: Partial<Record<FormId, readonly [string, string]>> = {
-  wave: ['#062358', '#E0391B'], portrait: ['#7A808C', '#7A808C'], flock: ['#1238B8', '#D8371A'], obscura: ['#14151C', '#F08A1C'], plate: ['#241A3E', '#D23A1C'],
+  ai: ['#1B2A6B', '#E4560A'], safety: ['#14151C', '#E2341A'], flare: ['#3A1E14', '#E62410'], tides: ['#1238B8', '#E4571B'], focus: ['#151A36', '#E8820C'], portrait: ['#7A808C', '#7A808C'], plate: ['#241A3E', '#D23A1C'],
 };
 
 /** Each toy in the playground brings its own two colours; `add` is for dark pages, where dots glow. */
 const TOY_LOOK: Partial<Record<FormId, readonly [c: string, c2: string, add: boolean]>> = {
-  waves: ['#8A5CFF', '#FF8A5C', true], belt: ['#1746D1', '#0B0B10', false], iris: ['#FF3B2A', '#FFE0B8', true],
+  waves: ['#8A5CFF', '#FF8A5C', true], iris: ['#FF3B2A', '#FFE0B8', true],
   table: ['#1F1147', '#D92E1C', false], pages: ['#CFE6C8', '#F2C14E', true], frame: ['#FFFFFF', '#FFE14D', true],
 };
 

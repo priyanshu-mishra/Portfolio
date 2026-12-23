@@ -118,7 +118,7 @@ function rootsModel(G: Graph): Model {
 
 export function createWorkModels(parent: THREE.Object3D) {
   const root = new THREE.Group(); parent.add(root);
-  const make: ((() => Promise<Model>) | null)[] = [null, null, null, async () => stacksModel(), async () => railsModel(), async () => rootsModel(await creditGraph() as Graph), null];
+  const make: ((() => Promise<Model>) | null)[] = [null, null, null, async () => stacksModel(), async () => railsModel(), async () => rootsModel(await creditGraph() as Graph), null, null];
   const models: (Model | null)[] = make.map(() => null), asked = new Set<number>(), vis = make.map(() => 0); let dead = false;
   const want = (i: number) => { const f = make[i]; if (!f || asked.has(i)) return; asked.add(i); f().then((m) => { if (dead) { m.dispose(); return; } m.root.visible = false; root.add(m.root); models[i] = m; }).catch(() => { asked.delete(i); }); };
   return {

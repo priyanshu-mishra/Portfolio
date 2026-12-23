@@ -11,6 +11,7 @@ export const RAIL = [
   { id: 'about', label: 'About' },
   { id: 'path', label: 'Path' },
   { id: 'work', label: 'Work' },
+  { id: 'blog', label: 'Blog' },
   { id: 'side', label: 'Side quests' },
   { id: 'contact', label: 'Contact' },
 ] as const;
@@ -23,8 +24,9 @@ export function Header() {
         <BackToHub />
       </div>
       <nav className="rail" aria-label="Sections">
-        {RAIL.map((r) => (
-          <Link key={r.id} href={`/#${r.id}`} data-for={r.id}>{r.label}</Link>
+        {RAIL.map((r) => (r.id === 'blog'
+          ? <Link key={r.id} href="/writing">{r.label}</Link>
+          : <Link key={r.id} href={`/#${r.id}`} data-for={r.id}>{r.label}</Link>
         ))}
       </nav>
       <div className="mono clockwrap">

@@ -6,8 +6,8 @@ import { MOTION_CHANGE } from '@/lib/prefs';
 import { sealed, start, type Game, type Ui } from './game';
 import './room.css';
 
-const display = Unbounded({ subsets: ['latin'], weight: ['500', '700'] });
-const text = Figtree({ subsets: ['latin'] });
+const display = Unbounded({ subsets: ['latin'], weight: ['500', '700'], preload: false });
+const text = Figtree({ subsets: ['latin'], preload: false });
 const NUMBERS = Array.from({ length: 13 }, (_, i) => i);
 
 export default function Room() {

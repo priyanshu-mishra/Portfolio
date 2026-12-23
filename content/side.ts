@@ -3,24 +3,16 @@ import type { FormId } from '@/components/stage/forms';
 
 /**
  * The playground. Each toy recolours the page, reshapes the particles and has one thing to do.
- * `draft` is placeholder writing for the longer page at /side: edit or delete it, and it stays labelled until then.
  */
-export type ToyId = 'music' | 'jiu-jitsu' | 'photography' | 'teaching' | 'reading-room' | 'interfaces';
-export interface ToyCopy { id: ToyId; form: FormId; title: string; line: string; how: string; draft: string; threads: ThreadId[] }
+export type ToyId = 'music' | 'photography' | 'teaching' | 'reading-room' | 'interfaces';
+export interface ToyCopy { id: ToyId; form: FormId; title: string; line: string; how: string; threads: ThreadId[] }
 
 export const TOYS: ToyCopy[] = [
-  { id: 'music', form: 'waves', title: 'Music', threads: [], line: 'I write and produce. Timing matters more than notes.', how: 'Place a few sounds, press play, then push the swing. The notes stay the same. The feel does not.',
-    draft: 'Swing delays every second step and changes nothing else. One of my own tracks will go here, with a note on how it was made.' },
-  { id: 'jiu-jitsu', form: 'belt', title: 'Jiu-jitsu', threads: ['risk'], line: 'Blue belt. A weekly lesson in what pressure does to a plan.', how: 'Press and hold to put weight on the knot. Let go and it finds its shape again.',
-    draft: 'The shape is a trefoil, the simplest knot that cannot be undone without cutting it. A few lines on what training has changed about how I work will go here.' },
-  { id: 'photography', form: 'iris', title: 'Photography', threads: ['interfaces'], line: 'Framing is deciding what to leave out.', how: 'Open the lens for a thin slice of focus, close it to keep everything sharp. Then take a picture.',
-    draft: 'A wide lens gives a thin plane of focus, a narrow one keeps near and far sharp. My own contact sheet will go here.' },
-  { id: 'teaching', form: 'table', title: 'Teaching AI safety', threads: ['risk'], line: 'I lead a 30-person cohort at Lens Academy. Explaining it is how I find what I don’t know.', how: 'Thirty seats, one question. Ask it.',
-    draft: 'The question we keep coming back to, and the best answer anyone in the cohort has given, will go here.' },
-  { id: 'reading-room', form: 'pages', title: 'Reading', threads: [], line: 'A public list of what I’m reading and why.', how: 'Turn the page.',
-    draft: 'A few books I go back to, and what each one changed, will go here.' },
-  { id: 'interfaces', form: 'frame', title: 'Interfaces', threads: ['interfaces'], line: 'I design what I build, including this site.', how: 'This page is the toy. Change its colour and its type.',
-    draft: 'Everything on this page reads the same three numbers you are moving. Notes on how the site is designed will go here.' },
+  { id: 'music', form: 'waves', title: 'Music', threads: [], line: 'I write and produce music. Most of the feel is in the timing.', how: 'Tap in a beat, press play, then turn up the swing. Same notes, different mood.', },
+  { id: 'photography', form: 'iris', title: 'Photography', threads: ['interfaces'], line: 'I like deciding what to leave out of the frame.', how: 'Open the lens and only a thin slice stays sharp. Close it and everything does. Then take a picture.', },
+  { id: 'teaching', form: 'table', title: 'Teaching AI safety', threads: ['risk'], line: 'I lead a group of 30 people at Lens Academy. Nothing shows you the gaps in what you know like a good question.', how: 'Thirty seats, one question. Go on, ask it.', },
+  { id: 'reading-room', form: 'pages', title: 'Reading', threads: [], line: 'I keep a public list of what I’m reading, and why.', how: 'Turn the page.', },
+  { id: 'interfaces', form: 'frame', title: 'Interfaces', threads: ['interfaces'], line: 'I design what I build, including this site.', how: 'This page is the toy. Change its colours and its lettering.', },
 ];
 
 /** Section anchors on /side, for the command palette. */

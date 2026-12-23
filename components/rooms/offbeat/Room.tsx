@@ -9,7 +9,7 @@ import { DRAWN, drawPocket } from './pocket';
 import { Transport, bounce, type Feed } from './transport';
 import './room.css';
 
-const face = Barlow_Semi_Condensed({ subsets: ['latin'], weight: ['500', '600', '700'] });
+const face = Barlow_Semi_Condensed({ subsets: ['latin'], weight: ['500', '600', '700'], preload: false });
 const KEYS = 'qwertyuiasdfghjk';
 const ABCD = ['A', 'B', 'C', 'D'];
 const HOLD = 380;

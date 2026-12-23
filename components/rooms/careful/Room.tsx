@@ -7,7 +7,7 @@ import { VH, VW, chartPath, drawWorld, type Mood } from './art';
 import { EPISODES, LEVELS, defaults, makeTrainer, type Level, type Snap } from './sim';
 import './room.css';
 
-const face = Fredoka({ subsets: ['latin'] });
+const face = Fredoka({ subsets: ['latin'], preload: false });
 const SOURCES = [
   ['Specification gaming: the flip side of AI ingenuity', 'https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/'],
   ['Concrete Problems in AI Safety', 'https://arxiv.org/abs/1606.06565'],

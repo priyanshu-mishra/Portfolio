@@ -110,3 +110,4 @@
   [data-slug='offbeat'] .ob-foot div { justify-content: flex-start; }
   [data-slug='offbeat'] .ob-help { order: 6; margin: 8px 8px 0; }
 }
+@media (min-width: 2200px) and (min-height: 1200px) { [data-slug='offbeat'] .ob-case { zoom: 1.5; } }

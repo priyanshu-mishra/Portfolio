@@ -1,18 +1,17 @@
-/* Custom SVG cursor (components/chrome/Cursor.tsx).
-   The native cursor is hidden only while the component is active (html.has-cursor),
-   and comes back whenever a modal <dialog> is open: the dialog sits in the top layer,
-   above any z-index, so the custom layer could not draw over it. */
-html.has-cursor:not(:has(dialog[open])),
-html.has-cursor:not(:has(dialog[open])) * { cursor: none !important; }
+/* Custom cursor (components/chrome/Cursor.tsx). The dot is a system cursor image, so it moves with no delay; the SVG
+   layer only draws the ring. html[data-cur] is the ink that shows up on what is under the pointer. The plain system
+   cursor comes back while a modal <dialog> is open, because the top layer would cover the ring. */
+html.has-cursor:not(:has(dialog[open])) * { cursor: image-set(url("/cursors/dark.png") 1x, url("/cursors/dark@2x.png") 2x) 16 16, default !important; }
+html.has-cursor[data-cur="light"]:not(:has(dialog[open])) * { cursor: image-set(url("/cursors/light.png") 1x, url("/cursors/light@2x.png") 2x) 16 16, default !important; }
+html.has-cursor:not(:has(dialog[open])) :is(p, li, h1, h2, h3, td, textarea, input:not([type]), input[type="text"], input[type="search"], [contenteditable="true"]):not(:is(a, button, label, summary, [role="button"]) *) { cursor: text !important; }
 
-.cursor-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000; pointer-events: none; overflow: visible; contain: strict; }
+.cursor-layer { --ink: #0B0C10; --edge: #FFFFFF; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000; pointer-events: none; overflow: visible; contain: strict; }
+html[data-cur="light"] .cursor-layer { --ink: #FFFFFF; --edge: #0B0C10; }
 html:has(dialog[open]) .cursor-layer { visibility: hidden; }
 
 .cursor-layer * { vector-effect: non-scaling-stroke; }
-.cursor-layer .cur-line { fill: none; stroke: var(--fg); stroke-width: 1; stroke-linecap: square; transition: stroke .22s var(--ease, ease); }
-.cursor-layer .cur-fill { fill: var(--fg); stroke: none; transition: fill .22s var(--ease, ease); }
-.cursor-layer .cur-bg { fill: var(--bg); stroke: none; transition: fill .22s var(--ease, ease); }
-.cursor-layer .cur-acc { fill: none; stroke: var(--acc); stroke-width: 1; stroke-linecap: square; transition: stroke .22s var(--ease, ease); }
-.cursor-layer .cur-acc-fill { fill: var(--acc); stroke: none; transition: fill .22s var(--ease, ease); }
-.cursor-layer .cur-label { font: 400 10px/1 var(--mono, ui-monospace, monospace); letter-spacing: .04em; text-transform: lowercase; fill: var(--fg); }
-.cursor-layer[data-acc] .cur-ring { stroke: var(--acc); }
+.cursor-layer .cur-line { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-linecap: square; }
+.cursor-layer .cur-edge { fill: none; stroke: var(--edge); stroke-width: 3.25; }
+.cursor-layer .cur-acc { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: square; }
+.cursor-layer .cur-acc-fill { fill: var(--ink); stroke: none; }
+.cursor-layer .cur-label { font: 500 12px/1 var(--sans, system-ui, sans-serif); fill: var(--ink); stroke: var(--edge); stroke-width: 3px; paint-order: stroke; }

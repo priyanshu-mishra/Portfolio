@@ -9,16 +9,16 @@ import { site } from '@/content/site';
 import '@/components/writing/writing.css';
 
 /** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
-const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: engineer and MSc FinTech student at Frankfurt School` };
+const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: builder and MSc FinTech student at Frankfurt School` };
 
-const description = 'Notes by Priyanshu Mishra on financial risk, networks, real-time systems and interfaces.';
+const description = 'Notes by Priyanshu Mishra on risk, AI, music and building things, with sources.';
 
 export const metadata: Metadata = {
-  title: 'Writing',
+  title: 'Blog',
   description,
   alternates: { canonical: '/writing', types: { 'application/rss+xml': '/feed.xml' } },
-  openGraph: { type: 'website', siteName: site.name, locale: 'en_GB', url: '/writing', title: `Writing · ${site.name}`, description, images: [shareImage] },
-  twitter: { card: 'summary_large_image', title: `Writing · ${site.name}`, description, images: [shareImage] },
+  openGraph: { type: 'website', siteName: site.name, locale: 'en_GB', url: '/writing', title: `Blog · ${site.name}`, description, images: [shareImage] },
+  twitter: { card: 'summary_large_image', title: `Blog · ${site.name}`, description, images: [shareImage] },
 };
 
 const Meta = ({ n }: { n: Note }) => (
@@ -43,7 +43,8 @@ export default function Writing() {
       <div className="index-page">
         {THREADS.map((t) => <span key={t.id} id={t.id} className="thread-target" />)}
         <header>
-          <h1>Writing</h1>
+          <h1>Blog</h1>
+          <p className="standfirst">Longer notes on risk, AI and music, with links to where the facts come from.</p>
           <nav className="filter" aria-label="Filter by thread">
             {THREADS.map((t) => <a key={t.id} href={`#${t.id}`} data-t={t.id}>{t.label}</a>)}
           </nav>

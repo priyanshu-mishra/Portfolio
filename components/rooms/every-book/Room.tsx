@@ -6,7 +6,7 @@ import { addressOf, compose, lines, mod, normalise, pageAt, place, randomAddress
 import { createScene, type Scene } from './scene';
 import './library.css';
 
-const face = IM_Fell_English({ weight: '400', style: ['normal', 'italic'], subsets: ['latin'], display: 'swap' });
+const face = IM_Fell_English({ weight: '400', style: ['normal', 'italic'], subsets: ['latin'], display: 'swap', preload: false });
 
 /** A short seed ('t' typed words, 'r' a random book) plus how many pages have been turned from it. */
 interface Open { kind: 't' | 'r'; seed: string; turn: number }

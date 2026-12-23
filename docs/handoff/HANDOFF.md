@@ -5,9 +5,10 @@ Written 22 December 2026, updated 23 December, on branch `the-record`. For any c
 ## Where things stand
 
 - All work is local on `the-record`. Nothing is pushed. `main` is also ahead of GitHub. The repo is public, so commit nothing private.
-- The five sections and the seven project rooms are rebuilt. `BUILD_LOG.md` has one entry per step: what changed, why, what was removed and how it was checked.
+- The five sections and the eight project rooms are rebuilt. `BUILD_LOG.md` has one entry per step: what changed, why, what was removed and how it was checked.
 - 23 December: a new opening, a network hero, a globe that answers the pointer, project previews, eight side-quest rooms and a blog (log entries 7 to 10). Direction: `docs/CREATIVE_DIRECTION.md`.
 - Later on 23 December: living forms, horizons between sections, Work on one dated thread, Better with Less, and nine new side-quest rooms in place of one (log entry 11). Spec: `docs/specs/2026-12-23-living-forms.md`.
+- 24 December: plain-language copy, AI and AI safety in the hero, Veritas, a public repository per side quest, publishing files (log entry 12). Fonts in a room need `preload: false`, or every room page fetches them.
 - The spec for the 22 December build is `docs/specs/2026-12-22-the-record.md`. Static prototypes are in `prototypes/the-record/`.
 
 ## What the owner asked for (22 December 2026, summarised)
@@ -70,8 +71,7 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 
 Placeholder writing shows in development and is left out of production builds (`lib/drafts.ts`). Set `NEXT_PUBLIC_SHOW_DRAFTS=1` to include it.
 
-- Six notes in `content/writing/` with `draft: true`; three are the researched posts of 23 December, with `OWNER` comments to answer. Their facts come from the project pages. The wording is not the owner's yet. Set `draft: false` to publish.
-- One `draft` line per toy in `content/side.ts`, each naming what belongs there.
+- Nothing is a draft now. All seven posts are published, and the owner should still read them, because they are in his voice.
 
 ## Checks before a commit
 
@@ -92,8 +92,8 @@ Not tested so far: real phones, Safari, Firefox and screen readers.
 
 ## Waiting on the owner
 
-- Edit or replace the drafts, and answer the `OWNER` comments in the three researched posts.
-- Better with Less: say which parts were yours (the `OWNER` comment in the MDX) and whether the three teammates are happy to be named.
+- Read the seven published posts.
+- A licence for the sixteen side-quest repositories; they have none.
 - Listen to every room that makes sound. Levels were measured, but nobody has heard them.
 - `public/cv.pdf`. The CV link appears on its own once the file exists.
 - One or more tracks in `public/audio/`, and photographs in `public/photos/`. The contact sheet appears on its own; a track still needs a player.

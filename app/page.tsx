@@ -4,12 +4,11 @@ import { Work } from '@/components/hub/Work';
 import { Side } from '@/components/hub/Side';
 import { Contact } from '@/components/hub/Contact';
 import { HubControllerLazy } from '@/components/hub/HubControllerLazy';
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { site } from '@/content/site';
 
-const title = `${site.name} · Engineer, MSc FinTech`;
-const description = 'Engineer and MSc FinTech student at Frankfurt School, building risk engines, market simulators and real-time telemetry.';
+const title = `${site.name} · Builder, MSc FinTech student`;
+const description = 'I’m a FinTech master’s student in Frankfurt who learns by building: risk models, a simulated stock market, AI tools, games and instruments.';
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -26,6 +25,9 @@ const personJsonLd = {
   name: site.name,
   url: site.url,
   sameAs: [site.github, site.linkedin],
+  jobTitle: 'MSc FinTech student',
+  knowsAbout: ['AI safety', 'financial risk', 'machine learning', 'market simulation', 'interface design'],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'NYU Abu Dhabi' },
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Frankfurt School of Finance & Management' },
 };
 
@@ -43,7 +45,6 @@ export default function Home() {
         <Side />
         <Contact />
       </main>
-      <p className="note mono">Coastlines: Natural Earth, public domain. <Link href="/colophon">Colophon</Link></p>
       <HubControllerLazy />
     </>
   );

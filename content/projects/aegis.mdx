@@ -1,28 +1,32 @@
 ---
 title: "Aegis: risk"
 order: 1
-summary: A risk engine that puts honest error bars on portfolio losses, audited on 1,700+ days it never saw.
-caveat: "What didn’t work: a language model reading Fed statements made the forecast worse. That is in the write-up."
+summary: How bad could tomorrow be? A model that puts a number on it, then keeps score of every time it was wrong.
+caveat: "I tried adding a language model that reads central-bank statements. It made the forecast worse."
 label: Python / live study
-ribbon: "1,712 unseen days · 98.8% Basel green · Sharpe 0.75 → 0.97"
-thesis: A loss limit should hold as often as it claims to, on days the model has never seen, and Aegis checks that in public.
+ribbon: "Tested on 1,712 days it had never seen · updates every weeknight"
+thesis: If a model says “99 days out of 100”, somebody should count the days. Aegis counts them, in public.
 live: https://priyanshu-mishra.github.io/aegis/
 code: https://github.com/priyanshu-mishra/aegis
 threads: [risk, interfaces]
-terrain: "1,741 days inside one loss limit. The red thorns broke through it."
+terrain: "1,741 trading days. The red ones lost more than the limit said."
 terrainIndex: 0
 began: "2026-11-02"
 when: 2 to 4 Nov 2026
 added: 2026-12-13
 ---
 
-## Problem
+## The problem
 
-A risk model states a number like “on 99 days in 100, the loss will not exceed this”. The textbook methods often fail that promise exactly when it matters. In 2020 alone, the textbook 95% interval held on 88.9% of days.
+Banks and funds ask the same question every day: how much could we lose tomorrow? The answer usually sounds like “on 99 days out of 100, no more than this”.
 
-## Approach
+That is a promise, and you can check it. The standard methods tend to break it at the worst moment. In 2020, the year of the Covid crash, a textbook range that should have held on 95% of days held on 88.9%.
 
-Aegis is a conformal-prediction risk system on an equal-weight portfolio of SPY, TLT, GLD and USO. A ridge regression forecasts 5-day volatility from HAR terms, an EWMA and the VIX. Adaptive conformal inference (ACI) wraps that forecast in intervals, and the same machinery gives conformal VaR and expected shortfall.
+## How it works
+
+The short version: Aegis makes a forecast, waits to see what happened, and widens or narrows its next forecast depending on how wrong it was. It does this for a simple portfolio split equally between US shares, US government bonds, gold and oil.
+
+The longer version is for people who like the details. It is a conformal-prediction system on SPY, TLT, GLD and USO. A ridge regression forecasts 5-day volatility from HAR terms, an EWMA and the VIX. Adaptive conformal inference (ACI) wraps that forecast in intervals, and the same machinery gives conformal VaR and expected shortfall.
 
 The split is strict: fit on 2010–2017, calibrate on 2018–2019, then walk forward from 2020 without refitting on the future. I compare nine VaR methods, four conformal and five classical (RiskMetrics, historical simulation, GARCH(1,1)-t, GJR-GARCH-t, filtered historical simulation), with Kupiec, Christoffersen and Basel traffic-light tests.<Sidenote>170 test functions; 17 of them exist only to catch look-ahead.</Sidenote>
 
@@ -34,4 +38,4 @@ As of the 2 November 2026 snapshot,<Sidenote>The study refreshes every weeknight
 
 ## What didn’t work
 
-Reading FOMC statements made the forecast worse: 1.2% worse with a rule-based reader and 2.8% worse with a language model. Filtered historical simulation was just as well calibrated as the conformal method and needed less capital (19.3% against 30.6%). A neural net did not beat ridge (RMSE 0.456 against 0.428). The adaptive model’s tail breaches cluster, so it fails the Christoffersen test at 99%. I also found and fixed four bugs in my own pipeline. All of this is in the study’s README.
+AI did not help here. Reading statements from the US central bank (the FOMC) made the forecast worse: 1.2% worse with a rule-based reader and 2.8% worse with a language model. Filtered historical simulation was just as well calibrated as the conformal method and needed less capital (19.3% against 30.6%). A neural net did not beat ridge (RMSE 0.456 against 0.428). The adaptive model’s tail breaches cluster, so it fails the Christoffersen test at 99%. I also found and fixed four bugs of my own. All of this is in the study’s README.

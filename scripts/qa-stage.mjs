@@ -224,7 +224,7 @@ async function checkPickHold({ browser, mode, check, info, data }) {
     await gotoStage(page, '/', mode);
     await scrollToSection(page, 1);
     await waitP(page);
-    await page.getByRole('tab', { name: /Full ledger/ }).click();
+    await page.locator('[role=tab][id$="-tab-ledger"]').click();
     await sleep(600);
     const btns = page.locator('.ledger .placebtn');
     const count = await btns.count();

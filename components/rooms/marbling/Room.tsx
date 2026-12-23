@@ -6,8 +6,8 @@ import { HINTS, makeEngine, type Engine, type Print, type State, type Tool } fro
 import { INKS, PATTERNS } from './logic';
 import './marbling.css';
 
-const serif = Young_Serif({ subsets: ['latin'], weight: '400' });
-const sans = Hanken_Grotesk({ subsets: ['latin'] });
+const serif = Young_Serif({ subsets: ['latin'], weight: '400', preload: false });
+const sans = Hanken_Grotesk({ subsets: ['latin'], preload: false });
 
 const jar = (hex: string) => (
   <svg viewBox="0 0 40 60" aria-hidden="true">

@@ -89,7 +89,7 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
               ))}
             </Command.Group>
             {notes.length > 0 && (
-              <Command.Group heading="Writing">
+              <Command.Group heading="Blog">
                 {notes.map((n) => (
                   <Command.Item key={n.slug} value={`${n.title} note writing`} onSelect={() => goHref(`/writing/${n.slug}`)}>
                     <span>{n.title}</span><span className="mono">{n.date}</span>
@@ -113,8 +113,8 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
               <Command.Item value="now lab notebook log dated versions" onSelect={() => goHref('/now')}>
                 <span>Now, lab notebook</span><span className="mono">page</span>
               </Command.Item>
-              <Command.Item value="colophon how this site is built" onSelect={() => goHref('/colophon')}>
-                <span>Colophon</span><span className="mono">page</span>
+              <Command.Item value="colophon how this site is made" onSelect={() => goHref('/colophon')}>
+                <span>How this site is made</span><span className="mono">page</span>
               </Command.Item>
             </Command.Group>
             <Command.Group heading="Actions">

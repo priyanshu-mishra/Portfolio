@@ -7,8 +7,8 @@ import { Cabinet, SLUGS, type View } from './cabinet';
 import { clockText, read } from './logic';
 import './room.css';
 
-const face = Bricolage_Grotesque({ subsets: ['latin'] });
-const mono = Azeret_Mono({ subsets: ['latin'] });
+const face = Bricolage_Grotesque({ subsets: ['latin'], preload: false });
+const mono = Azeret_Mono({ subsets: ['latin'], preload: false });
 
 export default function Room() {
   const canvas = useRef<HTMLCanvasElement>(null);

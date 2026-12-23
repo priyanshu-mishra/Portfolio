@@ -6,14 +6,14 @@ export function Side() {
   return (
     <section id="side" data-world="side" data-stage>
       <div className="col right">
-        <h2 className="d rv">A quarter of my time, on purpose.</h2>
-        <p className="lede rv">None of this is on my transcript. Most of it shows up in the work anyway.</p>
+        <h2 className="d rv">Things I do for fun.</h2>
+        <p className="lede rv">Music, photography, teaching, reading. Pick one and play with it.</p>
         <Playground />
       </div>
       <div className="col right shelf-lead">
-        <h2 className="d">Sixteen of these got out of hand.</h2>
-        <p className="lede">Each one is a room of its own, with its own rules.</p>
-        <p className="cta"><Link href="/side">Open the whole playground</Link></p>
+        <h2 className="d">Then I got carried away.</h2>
+        <p className="lede">Sixteen small games, instruments and tools. Nothing to install, and no score is kept.</p>
+        <p className="cta"><Link href="/side">See all sixteen</Link></p>
       </div>
       <Shelf />
     </section>

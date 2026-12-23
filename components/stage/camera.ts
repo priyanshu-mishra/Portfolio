@@ -27,18 +27,18 @@ export const INTRO_DIST = 3.2;
  */
 const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number; k?: number; x?: number }> = {
   network: { rx: 0.04, ry: -0.12, sway: 0.2, x: 0.3 }, portrait: { rx: 0, ry: -0.06, sway: 0.2, k: 0.78, x: 0.5 },   stacks: { rx: 0.4, ry: 0.5, sway: 0.1 }, rails: { rx: 0.4, ry: 0.6, sway: 0.1 }, roots: { rx: 0.05, ry: 0.2, sway: 0.2 }, earth: { rx: 0, ry: 0, sway: 0.34 },
-  waves: { rx: 0.95, ry: 0, sway: 0, spin: 0.05, k: 0.82 }, belt: { rx: 0.1, ry: 0, sway: 0.5 }, iris: { rx: -0.08, ry: 0.5, sway: 0.22, k: 0.86 }, table: { rx: 0.62, ry: 0, sway: 0, spin: 0.08, k: 0.74 },
+  waves: { rx: 0.95, ry: 0, sway: 0, spin: 0.05, k: 0.82 }, iris: { rx: -0.08, ry: 0.5, sway: 0.22, k: 0.86 }, table: { rx: 0.62, ry: 0, sway: 0, spin: 0.08, k: 0.74 },
   pages: { rx: 0.72, ry: 0.35, sway: 0.12, k: 0.76 }, frame: { rx: 0.08, ry: -0.5, sway: 0.16, k: 0.78 }, line: { rx: 0, ry: 0, sway: 0 },
-  sand: { rx: 0.2, ry: -0.3, sway: 0.12, k: 1.12, x: 0.5 }, flock: { rx: 0.08, ry: 0, sway: 0.18, k: 0.92, x: 0.35 }, wave: { rx: 0.16, ry: -0.56, sway: 0.07, k: 0.82, x: 0.55 },
-  throw: { rx: 0.1, ry: -0.14, sway: 0.16, k: 0.94, x: 0.32 }, obscura: { rx: 0.24, ry: -1.02, sway: 0.18, k: 0.82, x: 0.05 }, plate: { rx: 0.98, ry: 0.5, sway: 0.1, k: 0.86, x: 0.35 }, layout: { rx: 0.1, ry: -0.42, sway: 0.12, k: 0.82, x: 0.35 },
-  signal: { rx: 0.2, ry: 0, sway: 0.1 }, vessel: { rx: 0.2, ry: -0.6, sway: 0.1 }, arena: { rx: 0.6, ry: 0.2, sway: 0.1 }, reader: { rx: 0, ry: 0, sway: 0.1 }, thread: { rx: 0.1, ry: 0, sway: 0.1 },
+  ai: { rx: 0.66, ry: -0.35, sway: 0.08, k: 0.74, x: 0.62 }, safety: { rx: 0, ry: 0, sway: 0.03, k: 0.92, x: 0.7 }, flare: { rx: 0, ry: 0, sway: 0.03, k: 0.9, x: 0.85 },
+  tides: { rx: 0.02, ry: -0.06, sway: 0.05, k: 0.82, x: 0.65 }, focus: { rx: 0.03, ry: -0.16, sway: 0.06, k: 0.9, x: 0.55 }, plate: { rx: 0.98, ry: 0.5, sway: 0.1, k: 0.86, x: 0.35 }, layout: { rx: 0.06, ry: -0.2, sway: 0.05, k: 0.82, x: 0.35 },
+  signal: { rx: 0.2, ry: 0, sway: 0.1 }, vessel: { rx: 0.2, ry: -0.6, sway: 0.1 }, arena: { rx: 0.6, ry: 0.2, sway: 0.1 }, reader: { rx: 0, ry: 0, sway: 0.1 }, veritas: { rx: 0, ry: 0, sway: 0.06 }, thread: { rx: 0.1, ry: 0, sway: 0.1 },
 };
 
 /** Work on the hub: each project's model has its own angle, height and size beside the copy. */
 const WORK_POSE = [
   { rx: 0.12, ry: -0.9, y: -0.1, k: 0.8 }, { rx: 0.3, ry: -0.5, y: -0.1, k: 0.68 }, { rx: 0.12, ry: -0.75, y: 0, k: 0.8 },
   { rx: 0.0, ry: 0.75, y: -0.28, k: 0.88 }, { rx: 0.0, ry: 0.9, y: -0.3, k: 0.74 }, { rx: -0.3, ry: 0.1, y: -0.3, k: 0.8 },
-  { rx: 0, ry: -0.5, y: -0.15, k: 0.72 },
+  { rx: 0, ry: -0.5, y: -0.15, k: 0.72 }, { rx: 0, ry: -0.42, y: -0.15, k: 0.66 },
 ];
 /** Project rooms open on a full-screen scene; scrolling flies the camera from the first view to the second. */
 const ROOM_SHOT: { from: V3; at: V3; to: V3; at2: V3; fov: number }[] = [
@@ -49,6 +49,7 @@ const ROOM_SHOT: { from: V3; at: V3; to: V3; at2: V3; fov: number }[] = [
   { from: [-3.3, 1.25, 4.3], at: [-0.45, -0.25, 0], to: [-2.6, -0.1, 0.25], at2: [1.5, -0.05, 0], fov: 44 },
   { from: [1.1, 1.0, 4.7], at: [0, 0.05, 0], to: [1.3, -0.7, 2.3], at2: [0, -0.8, 0], fov: 40 },
   { from: [0.9, 0.7, 5.6], at: [0.2, 0, 0], to: [-0.5, 0.15, 2.0], at2: [0.3, 0, 0], fov: 40 },
+  { from: [0.9, 0.5, 6.6], at: [0.55, 0, 0], to: [2.2, 0.1, 3.0], at2: [1.1, 0, 0], fov: 42 },
 ];
 
 export interface FrameInput {

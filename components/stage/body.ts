@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import type { EngineKind } from './bridge';
 import { buildGeometry, buildMaterial, N } from './organism';
+import { STILLS, still } from './living-still';
 
 /** Stage C: sim is default; ?engine=classic or software/unsupported GL falls back automatically. */
 export const DEFAULT_ENGINE: EngineKind = 'sim';
@@ -69,16 +70,18 @@ export function createClassicBody(): Body {
   points.frustumCulled = false;
   // the one form this body can take is the hero's network; every other section keeps its fixed shape
   const net = new Float32Array(N * 4), attr = new THREE.BufferAttribute(net, 4), U = uniforms as Body['uniforms'];
-  let has = false;
+  let has = '';
   geo.setAttribute('aNet', attr); U.uNet = { value: 0 };
   return {
     kind: 'classic', points, geo, material, uniforms: U,
     capacity: N, count: N, tier: 0, shell, perm: Uint32Array.from({ length: N }, (_, i) => i),
     setForm(slot, id, data) {
       if (slot !== 0) return true;
-      if (id === 'network' && data) { net.set(data); attr.needsUpdate = true; has = true; }
-      if (id === 'network' && !has) return false;
-      U.uNet.value = id === 'network' ? 1 : 0;
+      // the network, and a still of each living hero form; the others keep the shell
+      const takes = !!id && (id === 'network' || STILLS.has(id));
+      if (takes && data) { net.set(id === 'network' ? data : still(id, data)); attr.needsUpdate = true; has = id; }
+      if (takes && has !== id) return false;
+      U.uNet.value = takes ? 1 : 0;
       return true;
     },
     step() { /* the vertex shader does everything */ },

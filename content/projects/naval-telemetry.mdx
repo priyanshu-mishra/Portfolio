@@ -1,35 +1,33 @@
 ---
 title: Naval telemetry
 order: 4
-summary: An anomaly detector whose real job was to stop crying wolf. 92% precision on live ship data.
-caveat: Client work for the Indian Navy; no public code.
+summary: Software that watches live readings from ships and speaks up when something looks wrong. The hard part was keeping it quiet the rest of the time.
+caveat: This was client work for the Indian Navy, so the code and data stay private.
 label: Python / shipped
-ribbon: "~200k events/day · 92% precision · -30% latency"
-thesis: An alert is only useful if people still believe it on the hundredth time it fires.
+ribbon: "About 200,000 events a day · 92% precision · 30% faster alerts"
+thesis: An alert is only useful if people still believe it the hundredth time it goes off.
 threads: [realtime, interfaces]
-terrain: "Rows of made-up readings. What stands above the line lights up."
+terrain: "Made-up readings, row by row. The unusual ones light up."
 terrainIndex: 2
 began: "2025-01"
 when: Jan to Aug 2025
 added: 2026-12-13
 ---
 
-## Problem
+## The problem
 
-I worked at Edge 2 Systems in Mumbai from January to August 2025, on a project for the Indian Navy. The job was to watch about 200,000 IoT events a day across more than 15 naval systems in real time, and to raise an alert when something looked wrong.
+From January to August 2025 I was a software engineer at Edge 2 Systems in Mumbai, on a project for the Indian Navy. More than 15 systems on board send out readings all day, about 200,000 a day in total. My job was to help spot the ones that meant trouble, as they arrived.
 
-A monitor that raises too many false alarms gets ignored. So the measure that mattered most was precision: of the alerts raised, how many were real.
+The obvious approach is to raise an alarm whenever anything looks odd. But if most alarms turn out to be nothing, people stop looking at them. So the number I cared about most was precision: when the system says something is wrong, how often is it right?
 
-## Approach
+## How it works
 
-I built asynchronous telemetry pipelines in Python, using asyncio and MQTT, to take the event streams in as they arrived. On top of them I built time-series anomaly detection with scikit-learn and SciPy.
+I built the pipelines that take the readings in as they come, in Python, with asyncio and MQTT.<Sidenote>MQTT is a lightweight way for devices to send short messages. It is common in sensors and smart-home kit.</Sidenote> On top of those I built the part that decides what counts as unusual, with scikit-learn and SciPy.
 
-The detector ran at 92% precision.<Sidenote>92% precision means that, of every hundred alerts, about eight were false.</Sidenote> False alarms fell by 25% and alert latency fell by 30%.
+It ran at 92% precision.<Sidenote>Out of every hundred alerts, about eight were false.</Sidenote> False alarms fell by 25%, and alerts arrived 30% faster.
 
 I also designed and launched the company’s website.
 
-The systems, data, models, thresholds and architecture are the client’s and are not public. That is why this room has no demo, no code and no figure.
+## What I can’t show
 
-## What didn’t work
-
-What failed along the way is part of the same client work and is not public.
+The systems, the data and the design belong to the client. That is why there is no demo or code here, and why I can’t write about what went wrong along the way. The scene on this page uses made-up readings.

@@ -1,35 +1,39 @@
 ---
 title: Apex Arena
 order: 3
-summary: A simulated market that reacts to every order, crashes on cue and replays exactly. AI trading agents are scored on survival, not profit.
-caveat: The live demo is a JavaScript port. The SHA-256 proof comes from the Rust kernel.
+summary: A practice market for AI traders. It reacts to what they do, crashes on purpose, and cares more about surviving than winning.
+caveat: Still in progress. The demo in your browser is a JavaScript copy of the real engine, which is written in Rust.
 label: Rust / in progress
-ribbon: "Rust fixed-point L3 CLOB · revm EVM · 5/5 SHA-256 deterministic"
-thesis: An AI trading agent should be tested against a market that reacts to its orders, not against replayed prices.
+ribbon: "Rust engine · crashes on demand · same seed, same crash, 5 runs out of 5"
+thesis: Before an AI trades with real money, it should have to live through a crash that fights back.
 live: https://priyanshu-mishra.github.io/Apex-Arena/
 code: https://github.com/priyanshu-mishra/Apex-Arena
 threads: [realtime, risk, interfaces]
-terrain: "The order book of a simulated crash, seated like a stadium."
+terrain: "Buyers and sellers during a simulated crash, seated like a stadium."
 terrainIndex: 1
 began: "2026-11-12"
 when: 12 to 16 Nov 2026
 added: 2026-12-13
 ---
 
-## Problem
+## The problem
 
-A backtest replays price history. History does not move when your agent trades, so an agent that looks safe on a replay can still be the order that empties the book. Apex Arena is a deterministic simulated market where agents are tested against a book that reacts to them.
+The usual way to test a trading idea is to replay old prices and see how it would have done. The trouble is that old prices don’t react. If your AI places a huge order, the replay carries on as if nothing happened. In a real market, that order moves the price.
 
-## Approach
+So I built a market that does react. Agents trade in it, change it, and have to live with the result.
 
-The engine is written in Rust. At its centre is a fixed-point L3 order book with price-time (FIFO) priority. Next to it runs an embedded revm x·y=k pool with a 30 bps fee, so an agent can trade on a central limit order book and an on-chain style pool in the same world.
+## How it works
+
+Every buy and sell order goes into a live queue, first come, first served. The market can also be told to panic. An agent’s job is to still be standing afterwards.
+
+For engineers: the core is written in Rust. At its centre is a fixed-point L3 order book with price-time (FIFO) priority. Next to it runs an embedded revm x·y=k pool with a 30 bps fee, so an agent can trade on a central limit order book and an on-chain style pool in the same world.
 
 Stress comes from Markov-switching Hawkes “chaos” regimes. One is a flash crash in which about 350 bps of liquidity evaporates; another is a 450 ETH whale swap. The market runs a 10 ms fast loop; agents reason on a 1 s epoch.
 
 Agents are scored by the Apex Composite Score:<Sidenote>PSR(0) is the probabilistic Sharpe ratio against a benchmark of zero. Calmar is capped so one lucky run cannot dominate.</Sidenote> 0.40·PSR(0) + 0.30·Calmar (capped) + 0.20·out-of-distribution survival − 0.10·turnover penalty. Breaching the 5% maintenance margin scores 0, whatever else happened.
 
-Determinism is the point of the design. With seed 42 the kernel replays to identical SHA-256 state hashes across 5 runs, so a result can be checked rather than trusted. Agents connect through a Python/MCP SDK with 7 tools. A Next.js workstation shows the book as a three.js order-book “canyon”.
+A crash here can be repeated exactly. With seed 42 the kernel replays to identical SHA-256 state hashes across 5 runs, so two agents can be given exactly the same bad day, and anyone can check the result. Agents connect through a Python/MCP SDK with 7 tools. A Next.js workstation shows the book as a three.js order-book “canyon”.
 
 ## What didn’t work
 
-These are limits the project states itself. The live simulation in the browser is a JavaScript port with its own digest. The SHA-256 proof always comes from the Rust kernel, either the native binary or the same code compiled to WebAssembly on the demo’s Proof page. It is simulation only: nothing connects to a live venue or a wallet. Sign-in is not built. The project is in progress.
+The live simulation in the browser is a JavaScript port with its own digest. The SHA-256 proof always comes from the Rust kernel, either the native binary or the same code compiled to WebAssembly on the demo’s Proof page. It is simulation only: nothing connects to a live venue or a wallet. Sign-in isn’t built. It is still in progress, and doing well here says nothing yet about doing well in a real market.

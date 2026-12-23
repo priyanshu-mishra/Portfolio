@@ -5,7 +5,7 @@ body:has(> main.writing) .stage { visibility: hidden; }
 body:has(> main.writing) header.bar { background: linear-gradient(to bottom, var(--bg) 82%, transparent); }
 main.room.writing ~ .hud { display: none; }
 .writing h1 { font: 400 clamp(46px, 6.4vw, 92px)/.98 var(--serif); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
-.writing .dateline { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 14px 0 0; font: 400 13px/1.6 var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.writing .dateline { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 14px 0 0; font: 400 14px/1.6 var(--sans); color: var(--dim); font-variant-numeric: tabular-nums; }
 .writing .dateline b { font-weight: 500; color: var(--acc2); }
 .writing .dateline a { color: var(--fg); text-underline-offset: 3px; }
 
@@ -46,7 +46,7 @@ main.room.writing ~ .hud { display: none; }
 .writing .essay-head { margin-bottom: 56px; }
 .writing .essay-head h1 { font-size: clamp(42px, 5.4vw, 76px); line-height: 1.01; }
 .writing .standfirst { font: italic 400 clamp(22px, 2.2vw, 27px)/1.32 var(--serif); margin: 22px 0 0; text-wrap: pretty; }
-.writing .draft-note { margin: 0 0 18px; font: 500 13px/1.5 var(--mono); color: var(--acc2); }
+.writing .draft-note { margin: 0 0 18px; font: 500 14px/1.5 var(--sans); color: var(--acc2); }
 .writing .essay .flow p { text-wrap: pretty; hanging-punctuation: first; }
 .writing .essay h2 { position: relative; scroll-margin-top: 96px; font: 400 32px/1.1 var(--serif); margin: 2.2em 0 .6em; padding: 0; border: 0; }
 .writing .anchor { margin-left: .3em; font: 400 16px var(--mono); color: var(--dim); text-decoration: none; opacity: 0; }
@@ -56,17 +56,17 @@ main.room.writing ~ .hud { display: none; }
 .writing .toc li { margin: 0; }
 .writing .toc a { display: block; padding: 8px 0; color: var(--dim); text-decoration: none; }
 .writing .toc a:hover { color: var(--fg); }
-.writing .cite { font: 400 11px/0 var(--mono); margin-left: 1px; }
+.writing .cite { font: 400 11px/0 var(--sans); margin-left: 1px; }
 .writing .cite a { color: var(--acc2); text-decoration: none; padding: 4px 2px; scroll-margin-top: 30vh; }
 .writing .plate { margin: 2.4em 0; }
 .writing .plate svg { display: block; width: 100%; max-width: 480px; height: auto; overflow: visible; }
-.writing .plate svg text { font: 400 11.5px var(--mono); fill: var(--fg); }
+.writing .plate svg text { font: 400 13px var(--sans); fill: var(--fg); }
 .writing .plate figcaption { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--dim); }
 .writing .sources { margin-top: 4em; }
 .writing .sources ol { padding-left: 1.6em; font-size: 15px; line-height: 1.5; }
 .writing .sources li { scroll-margin-top: 30vh; padding-left: 4px; overflow-wrap: anywhere; }
 .writing .sources li:target, .writing .cite a:target { background: color-mix(in srgb, var(--acc2) 12%, transparent); }
-.writing .back-ref { display: inline-block; padding: 0 5px; font: 400 13px var(--mono); text-decoration: none; color: var(--acc2); }
+.writing .back-ref { display: inline-block; padding: 0 5px; font: 400 14px var(--sans); text-decoration: none; color: var(--acc2); }
 .writing .cite-this { margin-top: 3em; font-size: 15px; }
 .writing .cite-this h2 { font-size: 26px; margin: 0 0 .4em; }
 .writing .cite-this p { overflow-wrap: anywhere; }
@@ -74,7 +74,7 @@ main.room.writing ~ .hud { display: none; }
 .writing .cite-this button:active { transform: scale(.98); }
 .writing .next { display: grid; margin-top: 4em; border-top: 1px solid var(--line); }
 .writing .next a { display: grid; grid-template-columns: 6.5em 1fr; gap: 12px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font: 400 22px/1.2 var(--serif); text-decoration: none; }
-.writing .next span { font: 400 13px var(--mono); color: var(--dim); }
+.writing .next span { font: 400 14px var(--sans); color: var(--dim); }
 
 /* room for margin notes, then for a contents rail as well */
 @media (min-width: 1000px) {

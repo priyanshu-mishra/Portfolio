@@ -14,7 +14,7 @@ import { site } from '@/content/site';
 import '@/components/writing/writing.css';
 
 /** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
-const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: engineer and MSc FinTech student at Frankfurt School` };
+const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: builder and MSc FinTech student at Frankfurt School` };
 
 /** Cache Components needs at least one param; with no notes yet, a placeholder that 404s. */
 export function generateStaticParams() {
@@ -104,7 +104,7 @@ export default async function Note({ params }: PageProps<'/writing/[slug]'>) {
           <nav className="next" aria-label="Other writing">
             {older && <Link href={`/writing/${older.slug}`}><span>Previous</span>{older.title}</Link>}
             {newer && <Link href={`/writing/${newer.slug}`}><span>Next</span>{newer.title}</Link>}
-            <Link href="/writing"><span>Index</span>All writing</Link>
+            <Link href="/writing"><span>Index</span>All posts</Link>
           </nav>
         </div>
       </article>

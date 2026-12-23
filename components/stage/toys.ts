@@ -31,19 +31,6 @@ function music(): Model {
   }, dispose: S.dispose };
 }
 
-/** The belt: the same knot the dots follow, as woven cloth. Pressure flattens and crumples it. */
-function belt(): Model {
-  const root = new THREE.Group(), N = 420, M = 8, pos: number[] = [], uv: number[] = [], ix: number[] = [];
-  const P = (t: number) => [(Math.sin(t) + 2 * Math.sin(2 * t)) * 0.46, (Math.cos(t) - 2 * Math.cos(2 * t)) * 0.46, -Math.sin(3 * t) * 0.42];
-  for (let i = 0; i <= N; i++) { const t = (i / N) * TAU, p = P(t), q = P(t + 0.01), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy, q[2] - p[2]), c = Math.cos(t * 1.5), s = Math.sin(t * 1.5);
-    for (let j = 0; j <= M; j++) { const w = 0.205 * ((j / M) * 2 - 1); pos.push(p[0] - (dy / l) * w * c, p[1] + (dx / l) * w * c, p[2] + w * s); uv.push(i / N, j / M); if (i < N && j < M) { const a = i * (M + 1) + j, b = a + M + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
-  const S = sheet(g, 'float n = sin(p.x * 9. + p.y * 5.) * sin(p.y * 8. - p.x * 3.); p.z = p.z * (1. - .8 * uA) + n * .16 * uA; p.xy *= 1. + .2 * uA; p.x += n * .14 * uA; p.y -= .22 * uA;',
-    `${LIGHT} float weave = .9 + .1 * sin(vU.x * 1500.) * sin(vU.y * 60.), st = 1. - .22 * step(.5, sin(vU.y * 44.)); bool bar = vU.x > .91 && vU.x < .963; vec3 c = bar ? vec3(.035, .035, .05) : vec3(.07, .24, .86); gl_FragColor = vec4(c * (.34 + .85 * key) * weave * st, uO);`);
-  root.add(S.mesh);
-  return { root, update(vis) { S.U.uO.value = vis; S.U.uA.value = live.toy.press; }, dispose: S.dispose };
-}
-
 /** A seven-bladed iris that opens and closes, with the light it lets through. */
 function iris(): Model {
   const root = new THREE.Group(), rings: THREE.Mesh[] = [], metal = new THREE.MeshBasicMaterial({ color: '#4A1410', transparent: true, opacity: 0 });
@@ -87,7 +74,7 @@ function panels(): Model {
   root.add(S.mesh); return { root, update(vis) { S.U.uOpacity.value = vis * 0.92; }, dispose: S.dispose };
 }
 
-const MAKE: Partial<Record<FormId, () => Model>> = { waves: music, belt, iris, table, pages: book, frame: panels };
+const MAKE: Partial<Record<FormId, () => Model>> = { waves: music, iris, table, pages: book, frame: panels };
 
 export function createToys(parent: THREE.Object3D) {
   const root = new THREE.Group(); parent.add(root);

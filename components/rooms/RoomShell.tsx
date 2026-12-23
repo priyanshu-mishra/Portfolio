@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, type ComponentType } from 'react';
 import { ROOMS, type RoomSlug } from '@/content/rooms';
+import { site } from '@/content/site';
 import { live } from '@/components/stage/bridge';
 import './shell.css';
 
@@ -36,7 +37,7 @@ export function RoomShell({ slug }: { slug: RoomSlug }) {
   }, [slug]);
   return (
     <>
-      <nav className="room-nav" aria-label="Side quests"><Link href="/side">Side quests</Link><Link href={`/side/${next.slug}`}>Next: {next.title}</Link></nav>
+      <nav className="room-nav" aria-label="Side quests"><span><Link href="/side">Side quests</Link><a className="room-code" href={`${site.github}/${ROOMS[i].repo}`}>Code</a></span><Link href={`/side/${next.slug}`}>Next: {next.title}</Link></nav>
       <Room />
     </>
   );

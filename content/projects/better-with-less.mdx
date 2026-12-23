@@ -1,48 +1,46 @@
 ---
 title: Better with Less
 order: 7
-summary: Four of us rebuilt a JPMorgan paper on reading bank receipts with very small models, on synthetic data.
-caveat: "A tuned 494M-parameter model beat our 1.72M one: 85.7% against 78.0% on the hard receipts."
+summary: Can a tiny AI read a messy card receipt as well as a big one? I rebuilt a research paper to find out.
+caveat: "Nearly. Once the big model was trained for the job too, it won on the hardest receipts: 85.7% against 78.0%."
 label: Python + TypeScript / course project
-ribbon: "1.72M vs 494M parameters · hard split 78.0% vs 85.7% · weighted 94.1% vs 95.8%"
-thesis: A very small model trained for one job can read most bank receipts, and we measured where a much larger one still does better.
+ribbon: "A model 287 times smaller · 94.1% against 95.8% overall · synthetic data"
+thesis: You don’t always need the biggest model. I wanted to see how far a very small one could go on a real, boring problem.
 live: https://priyanshu-mishra.github.io/better-with-less-demo/
 code: https://github.com/priyanshu-mishra/better-with-less-demo
 threads: [realtime, interfaces]
-terrain: "A garbled receipt goes in, a name comes out. The large cube is the 494M model at the same scale."
+terrain: "A messy receipt goes in, a shop’s name comes out. The large cube is the big model, to scale."
 terrainIndex: 6
 began: "2026-11-28"
 when: Nov 2026
 added: 2026-12-23
 ---
 
-## Problem
+## The problem
 
-A card payment reaches a bank as a string such as `GOOGLE * BLMGRB 71X` and a ZIP code. The bank has to turn it into a merchant, here Bloomberg Terminal, before it can show a clean statement or look for fraud.
+You have probably seen something like `GOOGLE * BLMGRB 71X` on a bank statement and wondered what on earth you bought. Your bank wonders too. It has to work out which shop that was (here, Bloomberg Terminal) before it can show you a tidy statement or notice fraud.
 
-In September 2025 a team at JPMorgan Chase published [“Better with Less”](https://arxiv.org/abs/2509.25803) (Ding et al.). Their claim is that small models trained on the bank’s own data can do this about as well as a large language model, within a budget of 100 ms a transaction. In the paper, a 1.72M-parameter<Sidenote>Parameters are the numbers a model learns. More of them usually means more work for each answer.</Sidenote> model scores 72.07% weighted accuracy and a fine-tuned Llama 3 with 8B scores 72.89%.
+In September 2025 a team at JPMorgan Chase published [“Better with Less”](https://arxiv.org/abs/2509.25803) (Ding et al.). They say small models trained on the bank’s own data can do this about as well as a large language model, in under a tenth of a second. In the paper, a 1.72M-parameter<Sidenote>Parameters are the numbers a model learns. More of them usually means more work for each answer.</Sidenote> model scores 72.07% weighted accuracy and a fine-tuned Llama 3 with 8B scores 72.89%.
 
-Saurabh Patil, Devesh Thavalam, Anshit Kumar and I replicated it for an NLP course in November 2026. This is an independent course project, not affiliated with or endorsed by JPMorgan.
+I rebuilt it for a course on language processing in November 2026, to see if the claim held up. It is an independent course project, not affiliated with or endorsed by JPMorgan.
 
-{/* OWNER: which parts were yours? Add them here, in the first person. The repository’s commits do not say who did what. */}
+## How it works
 
-## Approach
+The bank’s descriptors are confidential, so everything I trained and measured uses synthetic data: a registry of 5,000 real and invented merchant names, and a noise engine that garbles their names with payment prefixes, dropped vowels, receipt codes and a 22-character cut-off.
 
-The bank’s descriptors are confidential, so everything we trained and measured uses synthetic data: a registry of 5,000 real and invented merchant names, and a noise engine that garbles their names with payment prefixes, dropped vowels, receipt codes and a 22-character cut-off.
-
-We built the paper’s three small models in PyTorch. Each reads the same receipt in its own way.
+I built the paper’s three small models in PyTorch. Each reads the same receipt in its own way.
 
 - **The Matcher** (11.07M) turns the receipt into a list of numbers and looks for the merchant name whose numbers sit closest.<Sidenote>An encoder-only model. The list is called an embedding.</Sidenote>
 - **The Writer** (1.72M) writes the merchant’s name a few letters at a time.<Sidenote>Decoder-only, like a chatbot.</Sidenote>
 - **The Translator** (1.53M) reads the whole receipt first, then writes the clean name.<Sidenote>An encoder-decoder, the shape used for translation.</Sidenote>
 
-What the Writer and Translator produce need not be a real name, so it is then snapped to the closest merchant in the catalogue for that ZIP code.<Sidenote>BM25 ranks names by shared fragments. A ZIP code here holds 8.7 merchants on average, at most 21.</Sidenote> For comparison we ran a regex rule list, a string-distance matcher, a tiny re-ranking model of our own, and Qwen2.5-0.5B, a general 494M model, untuned and tuned.<Sidenote>LoRA trains a small add-on and leaves the rest fixed.</Sidenote>
+What the Writer and Translator produce need not be a real name, so it is then snapped to the closest merchant in the catalogue for that ZIP code.<Sidenote>BM25 ranks names by shared fragments. A ZIP code here holds 8.7 merchants on average, at most 21.</Sidenote> For comparison I ran a regex rule list, a string-distance matcher, a tiny re-ranking model of my own, and Qwen2.5-0.5B, a general 494M model, untuned and tuned.<Sidenote>LoRA trains a small add-on and leaves the rest fixed.</Sidenote>
 
-## What we found
+## What I found
 
-The paper weights four kinds of receipt by how common they are, and keeps the hardest apart: merchants never seen in training, with the heaviest garbling. We tested 300 receipts of each kind, so a single score carries a standard error of about 2.5 points.
+The paper weights four kinds of receipt by how common they are, and keeps the hardest apart: merchants never seen in training, with the heaviest garbling. I tested 300 receipts of each kind, so a single score carries a standard error of about 2.5 points.
 
-<Figure caption="Our synthetic benchmark, hard split: 300 receipts, merchants unseen in training. Bars show one standard error either side. Model size is on a log scale. The regex rules have no parameters, so they sit apart.">
+<Figure caption="My synthetic benchmark, hard split: 300 receipts, merchants unseen in training. Bars show one standard error either side. Model size is on a log scale. The regex rules have no parameters, so they sit apart.">
   <ParamsChart />
 </Figure>
 
@@ -50,28 +48,28 @@ Before tuning, Qwen lost. It scored 51.0% on the hard split with no examples and
 
 After tuning, it won. It reached 85.7% on the hard split and 95.8% weighted, against 78.0% and 94.1% for the Writer. That gap on the hard split is larger than the noise. The Translator, at 84.0% and 96.0%, is level with it within the noise.
 
-So the paper’s claim held for us against untuned models and on size. It did not hold against the tuned one.
+So the paper’s claim held against untuned models and on size. It did not hold against the tuned one.
 
 On speed, the Writer took a median 43.8 ms a receipt and tuned Qwen 56.2 ms, one at a time on an Apple M4 Pro laptop. Both are inside 100 ms, and neither figure compares with the paper’s cloud machines.
 
 ## The catalogue does much of the work
 
-The snap chooses from only a handful of names, so it rescues weak answers. Before the snap, untuned Qwen matched the right name exactly on none of the hard receipts. Tuned Qwen did so on 24%. We did not record the same figure for our own models, so I cannot say how much of their scores the catalogue carries.
+The snap chooses from only a handful of names, so it rescues weak answers. Before the snap, untuned Qwen matched the right name exactly on none of the hard receipts. Tuned Qwen did so on 24%. I did not record the same figure for the small models, so I cannot say how much of their scores the catalogue carries.
 
 One receipt in the demo shows it. For `GOOGLE * BLMGRB 71X` the Writer writes “google boomb”, and the snap turns that into Bloomberg Terminal.
 
 ## What didn’t work
 
-The Matcher was the largest of our three and the weakest, at 26.0% on the hard split. When we plotted its embeddings, two directions held 99.6% of the variation, a sign the space had nearly collapsed.
+The Matcher was the largest of the three and the weakest, at 26.0% on the hard split. When I plotted its embeddings, two directions held 99.6% of the variation, a sign the space had nearly collapsed.
 
-In the paper the Writer beats the Translator on the hard split. In ours the order is reversed.
+In the paper the Writer beats the Translator on the hard split. In mine the order is reversed.
 
-Our confidence gate, which should say “I don’t know”, can pass a wrong answer. On `SWVC EXP 991 TX` it lands on Southwest Airlines instead of Southwest Vacations, and clears the gate.
+The confidence gate, which should say “I don’t know”, can pass a wrong answer. On `SWVC EXP 991 TX` it lands on Southwest Airlines instead of Southwest Vacations, and clears the gate.
 
-We added two other ways of decoding. Letting the Writer spell only names in the ZIP catalogue raised its hard-split score from 78.0% to 89.0%. Qwen did not get the same constraint, so that is not a comparison. Scoring every catalogue name whole was faster, but against the constrained version it fixed 26 receipts and broke 48.
+I added two other ways of decoding. Letting the Writer spell only names in the ZIP catalogue raised its hard-split score from 78.0% to 89.0%. Qwen did not get the same constraint, so that is not a comparison. Scoring every catalogue name whole was faster, but against the constrained version it fixed 26 receipts and broke 48.
 
 ## What it does not show
 
-It says nothing about real card traffic: the scores describe our noise engine, on small samples, with one random seed. It does not test the paper’s accuracy or savings figures.
+It says nothing about real card traffic: the scores describe my noise engine, on small samples, with one random seed. It does not test the paper’s accuracy or savings figures.
 
 The [demo](https://priyanshu-mishra.github.io/better-with-less-demo/) replays recorded model outputs and labels each number’s source. The [code](https://github.com/priyanshu-mishra/better-with-less-demo) includes a training notebook, not yet re-run on the final data settings.

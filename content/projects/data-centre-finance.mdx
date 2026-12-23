@@ -1,39 +1,41 @@
 ---
 title: Data-centre finance
 order: 5
-summary: "Thirteen financings, five capital structures, one question: what breaks when rates rise 200 basis points?"
-caveat: Presented at Klima Tag 2026; whitepaper with University of Stuttgart in progress.
+summary: "Who pays for the buildings behind the internet, and which of those deals would crack if interest rates jumped?"
+caveat: The results aren’t public yet. I presented the work at Klima Tag 2026, and a whitepaper with the University of Stuttgart is in progress.
 label: Research / 2026
-ribbon: "13 financings · 5 capital stacks · +200bp shock · Klima Tag 2026"
-thesis: "Thirteen data-centre financings, put on one scale and stress-tested: what breaks when rates rise 200 basis points?"
+ribbon: "13 deals · 5 ways of borrowing · rates up 2 percentage points · Klima Tag 2026"
+thesis: "Data centres are paid for with a lot of borrowed money. I looked at thirteen deals to see which would struggle if rates rose."
 threads: [risk, networks]
-terrain: "Thirteen made-up capital stacks: debt, mezzanine, equity."
+terrain: "Thirteen made-up deals, stacked by who gets paid back first."
 terrainIndex: 3
 began: "2026-04"
 when: Apr to Oct 2026
 added: 2026-12-13
 ---
 
-## Problem
+## The problem
 
-I worked as a quantitative research assistant at Frankfurt School from April to October 2026. The subject was data centres in the FLAP-D markets (Frankfurt, London, Amsterdam, Paris, Dublin), where capacity is constrained by the grid. Each financing is structured differently, which makes them hard to compare, and the question was where they break when rates rise.
+Every AI model and every film you stream runs in a building somewhere. Those buildings cost a great deal, and most of the money is borrowed. In Europe they cluster around Frankfurt, London, Amsterdam, Paris and Dublin, where there is only so much electricity to go round.
 
-## Approach
+From April to October 2026 I was a quantitative research assistant at Frankfurt School, working on how these projects are financed. No two deals are written the same way, which makes them hard to compare. The question was simple: if interest rates go up, which ones break first?
 
-I built Python time-series and panel econometric models linking European electricity prices, ECB credit conditions and grid-constrained FLAP-D data-centre capacity. The toolkit was two-way fixed effects, principal component analysis and structural-break tests.
+## How I went about it
 
-I built a pipeline that standardises 13 data-centre financings, across CMBS/SASB, ABS and JV/SPV structures, on the same measures: DSCR, LTV, WALT and tenant mix.<Sidenote>DSCR: debt service coverage ratio. LTV: loan to value. WALT: weighted average lease term.</Sidenote>
+First I put 13 deals on the same scale.<Sidenote>For finance readers: CMBS/SASB, ABS and JV/SPV structures, compared on DSCR, LTV, WALT and tenant mix.</Sidenote> How much is borrowed against the value of the building? Does the rent cover the interest? How long are the tenants signed up for?
 
-I modelled the mismatch between lease duration and debt duration across 5 capital-stack vehicles. Then I stress-tested them under +100 to +200 bps rate and exit-yield shocks, to flag refinancing walls and covenant breaches.
+Then I looked at a timing problem. A tenant’s lease and the loan that paid for the building often end in different years. I modelled that gap across five ways of borrowing, and raised rates by 1 to 2 percentage points to see where a loan would be hard to replace or a lender’s limit would be crossed.
 
-The work was presented as an 88+ slide deck at Klima Tag 2026. A whitepaper with building-services engineers from the University of Stuttgart is in progress.
+Alongside that I built models in Python linking European electricity prices, European Central Bank credit conditions and how much data-centre capacity the grid can support.<Sidenote>Two-way fixed effects, principal component analysis and structural-break tests on time-series and panel data.</Sidenote>
 
-The figure below shows the mechanism with made-up numbers. The study’s results and the deck are not public yet.
+I presented the work at Klima Tag 2026, in a deck of more than 88 slides. A whitepaper with building-services engineers from the University of Stuttgart is in progress.
 
-<Figure caption="Illustrative numbers, not the study’s data. Assumptions: NOI 75, debt 1,000, base rate 5.0%, interest-only, so DSCR = NOI / interest = 1.50x at +0bp. A parallel rate shock raises interest; the 1.20x covenant is crossed beyond +125bp. Use the slider or arrow keys.">
+Here is the basic mechanism, with made-up numbers. Push the rate up and watch when the rent stops covering the interest comfortably.
+
+<Figure caption="Made-up numbers, not the study’s data. Income is 75, the loan is 1,000 and the starting rate is 5.0%, so income covers the interest 1.50 times. The lender’s limit is 1.20 times, which is crossed once rates rise by more than 1.25 percentage points (125bp). Use the slider or arrow keys.">
   <DscrWidget />
 </Figure>
 
-## What didn’t work
+## What I can’t show yet
 
-The results are not public yet, so I can’t report what failed.
+The study’s results and the slides aren’t public, so I can’t say here what held up and what didn’t.

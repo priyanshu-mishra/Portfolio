@@ -1,34 +1,38 @@
 ---
 title: "Aegis: credit"
 order: 2
-summary: Agents write a credit memo; Python does the arithmetic. Every number traces back to a filing line, or the memo doesn’t ship.
-caveat: "The single- vs multi-agent benchmarks are placeholder simulations for now, and the stress-test book is synthetic. The app labels both."
+summary: AI agents write a report on whether a company can pay its debts. They aren’t allowed to make up a single number.
+caveat: "An early version: some of the benchmarks are still placeholders, and the app says which."
 label: Python + TypeScript / v0.1.0
-ribbon: "3 issuers · 8/8 periods · 9 checks · 364 tests · 10/10 E2E"
-thesis: An AI system should be allowed to write a credit memo only if it cannot invent a number, and a human signs off on the exact revision.
+ribbon: "3 companies · 9 checks on every memo · a person signs off · 364 tests"
+thesis: Let AI do the writing, let plain code do the sums, and let a person have the last word.
 live: https://priyanshu-mishra.github.io/agentic-credit-platform/
 code: https://github.com/priyanshu-mishra/agentic-credit-platform
 threads: [risk, realtime, interfaces]
-terrain: "One memo, traced down to the filings it came from."
+terrain: "One report, traced back to the company filings behind it."
 terrainIndex: 5
 began: "2026-12-08"
 when: 8 to 9 Dec 2026
 added: 2026-12-14
 ---
 
-## Problem
+## The problem
 
-A credit analyst reads a company’s audited filings and asks whether the borrower can service its debt. The answer rests on ratios such as gross leverage and interest coverage. A language model writes the prose around those ratios well, but it rounds, mixes reporting dates and glosses over the gap between US-GAAP and IFRS. An auditor also cannot trace its numbers back to a filing. I wanted a system where the model never produces a number at all.
+Before lending to a company, somebody reads its accounts and writes a report on whether it can pay the money back. AI is good at the writing. It is less good at the numbers: it rounds, mixes up dates, and sometimes states a figure that isn’t in the accounts at all. In a report about debt, that is the one thing that can’t be wrong.
 
-## Approach
+So I tried a strict rule. The AI never produces a number. It can only point to one.
 
-I split the work into two layers that never mix.
+## How it works
 
-The first is a deterministic kernel. Raw SEC EDGAR and ESEF filings are stored as served, in XBRL,<Sidenote>XBRL is the tagged format companies file their accounts in. Each figure carries a concept name, such as the one for depreciation and amortisation (D&A), so software can read it.</Sidenote> and filtered by the date each filing was accepted, so a run dated in the past cannot see the future. Every ratio is computed in Python `Decimal` and stamped with a SHA-256 `calculation_id` that links to its evidence. Missing data stays `null` and reads “n/a”. It is never turned into zero.
+There are two halves, and they never mix. Ordinary code reads the company’s filings and does the arithmetic. The AI writes the text around it, and has to cite where each number came from. If a check fails, the report goes back. If it passes, a person still has to approve it.
 
-The second is a LangGraph runtime on Gemini models. A planner sets the peer group and the cut-off date. One analyst per issuer runs in parallel, with a short list of allowed tools and at most four tool calls a turn. A synthesizer writes the memo, citing a `calculation_id` for every number. A verifier runs nine checks, with up to two repair cycles. Then the memo waits for a person, and approval is bound to the SHA-256 hash of that exact revision. Approving a stale one returns a conflict.
+The rest of this section is for engineers.
 
-I wrote four decisions down as ADRs and accepted them on 8 December 2026. Two of them shaped most of the rest. The first was to keep one Python package, an API process and a worker on a single PostgreSQL database. The reason was plain: it is a one-person project with no measured scale requirement, so no Redis, Kafka or Kubernetes until a new ADR records a need. The second was to put facts and calculations in Postgres before Parquet. I wanted exact `NUMERIC` values, and row triggers forbid updates and deletes on every table except `issuer`, so a correction is a new row. At a few tens of thousands of facts, Parquet can wait until a measurement says otherwise.
+The first half is a deterministic kernel. Raw SEC EDGAR and ESEF filings are stored as served, in XBRL,<Sidenote>XBRL is the tagged format companies file their accounts in. Each figure carries a concept name, such as the one for depreciation and amortisation (D&A), so software can read it.</Sidenote> and filtered by the date each filing was accepted, so a run dated in the past cannot see the future. Every ratio is computed in Python `Decimal` and stamped with a SHA-256 `calculation_id` that links to its evidence. Missing data stays `null` and reads “n/a”. It is never turned into zero.
+
+The second half is a LangGraph runtime on Gemini models. A planner sets the peer group and the cut-off date. One analyst per issuer runs in parallel, with a short list of allowed tools and at most four tool calls a turn. A synthesizer writes the memo, citing a `calculation_id` for every number. A verifier runs nine checks, with up to two repair cycles. Then the memo waits for a person, and approval is bound to the SHA-256 hash of that exact revision. Approving a stale one returns a conflict.
+
+I wrote four decisions down as ADRs (short notes on what I chose and why) and accepted them on 8 December 2026. Two of them shaped most of the rest. The first was to keep one Python package, an API process and a worker on a single PostgreSQL database. The reason was plain: it is a one-person project with no measured scale requirement, so no Redis, Kafka or Kubernetes until a new ADR records a need. The second was to put facts and calculations in Postgres before Parquet. I wanted exact `NUMERIC` values, and row triggers forbid updates and deletes on every table except `issuer`, so a correction is a new row. At a few tens of thousands of facts, Parquet can wait until a measurement says otherwise.
 
 The first commit is dated 8 December 2026 and the last 9 December, 38 commits in all. The progress log records which parts were written with AI coding agents.
 
@@ -40,4 +44,4 @@ I then had a reviewer with no shared context go through the kernel. It found no 
 
 Much is not done. The acceptance file has 62 items and 24 are true. Verizon and FedEx are in the fact store with no complete periods, because some of their XBRL concepts are unmapped. The single-agent against multi-agent benchmark runs on labelled placeholder simulations. The stress engine uses a synthetic book of 12 bonds, and the document studio uses three synthetic notes held in memory. Killing a worker mid-run and resuming from its checkpoint is not yet passing. There is one reviewer and no access control. The README reports 364 pytest cases and 10 of 10 Playwright tests passing.
 
-It shares a name with Aegis: risk because both ask whether a number can be trusted. That project asks whether a loss limit holds as often as it claims. This one asks whether a credit memo’s figures come from a filing at all.
+It shares a name with [Aegis: risk](/work/aegis) because both ask whether you can trust a number. That one checks a forecast against what happened. This one checks a sentence against its source.

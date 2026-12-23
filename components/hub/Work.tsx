@@ -6,7 +6,7 @@ import { HoverPreview } from './preview/HoverPreview';
 import { InlinePreview } from './preview/InlinePreview';
 
 /**
- * Seven projects on one thread, oldest first. On a wide screen the list stays put and scrolling opens one project at
+ * Eight projects on one thread, oldest first. On a wide screen the list stays put and scrolling opens one project at
  * a time (HubController.tsx); on a phone each project is its own stretch of the page. The scene beside it is built
  * from what that project produced.
  */
@@ -17,8 +17,8 @@ export function Work() {
     <section id="work" data-world="work" data-stage>
       <div className="work-track" style={{ '--n': projects.length } as React.CSSProperties}>
         <div className="wide work-pane">
-          <h2 className="d rv">Built, tested,<br /> shown with the flaws.</h2>
-          <p className="lede work-lede">Seven projects on one thread, oldest first. Each scene is drawn from what the project produced, or says so when it is only a sketch.</p>
+          <h2 className="d rv">Things I’ve built,<br /> and what broke.</h2>
+          <p className="lede work-lede">Eight projects, oldest first. Each one says what it does in plain words, and what doesn’t work yet.</p>
           <ol className="projs">
             {projects.map((p) => (
               <li key={p.slug} id={`work-${p.slug}`} className="proj" data-threads={threadAttr(p.threads)}>
@@ -28,7 +28,7 @@ export function Work() {
                   <div className="more"><div>
                     <p>{p.summary}</p>
                     <p className="caveat">{p.caveat}</p>
-                    <span className="enter">Enter the room</span>
+                    <span className="enter">Read how it works</span>
                   </div></div>
                 </Link>
                 {p.live && <InlinePreview item={{ slug: p.slug, title: p.title, live: p.live }} />}

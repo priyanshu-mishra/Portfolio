@@ -19,6 +19,7 @@ export const NET_PROJECTS: { slug: string; title: string; threads: ThreadId[] }[
   { slug: 'naval-telemetry', title: 'Naval telemetry', threads: ['realtime', 'interfaces'] },
   { slug: 'data-centre-finance', title: 'Data-centre finance', threads: ['risk', 'networks'] },
   { slug: 'kodu', title: 'Kodu', threads: ['realtime', 'interfaces'] },
+  { slug: 'veritas', title: 'Veritas', threads: ['interfaces'] },
   { slug: 'better-with-less', title: 'Better with Less', threads: ['realtime', 'interfaces'] },
 ];
 

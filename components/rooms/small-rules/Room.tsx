@@ -7,7 +7,7 @@ import { Specimen, type Info, type Tool } from './engine';
 import { fromHash, HUES, KIND_NAMES, KINDS, PRESETS, randomTable, tenth, toHash, type State } from './sim';
 import './small-rules.css';
 
-const face = STIX_Two_Text({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--sr-face' });
+const face = STIX_Two_Text({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--sr-face', preload: false });
 const TOOLS: { id: Tool; name: string }[] = [{ id: 'stir', name: 'Stir' }, { id: 'push', name: 'Push' }, { id: 'drop', name: 'Drop dots' }];
 const first = (): State => fromHash(location.hash) ?? { table: PRESETS[0].table, seed: 1, physics: 0 };
 

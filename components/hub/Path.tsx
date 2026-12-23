@@ -98,8 +98,8 @@ export function Path() {
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const base = useId();
   const VIEWS: { id: View; label: string }[] = [
-    { id: 'journey', label: 'Journey' },
-    { id: 'ledger', label: 'Full ledger (2019–2026)' },
+    { id: 'journey', label: 'On the globe' },
+    { id: 'ledger', label: 'As a list' },
   ];
   const choose = (v: View) => {
     setView(v);
@@ -117,9 +117,8 @@ export function Path() {
   return (
     <section id="path" data-world="path" data-stage>
       <div className="col">
-        <p className="mono rv">Work and study</p>
-        <h2 className="d rv">Eleven places,<br />one direction.</h2>
-        <p className="lede rv">Each move was toward a harder version of the same question: how do systems behave under stress, and who can read the answer in time?</p>
+        <h2 className="d rv">Eleven places<br />so far.</h2>
+        <p className="lede rv">I’m from Bhubaneswar in India. Since then I’ve studied in Abu Dhabi, New York and Frankfurt and worked in Mumbai, with a few shorter trips along the way. Scroll and the globe comes with you.</p>
         <ThreadBar />
         <div className="toggle rv" role="tablist" aria-label="Path view">
           {VIEWS.map((v, i) => (
@@ -142,7 +141,7 @@ export function Path() {
         </div>
         <div role="tabpanel" id={`${base}-panel-journey`} aria-labelledby={`${base}-tab-journey`} hidden={view !== 'journey'}>
           {ANCHORS.map((p, i) => <Stop key={p.id} place={p} prev={ANCHORS[i - 1]} />)}
-          <p className="credit">City models: real footprints and heights, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Places without open building data show a beacon.</p>
+          <p className="credit">City models use real building shapes, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
         </div>
         <div role="tabpanel" id={`${base}-panel-ledger`} aria-labelledby={`${base}-tab-ledger`} hidden={view !== 'ledger'}>
           <PathLedger />

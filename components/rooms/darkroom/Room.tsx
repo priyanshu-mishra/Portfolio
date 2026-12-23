@@ -7,8 +7,8 @@ import { APERTURES, SHUTTERS, stops } from './curve';
 import { BURN_SECONDS, Darkroom, START, type Phase, type Settings, type View } from './engine';
 import './darkroom.css';
 
-const face = Barlow_Semi_Condensed({ subsets: ['latin'], weight: ['400', '600'], variable: '--dk-face' });
-const mono = Martian_Mono({ subsets: ['latin'], weight: ['300', '500'], variable: '--dk-mono' });
+const face = Barlow_Semi_Condensed({ subsets: ['latin'], weight: ['400', '600'], variable: '--dk-face', preload: false });
+const mono = Martian_Mono({ subsets: ['latin'], weight: ['300', '500'], variable: '--dk-mono', preload: false });
 
 /** Prints on the line stay for the visit, in memory only. */
 const LINE: { id: number; url: string; note: string }[] = [];

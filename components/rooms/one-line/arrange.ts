@@ -9,7 +9,7 @@ export interface Job {
 }
 
 export function arrange(j: Job): Note[] {
-  const { band, kind, variation, t0, bars, slots, roots, energy, rnd, key } = j, notes: Note[] = [], id = band.id;
+  const { band, kind, variation, t0, bars, slots, roots, energy, rnd, key } = j, notes: Note[] = [], id = band.style;
   const put = (p: Role, t: number, d: number, m: number, v: number, voice?: string) => { if (t < t0 + bars * 4 - 1e-6) notes.push({ p, t, d, m, v, o: 0, voice }); };
   const E = (t: number) => energy[clamp(Math.floor((t - t0) / 4), 0, bars - 1)], bar = (t: number) => Math.floor((t - t0) / 4 + 1e-6), first = kind === 'intro' && !variation;
   const [bl, bh] = band.range.bass, fifth = (r: number, s: Slot) => { const pc = mod(s.c.root + s.c.iv[2], 12); let m = r + mod(pc - r, 12); if (m > bh) m -= 12; return m < bl ? r : m; };

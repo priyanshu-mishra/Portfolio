@@ -46,3 +46,4 @@
   [data-slug="careful"] .want { font-size: 18px; margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { [data-slug="careful"] * { transition: none !important; } }
+@media (min-width: 2200px) and (min-height: 1200px) { [data-slug="careful"] .book { zoom: 1.4; } }

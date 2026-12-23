@@ -1,39 +1,39 @@
 ---
 title: Kodu
 order: 6
-summary: A payments app that moves money across bank rails and crypto rails from one ledger.
-caveat: "Unfinished: bank settlement is simulated and there are no tests yet. I keep it public because the hard parts are instructive."
+summary: A payments app where bank money and crypto live in one account book. Unfinished, but there is a good puzzle in the middle.
+caveat: "On pause: the bank side is simulated and there are no tests yet."
 label: TypeScript / paused
-ribbon: "TypeScript · Supabase ledger · 4 payment rails · paused"
-thesis: Peer-to-peer payments across a euro ledger, bank accounts and crypto can share one double-entry ledger.
+ribbon: "React + TypeScript · Supabase · 4 ways to pay · paused"
+thesis: Sending money to a friend should feel the same whether it travels through a bank or a blockchain.
 code: https://github.com/priyanshu-mishra/Kodu
 threads: [realtime, interfaces]
-terrain: "Two ledgers. Every debit lands as a credit."
+terrain: "Two books. Every payment appears in both."
 terrainIndex: 4
 began: "2025-08"
 when: Aug to Oct 2025
 added: 2026-12-13
 ---
 
-## Problem
+## The problem
 
-Kodu is a Venmo-style peer-to-peer payments app. It combines an internal EUR ledger, linked bank accounts and multi-chain crypto. The hard part is that money moving on different rails still has to add up in one place.
+Kodu is an app for paying friends, in the spirit of Venmo. You can hold euros in the app, link a bank account, or use crypto. Each of those moves money in its own way and at its own speed, but the totals still have to agree.
 
-## Approach
+## How it works
 
-The front end is React and TypeScript, built with Vite and styled with Tailwind. The data lives in Supabase Postgres, with a double-entry ledger<Sidenote>Double entry: every movement is written as a debit on one account and an equal credit on another, so the books always balance.</Sidenote> and PL/pgSQL remote procedure calls that do the ledger writes inside the database. Sign-in uses Thirdweb, by email one-time code or by wallet.
+Everything is written into one double-entry ledger.<Sidenote>Every movement is recorded twice: money leaving one account and the same amount arriving in another. If the two sides don’t match, something is wrong. Accountants have done it this way for centuries.</Sidenote> The entries are written by functions inside the database (Supabase Postgres, PL/pgSQL), so the app itself can’t half-finish a payment.
 
-There are four rails:
+The front end is React and TypeScript with Vite and Tailwind. You sign in with an email code or a crypto wallet, through Thirdweb.
 
-- internal EUR, between Kodu accounts;
-- bank transfer;
-- on-chain, direct;
-- crypto to fiat.
+There are four ways to move money:
 
-There is no live demo. The code is public.
+- between two Kodu accounts, in euros;
+- by bank transfer;
+- directly on a blockchain;
+- from crypto into ordinary money.
 
 ## What didn’t work
 
-The project is paused, and it is unfinished in ways its own docs state. Bank settlement is simulated. Adding funds, withdrawing and several account features are marked as future work. There are no tests yet. Without configuration, the app falls back to mock data.
+I paused it before it was done. Bank transfers are simulated. Adding and withdrawing money are still on the to-do list. There are no automated tests, and without setup the app shows sample data.
 
-I keep it public because the hard parts, one ledger across rails that settle differently, are worth showing even before they are done.
+I leave the code public because the ledger is the interesting part, and that part is there to read.

@@ -5,7 +5,7 @@ import { RoomShell } from '@/components/rooms/RoomShell';
 import { ROOMS } from '@/content/rooms';
 import { site } from '@/content/site';
 
-const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: engineer and MSc FinTech student at Frankfurt School` };
+const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: builder and MSc FinTech student at Frankfurt School` };
 const find = async (params: Promise<{ room: string }>) => { const { room } = await params; return ROOMS.find((r) => r.slug === room); };
 
 export const dynamicParams = false; // unknown slugs are a real 404

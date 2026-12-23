@@ -8,8 +8,8 @@ import { Stage, type View } from './stage';
 import { Press } from './audio';
 import './room.css';
 
-const display = Gloock({ subsets: ['latin'], weight: '400' });
-const figures = Spline_Sans_Mono({ subsets: ['latin'] });
+const display = Gloock({ subsets: ['latin'], weight: '400', preload: false });
+const figures = Spline_Sans_Mono({ subsets: ['latin'], preload: false });
 
 /** #level=3 opens a level, #seed=42 an endless sheet. */
 function fromHash(): Level | null {

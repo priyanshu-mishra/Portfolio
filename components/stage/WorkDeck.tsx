@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { live, on, setWorkCtrl, verb } from './bridge';
 import { READINGS, stacks } from './form-data';
 
-const NAMES = ['Aegis: risk', 'Apex Arena', 'Naval telemetry', 'Data-centre finance', 'Kodu', 'Aegis: credit', 'Better with Less'] as const;
+const NAMES = ['Aegis: risk', 'Apex Arena', 'Naval telemetry', 'Data-centre finance', 'Kodu', 'Aegis: credit', 'Better with Less', 'Veritas'] as const;
+const TELLINGS = ['Left', 'Centre-left', 'Centre', 'Centre-right', 'Right'] as const;
 const VAR_METHODS: { id: 'aci' | 'dtaci' | 'gaussian' | 'garch' | 'hist'; label: string }[] = [
   { id: 'aci', label: 'ACI' },
   { id: 'dtaci', label: 'DtACI' },
@@ -155,6 +156,17 @@ export function WorkDeck({ proj }: { proj: number }) {
             <button type="button" className="thread" onClick={() => setWorkCtrl({ readSeq: wc.readSeq + 1 })}>Read all three</button>
           </div>
           <p className="mono wd-readout" aria-live="polite">{wc.readSeq ? 'Walmart and Netflix are right. Southwest Airlines is wrong: it was Southwest Vacations.' : 'One at a time, for ever.'}</p>
+        </>
+      )}
+
+      {active === 7 && (
+        <>
+          <p className="mono wd-note">One story goes in, five tellings come out. Pick one to read it on its own.</p>
+          <div className="wd-bar">
+            {TELLINGS.map((name, k) => (
+              <button key={name} type="button" className="thread" aria-pressed={wc.veritasPick === k} onClick={() => setWorkCtrl({ veritasPick: wc.veritasPick === k ? -1 : k })}>{name}</button>
+            ))}
+          </div>
         </>
       )}
 
