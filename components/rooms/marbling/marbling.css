@@ -8,7 +8,7 @@
 [data-slug='marbling'] .room-nav { font-size: 16px; }
 
 /* the drying line */
-[data-slug='marbling'] .mb-line { position: relative; z-index: 2; list-style: none; margin: 46px auto 0; padding: 0; width: min(1000px, calc(100% - 32px)); height: 104px; display: grid; grid-template-columns: repeat(6, 1fr); pointer-events: none; flex: none; }
+[data-slug='marbling'] .mb-line { position: relative; z-index: 2; list-style: none; margin: 54px auto 0; padding: 0; width: min(1000px, calc(100% - 32px)); height: 104px; display: grid; grid-template-columns: repeat(6, 1fr); pointer-events: none; flex: none; }
 [data-slug='marbling'] .mb-line::before { content: ''; position: absolute; left: -2%; right: -2%; top: -4px; height: 16px; border-bottom: 1.5px solid #C9A45C; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
 [data-slug='marbling'] .mb-line li { position: relative; --drop: calc(12px - (var(--i) - 2.5) * (var(--i) - 2.5) * 1.15px); margin: var(--drop) 6px 0; height: 84px; display: flex; justify-content: center; align-items: flex-start; }
 [data-slug='marbling'] .mb-hung { position: relative; max-width: 100%; height: 100%; pointer-events: auto; transform-origin: 50% 0; animation: mb-swing 2.4s cubic-bezier(.3, .6, .3, 1); transition: transform .2s cubic-bezier(.22, 1, .36, 1); }
@@ -18,7 +18,7 @@
 [data-slug='marbling'] .mb-hung::after { content: ''; position: absolute; left: 68%; bottom: 2px; width: 5px; height: 7px; border-radius: 50% 50% 50% 50% / 65% 65% 40% 40%; background: #B9DCE4; opacity: 0; animation: mb-drip 2.6s cubic-bezier(.5, 0, 1, .5) .5s 4; }
 @keyframes mb-swing { 0% { transform: rotate(7deg); } 18% { transform: rotate(-5deg); } 38% { transform: rotate(3.2deg); } 60% { transform: rotate(-1.8deg); } 80% { transform: rotate(.8deg); } }
 @keyframes mb-drip { 0% { opacity: 0; transform: translateY(-6px) scale(.4); } 45% { opacity: .9; transform: translateY(0) scale(1); } 75% { opacity: .8; transform: translateY(34px); } 76%, 100% { opacity: 0; transform: translateY(36px); } }
-[data-slug='marbling'] .mb-menu { position: absolute; z-index: 5; top: 156px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; background: #F6F1E1; color: #10243A; border-radius: 4px; box-shadow: 0 14px 30px rgb(0 0 0 / .4); white-space: nowrap; animation: mb-in .18s cubic-bezier(.22, 1, .36, 1); }
+[data-slug='marbling'] .mb-menu { position: absolute; z-index: 5; top: 164px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; background: #F6F1E1; color: #10243A; border-radius: 4px; box-shadow: 0 14px 30px rgb(0 0 0 / .4); white-space: nowrap; animation: mb-in .18s cubic-bezier(.22, 1, .36, 1); }
 [data-slug='marbling'] .mb-menu button { min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 600; }
 [data-slug='marbling'] .mb-menu button:hover { background: #D3E6EA; }
 @keyframes mb-in { from { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(.97); } }
@@ -65,11 +65,11 @@
   [data-slug='marbling'] .mb-small, [data-slug='marbling'] .mb-show { justify-content: center; width: 100%; }
 }
 @media (max-width: 600px) {
-  [data-slug='marbling'] .mb-line { height: 70px; width: calc(100% - 16px); }
+  [data-slug='marbling'] .mb-line { height: 64px; width: calc(100% - 16px); }
   [data-slug='marbling'] .mb-line li { margin-inline: 2px; height: 56px; }
   [data-slug='marbling'] .mb-hung img { max-height: 54px; }
   [data-slug='marbling'] .mb-hung { min-width: 44px; }
-  [data-slug='marbling'] .mb-menu { top: 122px; }
+  [data-slug='marbling'] .mb-menu { top: 126px; }
   [data-slug='marbling'] .mb-menu button { padding: 0 8px; font-size: 14px; }
   [data-slug='marbling'] .mb-say { font-size: 16px; min-height: 44px; padding-top: 8px; }
   [data-slug='marbling'] .mb-well { margin-inline: 8px; }

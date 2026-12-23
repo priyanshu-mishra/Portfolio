@@ -92,6 +92,9 @@ export function createRide(canvas: HTMLCanvasElement, orb: HTMLElement, opts: Op
   const mistTex = tex(gl.LINEAR), inkTex = tex(gl.LINEAR);
   gl.bindTexture(gl.TEXTURE_2D, inkTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ink);
+  // the drawing, cropped to its own edges, for the other train's window
+  const framed = document.createElement('canvas'); framed.width = framed.height = 256;
+  const box = [1, 1, 0, 0];
   let mistDirty = true, mistUntil = 0, evap = 0, drawn = 0, lastStroke = -99;
 
   let sceneTex = tex(gl.LINEAR), heightTex = tex(gl.LINEAR);
@@ -178,24 +181,30 @@ export function createRide(canvas: HTMLCanvasElement, orb: HTMLElement, opts: Op
   const wake = () => { mistDirty = true; mistUntil = s.time + 90; };
   /** x, y as fractions of the window from its top left. */
   const breathe = (x: number, y: number, amount: number, radius = 0.3) => {
-    const w = mist.width, h = mist.height, cx = x * w, cy = y * h, r = radius * h;
-    const g = mg.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, `rgba(255,255,255,${amount})`); g.addColorStop(0.62, `rgba(255,255,255,${amount * 0.85})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    const w = mist.width, h = mist.height, r = radius * h;
     mg.save(); mg.beginPath();
-    mg.ellipse(cx, cy, r * 1.25, r, 0, 0, 7); mg.clip();
-    mg.fillStyle = g; mg.fillRect(cx - r * 1.3, cy - r * 1.1, r * 2.6, r * 2.2);
+    // a breath is not a circle: one soft middle and six uneven puffs round it
+    for (let i = 0; i < 7; i++) {
+      const cx = x * w + (i ? Math.cos(i * 1.05 + 0.4) * r * 0.66 : 0), cy = y * h + (i ? Math.sin(i * 1.05 + 0.4) * r * 0.42 : 0), pr = i ? r * (0.34 + 0.24 * ((i * 0.618) % 1)) : r * 0.92;
+      const g = mg.createRadialGradient(cx, cy, 0, cx, cy, pr);
+      g.addColorStop(0, `rgba(255,255,255,${amount})`); g.addColorStop(0.4, `rgba(255,255,255,${amount * 0.7})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      mg.fillStyle = g; mg.fillRect(cx - pr, cy - pr, pr * 2, pr * 2);
+      mg.rect(cx - pr, cy - pr, pr * 2, pr * 2);
+    }
+    mg.clip();
     mg.globalAlpha = amount * 0.45; mg.drawImage(ink, 0, 0); // old marks come back under fresh breath
     mg.restore(); wake();
   };
   const fogged = (x: number, y: number) => mg.getImageData(Math.min(mist.width - 1, Math.max(0, x * mist.width)) | 0, Math.min(mist.height - 1, Math.max(0, y * mist.height)) | 0, 1, 1).data[0] > 110;
   const stroke = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number) => {
-    g.strokeStyle = '#000'; g.lineWidth = Math.max(9, mist.height * 0.034);
+    g.strokeStyle = '#000'; g.lineWidth = Math.max(12, mist.height * 0.044);
     g.beginPath(); g.moveTo(x0 * mist.width, y0 * mist.height); g.lineTo(x1 * mist.width + 0.01, y1 * mist.height); g.stroke();
   };
   const wipe = (x0: number, y0: number, x1: number, y1: number, keep = true) => {
     stroke(mg, x0, y0, x1, y1);
     if (keep) {
-      if (s.time - lastStroke > 25) { ig.clearRect(0, 0, ink.width, ink.height); drawn = 0; }
+      if (s.time - lastStroke > 25) { ig.clearRect(0, 0, ink.width, ink.height); drawn = 0; box[0] = box[1] = 1; box[2] = box[3] = 0; }
+      box[0] = Math.min(box[0], x0, x1); box[1] = Math.min(box[1], y0, y1); box[2] = Math.max(box[2], x0, x1); box[3] = Math.max(box[3], y0, y1);
       lastStroke = s.time; stroke(ig, x0, y0, x1, y1); drawn += Math.hypot(x1 - x0, y1 - y0);
       // a finger drags water off the glass too
       const px = x1 * aspect;
@@ -203,16 +212,21 @@ export function createRide(canvas: HTMLCanvasElement, orb: HTMLElement, opts: Op
     }
     wake();
   };
-  const wipeAll = () => { mg.fillStyle = '#000'; mg.fillRect(0, 0, mist.width, mist.height); ig.clearRect(0, 0, ink.width, ink.height); drawn = 0; wake(); };
+  const wipeAll = () => { mg.fillStyle = '#000'; mg.fillRect(0, 0, mist.width, mist.height); ig.clearRect(0, 0, ink.width, ink.height); drawn = 0; box[0] = box[1] = 1; box[2] = box[3] = 0; wake(); };
 
   // ---- the ride ----
   const spawnTrain = () => {
     s.passInk = drawn > 0.25;
-    if (s.passInk) { gl.bindTexture(gl.TEXTURE_2D, inkTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ink); }
+    if (s.passInk) {
+      const g = framed.getContext('2d')!, w = (box[2] - box[0]) * ink.width, h = (box[3] - box[1]) * ink.height, side = Math.max(w, h) * 1.25 + 12;
+      g.clearRect(0, 0, 256, 256);
+      g.drawImage(ink, box[0] * ink.width + (w - side) / 2, box[1] * ink.height + (h - side) / 2, side, side, 0, 0, 256, 256);
+      gl.bindTexture(gl.TEXTURE_2D, inkTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, framed);
+    }
     // Theirs is slow when there is something on their window worth reading.
-    s.passV = s.passInk ? -8 : -(s.speed + 48);
+    s.passV = s.passInk ? -5 : -(s.speed + 48);
     s.passLen = s.passInk ? 92 : 150;
-    s.passX = 3 * aspect;
+    s.passX = 4 * aspect;
     s.shake = s.passInk ? 0.4 : 1;
     sound.pass(s.passInk);
   };

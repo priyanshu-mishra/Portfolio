@@ -29,7 +29,7 @@ float hash(vec2 p) { vec3 a = fract(vec3(p.xyx) * vec3(443.897, 441.423, 437.195
 /** A section's form, xyz + tone. While it changes, dots leave one after another and swirl on the way. */
 vec4 pickT(float i, vec2 uv, float aR) {
   vec4 a, b; float k; int s = int(i + .5);
-  if (s == 2 && uStrand.x > .5 && aR > .955) return strand(aR);
+  if (s == 2 && uStrand.x > .5 && aR > .965) return strand(aR);
   if (i < .5) { a = texture(uT0, uv); b = texture(uN0, uv); k = uMix[0]; }
   else if (i < 1.5) return texture(uT1, uv);
   else if (i < 2.5) { a = texture(uT2, uv); b = texture(uN2, uv); k = uMix[2]; }

@@ -150,7 +150,7 @@ void main() {
       float barS = seg(qs, -n * len, n * len) - 0.017, teeth = length(vec2(dot(qs, m), ss - k1 * sp)) - 7.0 * px;
       col *= 1.0 - 0.28 * max(soft(barS, 0.035), soft(teeth, 0.02));
       float tooth = length(vec2(dot(q, m), s - k0 * sp));
-      col = mix(col, vec3(0.86, 0.68, 0.36), soft(tooth - 3.6 * px, 2.0 * px));
+      col = mix(col, vec3(0.86, 0.68, 0.36), soft(tooth - 5.0 * px, 2.0 * px));
       col += 0.5 * soft(length(vec2(dot(q, m), s - k0 * sp) + vec2(1.0, 1.0) * px) - 1.0 * px, 2.0 * px);
       // the wooden spine of the comb rides just behind its teeth
       vec2 qb = q + m * 0.028;
@@ -228,14 +228,14 @@ void main() {
   float facing = abs(vCos);
   vec3 col;
   if (vCos >= 0.0) {
-    col = mix(paper, paper * print * 1.06, 0.24 * uWet) * (0.55 + 0.45 * facing);
+    col = mix(paper, paper * print * 1.06, 0.15 * uWet) * (0.55 + 0.45 * facing);
     col += pow(max(1.0 - abs(vCos - 0.8) * 4.0, 0.0), 2.0) * 0.16;
   } else {
-    col = print * (0.55 + 0.45 * facing);
+    col = print * (0.42 + 0.58 * facing);
     // wet ink shines along the roll of the sheet
     float gloss = pow(max(1.0 - abs(vCos + 0.62) * 2.6, 0.0), 3.0);
     float bead = smoothstep(0.82, 0.95, noise(v * 70.0)) * noise(v * 9.0);
-    col += uWet * (1.0 - uFly) * (gloss * 0.3 + bead * 0.22 * step(0.001, vZ));
+    col += uWet * (1.0 - uFly) * (gloss * 0.42 + bead * 0.22 * step(0.001, vZ));
   }
   o = vec4(col, 1.0);
 }`;

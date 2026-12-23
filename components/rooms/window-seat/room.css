@@ -63,7 +63,7 @@
   [data-slug='window-seat'] .ws-weather label:first-of-type span { padding-left: 6px; }
   [data-slug='window-seat'] .ws-weather label:last-of-type span { padding-right: 6px; }
   [data-slug='window-seat'] .ws-weather legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  [data-slug='window-seat'] .ws-tools { justify-content: space-between; gap: 0 10px; }
-  [data-slug='window-seat'] .ws-tools button { font-size: 15px; }
+  [data-slug='window-seat'] .ws-tools { justify-content: space-between; gap: 0 4px; }
+  [data-slug='window-seat'] .ws-tools button { font-size: 14px; }
   [data-slug='window-seat'] .ws-help { bottom: 60px; right: 16px; }
 }

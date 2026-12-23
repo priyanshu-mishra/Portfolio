@@ -6,6 +6,14 @@
 @font-face { font-family: 'spine-careful'; src: url('/fonts/spines/careful.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-small-rules'; src: url('/fonts/spines/small-rules.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-every-book'; src: url('/fonts/spines/every-book.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-one-line'; src: url('/fonts/spines/one-line.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-tells'; src: url('/fonts/spines/tells.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-loud-letters'; src: url('/fonts/spines/loud-letters.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-bank-run'; src: url('/fonts/spines/bank-run.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-window-seat'; src: url('/fonts/spines/window-seat.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-marbling'; src: url('/fonts/spines/marbling.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-slingshot'; src: url('/fonts/spines/slingshot.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-what-time'; src: url('/fonts/spines/what-time.woff2') format('woff2'); font-display: swap; }
 [data-spine='sympathetic'] b { font-family: 'spine-sympathetic', var(--sans); }
 [data-spine='offbeat'] b { font-family: 'spine-offbeat', var(--sans); }
 [data-spine='the-record'] b { font-family: 'spine-the-record', var(--sans); }
@@ -13,6 +21,14 @@
 [data-spine='careful'] b { font-family: 'spine-careful', var(--sans); }
 [data-spine='small-rules'] b { font-family: 'spine-small-rules', var(--sans); }
 [data-spine='every-book'] b { font-family: 'spine-every-book', var(--sans); }
+[data-spine='one-line'] b { font-family: 'spine-one-line', var(--sans); }
+[data-spine='tells'] b { font-family: 'spine-tells', var(--sans); }
+[data-spine='loud-letters'] b { font-family: 'spine-loud-letters', var(--sans); }
+[data-spine='bank-run'] b { font-family: 'spine-bank-run', var(--sans); }
+[data-spine='window-seat'] b { font-family: 'spine-window-seat', var(--sans); }
+[data-spine='marbling'] b { font-family: 'spine-marbling', var(--sans); }
+[data-spine='slingshot'] b { font-family: 'spine-slingshot', var(--sans); }
+[data-spine='what-time'] b { font-family: 'spine-what-time', var(--sans); }
 
 .shelf { list-style: none; margin: 0; padding: 0; display: flex; height: min(66vh, 600px); position: relative; z-index: 3; }
 /* half the page's elements are in these drawings: skip them until they are near the screen */
@@ -25,6 +41,7 @@
 .spine-text > span { width: 24ch; flex: none; font-size: 18px; line-height: 1.35; opacity: 0; transition: opacity .2s; }
 .shelf li:is(:hover, :focus-within) .spine-text > span { opacity: 1; transition: opacity .4s .22s; }
 [data-spine='sympathetic'] b { font-size: clamp(44px, 4.2vw, 66px); } [data-spine='every-book'] b { font-size: clamp(42px, 4vw, 64px); } [data-spine='the-record'] b { font-size: clamp(54px, 5.4vw, 86px); }
+[data-spine='slingshot'] b { font-size: clamp(30px, 2.9vw, 46px); } [data-spine='tells'] b, [data-spine='one-line'] b { font-size: clamp(52px, 5vw, 80px); }
 [data-spine='small-rules'] b, [data-spine='darkroom'] b { font-size: clamp(36px, 3.6vw, 56px); letter-spacing: -.02em; } [data-spine='careful'] b { font-size: clamp(28px, 2.35vw, 37px); }
 
 /* the drawings: still, until the spine is opened */

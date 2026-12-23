@@ -196,9 +196,9 @@ h2.d { font-size: clamp(44px, 6.4vw, 104px); line-height: .96; margin-bottom: 28
 @media (min-width: 861px) {
   #work { padding-top: 0; }
   .work-track { height: calc(100vh + (var(--n) + .6) * 56vh); }
-  #work .work-pane { position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: clamp(76px, 11vh, 120px) 0 24px; display: flex; flex-direction: column; justify-content: center; }
-  #work .work-pane::before { content: ""; position: absolute; inset: 0 -6vw 0 -14vw; z-index: -1; pointer-events: none; background: linear-gradient(to right, var(--bg) 55%, transparent); opacity: .72; }
-  #work .work-pane h2.d { font-size: clamp(34px, 3.5vw, 58px); margin: 0; }
+  #work .work-pane { position: sticky; top: 0; height: 100vh; box-sizing: border-box; overflow-x: visible; overflow-y: clip; padding: clamp(76px, 11vh, 120px) 0 24px; display: flex; flex-direction: column; justify-content: center; }
+  #work .work-pane::before { content: ""; position: absolute; inset: 0 -6vw 0 -14vw; z-index: -1; pointer-events: none; background: linear-gradient(to right, var(--bg) 55%, transparent); opacity: .72; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34vh); mask-image: linear-gradient(to bottom, transparent, #000 34vh); }
+  #work .work-pane h2.d { font-size: clamp(30px, 3vw, 50px); width: max-content; max-width: none; margin: 0; } #work .work-pane h2.d br { display: inline; }
   .work-lede { margin: 14px 0 0; font-size: 17px; max-width: 46ch; }
   #work .work-pane > :is(h2, .lede) { padding-left: 30px; }
   .projs { margin-top: clamp(18px, 3.4vh, 38px); padding-left: 30px; }
@@ -264,7 +264,7 @@ main.room .side-screen { min-height: 118vh; display: flex; align-items: center; 
   .prints { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 :root[data-motion="reduce"] :is(.toy-panel, .toy-page, .prints li) { animation: none; } @media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) :is(.toy-panel, .toy-page, .prints li) { animation: none; } }
 #contact { align-items: center; text-align: center; } #contact h2 { font-size: clamp(54px, 9vw, 150px); } #contact .cta { justify-content: center; }
-.note { position: relative; z-index: 2; padding: 0 20px 90px; text-align: center; }
+.note { position: relative; z-index: 2; padding: 0 20px 14px; text-align: center; }
 
 /* ── threads: anything not tagged with the selected thread drops to the dim colour (contrast holds in every world) ── */
 body[data-thread="risk"] [data-threads]:not([data-threads~="risk"]),
@@ -335,7 +335,7 @@ body:has(> main.room)::before { opacity: calc(var(--grid) * .3); }
 /* project rooms: the first screen is the project itself; the article slides up over it */
 body:has(> main.room[data-world="work"]) .stage.room { clip-path: none; }
 @media (max-width: 860px) {
-  .proj { min-height: 92vh; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
+  .proj { min-height: 92vh; padding-top: 24vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
   .row { padding: 10vh 0 4vh; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 14vh); }
   .row h3 { font-size: clamp(36px, 10vw, 52px); line-height: 1; margin: 8px 0 18px; }
 }
@@ -460,7 +460,7 @@ dialog.trailer-dialog video { display: block; width: 100%; height: auto; aspect-
 
 /* Path: the copy sits on the section's own night, never on the bright limb of the globe */
 @media (min-width: 861px) {
-  #path::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: min(54vw, 900px); pointer-events: none; background: linear-gradient(to right, var(--bg) 62%, transparent); opacity: .9; -webkit-mask-image: linear-gradient(to bottom, transparent 6vh, #000 46vh); mask-image: linear-gradient(to bottom, transparent 6vh, #000 46vh); }
+  #path::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: min(54vw, 900px); pointer-events: none; background: linear-gradient(to right, var(--bg) 62%, transparent); opacity: .9; -webkit-mask-image: linear-gradient(to bottom, transparent 6vh, #000 46vh calc(100% - 40vh), transparent); mask-image: linear-gradient(to bottom, transparent 6vh, #000 46vh calc(100% - 40vh), transparent); }
 }
 @media (max-width: 860px) {
   #path .stop { padding: 20px; margin-inline: -20px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 86%, transparent) 90px); }
@@ -480,3 +480,4 @@ dialog.trailer-dialog video { display: block; width: 100%; height: auto; aspect-
   #side .toy-panel { margin-top: 16px; } #side .toy { margin-top: 14px; } #side .toy-how { margin-top: 6px; }
   #side .seq { gap: 5px; margin-bottom: 6px; } #side .seq button { height: 28px; } #side .toy-slider { min-height: 32px; } #side .toy-row { margin-top: 10px; } #side .toy-page { font-size: 22px; min-height: 2.5em; max-width: 34ch; }
 }
+

@@ -41,7 +41,7 @@ export function HubController() {
   useGSAP(() => {
     const reduced = reducedMotion();
     const sections = [...document.querySelectorAll<HTMLElement>('main section[data-stage]')];
-    const work = document.getElementById('work');
+    const work = document.getElementById('work'), track = document.querySelector<HTMLElement>('.work-track');
     const rows = [...document.querySelectorAll<HTMLElement>('.row[data-proj]')];
     const bar = document.querySelector<HTMLElement>('header.bar'), hudEl = document.getElementById('hud');
     const rail = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
@@ -56,7 +56,7 @@ export function HubController() {
           lines.push(['', `field trip, ${km(greatCircleKm(par, p))} km from ${par.name}`]);
         }
         writeHud(lines);
-      } else if (live.world === 'work' && work && work.getBoundingClientRect().top < window.innerHeight * 0.5) {
+      } else if (live.world === 'work' && work && work.getBoundingClientRect().top < window.innerHeight * 0.5 && (track?.getBoundingClientRect().bottom ?? 0) > window.innerHeight * 0.9) {
         const row = rows.find((r) => Number(r.dataset.proj) === live.proj);
         writeHud(row ? [[row.dataset.title ?? ''], ['', row.dataset.terrain ?? '']] : [['', 'Pick a project']]);
       } else writeHud([]);
@@ -135,7 +135,7 @@ export function HubController() {
 
     // Work, wide screens: the list is pinned and each stretch of scroll opens the next project. Pointing at another one
     // shows its scene without moving the list. Phones: each project is a stretch of the page.
-    const pinned = window.matchMedia('(min-width: 861px)'), track = document.querySelector<HTMLElement>('.work-track'), list = document.querySelector<HTMLElement>('.projs');
+    const pinned = window.matchMedia('(min-width: 861px)'), list = document.querySelector<HTMLElement>('.projs');
     let opened = -2, hovered = -1;
     const lead = 0.6; // the first stretch, in parts of one project, belongs to the heading and the braid
     const turn = () => {

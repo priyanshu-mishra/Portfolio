@@ -227,7 +227,7 @@ vec3 ground(vec2 p){
   float edge = fill(abs(fract(log(z)*3.2)-0.04)*z/3.2 - 0.45, foot*0.7 + 0.05);
   edge = max(edge, fill(min(fract(sx), 1.0-fract(sx))*wide - 0.8, px*z*1.5));
   col = mix(col, shade, edge*0.55*(1.0 - smoothstep(150.0, 600.0, z)));
-  col = mix(col, vec3(0.90,0.93,0.97)*(1.0-0.62*night) - 0.07*furrow, snowCover*0.9);
+  col = mix(col, vec3(0.90,0.93,0.97)*(1.0-0.62*night) - 0.03*furrow, snowCover*0.9);
   col = lit(air(col, z));
 
   float water = smoothstep(0.45, 0.55, b.g - (noise(z/17.0, 21.0)-0.5)*0.5);
@@ -273,7 +273,7 @@ void near(inout vec3 c, vec2 p){
       float g = noise2(vec2(X/smear, z*7.0))*0.6 + noise2(vec2(X/(smear*2.3), z*2.3))*0.4;
       vec3 bal = mix(vec3(0.40,0.32,0.28), meadow, smoothstep(11.0, 12.5, z + 2.0*noise(X/6.0, 71.0)));
       bal = mix(bal*sunCol, shade, night*0.75)*(0.72 + 0.56*g);
-      bal = mix(bal, vec3(0.88,0.9,0.95)*(1.0-0.62*night), snowCover*smoothstep(0.35, 0.8, g+0.15));
+      bal = mix(bal, vec3(0.88,0.9,0.95)*(1.0-0.62*night), snowCover*smoothstep(0.1, 0.9, g*0.5+0.4));
       for (int n = 0; n < 2; n++) {
         float rz = 6.4 + float(n)*1.45;
         float d = abs(z - rz)*3.5/(rz*rz);
@@ -281,6 +281,9 @@ void near(inout vec3 c, vec2 p){
         bal = mix(bal, mix(horizonCol, vec3(1.0), 0.3)*(1.0-0.4*night), fill(abs(-p.y - 3.5/rz - 0.0065) - 0.0016, px));
       }
       c = mix(c, lit(bal), there*(1.0 - smoothstep(13.0, 17.0, z))*1.0);
+      float bay = abs(mod(p.x*z, 3.4) - 1.7);
+      float pool = (1.0 - smoothstep(0.7, 1.25, bay))*smoothstep(5.0, 7.0, z)*(1.0 - smoothstep(9.0, 13.0, z));
+      c += vec3(0.95,0.62,0.3)*pool*(0.55+0.9*g)*smoothstep(0.3, 0.8, night)*0.17*there;
     }
   }
   // viaduct parapet with its posts
@@ -343,7 +346,7 @@ void halt(inout vec3 c, vec2 p){
 }
 
 void otherTrain(inout vec3 c, vec2 p){
-  float z = 5.2, x = p.x*z - pass.x, Y = 3.5 + p.y*z, e = px*z + 0.02;
+  float z = 7.4, x = p.x*z - pass.x, Y = 3.5 + p.y*z, e = px*z + 0.02;
   if (pass.y <= 0.0 || x < -1.0 || x > pass.y+1.0) return;
   float nose = x - max(0.0, (Y-1.6)*0.5) - max(0.0, (Y-1.6)*(Y-1.6))*0.25;
   float body = fill(-nose, e)*fill(x-pass.y, e)*fill(Y-6.1, px*z)*fill(0.35-Y, px*z);
@@ -351,15 +354,26 @@ void otherTrain(inout vec3 c, vec2 p){
   paint *= (1.0 - 0.45*night)*(0.92 + 0.16*noise2(vec2(x*0.5, Y*14.0)));
   float car = mod(x, 22.0);
   paint = mix(paint, vec3(0.08), fill(abs(car-0.25)-0.25, e));
+  paint = mix(paint, vec3(0.24,0.25,0.29)*(1.0-0.4*night), step(5.7, Y));
   c = mix(c, lit(paint), body);
-  c = mix(c, vec3(0.06,0.06,0.08), fill(abs(Y-0.2)-0.25, px*z)*fill(abs(x-pass.y*0.5)-pass.y*0.5, e));
+  // underframe and bogies
+  float span = fill(abs(x-pass.y*0.5)-pass.y*0.5, e);
+  c = mix(c, vec3(0.09,0.08,0.09), span*fill(abs(Y-0.22)-0.16, px*z));
+  float axle = min(abs(car-3.2), min(abs(car-5.0), min(abs(car-17.0), abs(car-18.8))));
+  c = mix(c, vec3(0.05,0.05,0.06), span*fill(length(vec2(axle, Y+0.05))-0.45, e));
   float wi = floor((car-2.0)/3.1), f = fract((car-2.0)/3.1)*3.1;
   if (car > 2.0 && wi < 6.0 && body > 0.0 && x > 3.0 && x < pass.y-2.0) {
     vec2 q = vec2((f-0.35)/2.4, (Y-2.75)/2.2);
     float win = fill(max(abs(q.x-0.5)*2.4-1.2, abs(q.y-0.5)*2.2-1.1), e);
     vec3 in_ = mix(vec3(0.99,0.78,0.45), vec3(0.75,0.45,0.3), smoothstep(0.0, 1.0, 1.0-q.y));
     float who = hash(wi + floor(x/22.0)*7.0, 81.0);
-    if (who > 0.55) in_ = mix(in_, vec3(0.2,0.12,0.14), fill(min(length((q-vec2(0.3+0.4*fract(who*9.0),0.34))*vec2(2.4,2.2))-0.34, max(abs(q.x-0.3-0.4*fract(who*9.0))*2.4-0.55, q.y*2.2-0.45)), e));
+    if (who > 0.55) { // head and shoulders, each leaning their own way
+      vec2 m = (q - vec2(0.3+0.4*fract(who*9.0), 0.0))*vec2(2.4,2.2);
+      float lean = (fract(who*23.0)-0.5)*0.3;
+      float head = length((m - vec2(lean, 0.86))*vec2(1.15, 1.0)) - 0.25;
+      float sh = (length((m - vec2(0.0,-0.05))*vec2(1.0, 0.85)) - 0.58);
+      in_ = mix(in_, vec3(0.24,0.13,0.14), fill(min(head, sh), e));
+    }
     // the second window along carries whatever you last drew on yours
     if (pass.z > 0.5 && floor(x/22.0) == 1.0 && wi == 2.0) {
       vec2 t = clamp(vec2(q.x, 1.0-q.y), 0.0, 1.0);
@@ -405,8 +419,9 @@ void main(){
     float z = 27.0, X = dist + p.x*z, Y = 3.5 + p.y*z;
     if (Y > 0.0 && Y < 3.0) {
       vec4 a = region(X, 0.25);
-      float on = step(0.52, noise(X/55.0, 161.0))*(1.0-a.g)*(1.0-region(X,0.75).g);
-      float h = 0.9 + 0.7*noise(X/2.3, 162.0) + 0.5*noise(X/0.9, 163.0);
+      float grow = smoothstep(0.5, 0.68, noise(X/55.0, 161.0));
+      float on = step(0.01, grow)*(1.0-a.g)*(1.0-region(X,0.75).g);
+      float h = (0.9 + 0.7*noise(X/2.3, 162.0) + 0.5*noise(X/0.9, 163.0))*sqrt(grow);
       vec3 col = mix(meadow, shade, 0.55)*(0.8+0.4*noise2(vec2(X*1.5/(1.0+speed*0.1), Y*3.0)));
       col = mix(col, vec3(0.85,0.88,0.94)*(1.0-0.6*night), snowCover*step(h-0.3, Y));
       c = mix(c, lit(air(col, z)), fill(Y-h, px*z*2.0)*on);
@@ -428,13 +443,13 @@ void main(){
     c = mix(c, mix(horizonCol, vec3(0.85,0.9,1.0), 0.6), d*wx.y*0.3*out_);
   }
   if (wx.z > 0.01) for (int n = 0; n < 4; n++) {
-    float k = float(n), s = 42.0 - k*9.0;
+    float k = float(n), s = 58.0 - k*10.0;
     vec2 q = (p + vec2(time*(speed*0.008*(1.0+k*0.6)) + 0.02*sin(time+k*3.0+p.y*9.0), time*(0.07+0.04*k)))*s;
     float h = hash2(q + k*113.0);
     if (h > 0.82) {
       vec2 f = fract(q)-0.5-(vec2(fract(h*31.0), fract(h*57.0))-0.5)*0.6;
-      f.x *= 1.0/(1.0+speed*0.02*k);
-      c = mix(c, vec3(0.95,0.96,1.0)*(1.0-0.3*night), fill(length(f)-0.07-0.02*k, px*s*2.0)*wx.z*0.85*out_);
+      f.x *= 1.0/(1.0+speed*0.008*k);
+      c = mix(c, vec3(0.95,0.96,1.0)*(1.0-0.3*night), fill(length(f)-0.05-0.014*k, px*s*2.0)*wx.z*0.8*out_);
     }
   }
   outColor = vec4(c, 1.0);
@@ -461,34 +476,52 @@ uniform sampler2D scene, height, mist;
 uniform float time, night, inTunnel, frost, wet, hazy, shake;
 out vec4 outColor;
 
-/* The carriage behind you, seen in the glass: lamp, rack, the seat opposite. */
+/* The carriage behind you, seen in the glass: lamps, the rack with a case on it, the seat opposite and someone in it. */
+float box(vec2 p, vec2 b, float r){ vec2 q = abs(p)-b+r; return length(max(q,0.0)) + min(max(q.x,q.y),0.0) - r; }
+float ink_(float d){ return 1.0 - smoothstep(-0.006, 0.016, d); } // soft: it is only a reflection
 vec3 carriage(vec2 uv){
   float a = res.x/res.y;
   vec2 p = vec2((uv.x-0.5)*a, uv.y);
-  vec3 c = vec3(0.0);
-  vec2 l = p - vec2(0.24*a, 0.86);
-  c += vec3(1.0,0.72,0.42)*(exp(-length(l*vec2(1.0,2.6))*13.0)*0.9 + exp(-length(l)*4.0)*0.18);
-  c += vec3(1.0,0.72,0.42)*exp(-length((p - vec2(-0.3*a, 0.9))*vec2(1.0,2.6))*16.0)*0.5;
-  c += vec3(0.55,0.42,0.3)*(1.0-smoothstep(0.002,0.006,abs(p.y-0.76)))*0.6;
-  c += vec3(0.5,0.38,0.28)*(1.0-smoothstep(0.002,0.006,abs(p.y-0.73)))*0.35;
-  float bag = max(abs(p.x+0.18*a)-0.11, abs(p.y-0.81)-0.045);
-  c = mix(c, vec3(0.34,0.16,0.13), 1.0-smoothstep(0.0,0.008,bag));
-  float sx = p.x - 0.1*a;
-  float seat = max(abs(sx)-0.15 - 0.02*(0.4-p.y), p.y-0.36 + 0.35*sx*sx);
-  c = mix(c, vec3(0.42,0.17,0.15)*(0.7+0.6*noise2(p*90.0)*0.3), 1.0-smoothstep(0.0,0.01,seat));
-  c += vec3(0.9,0.85,0.7)*(1.0-smoothstep(0.0,0.006, max(abs(sx)-0.07, abs(p.y-0.31)-0.025)))*0.35;
+  float k = min(a, 1.3); // keeps the furniture inside a tall window
+  vec3 c = vec3(0.075, 0.048, 0.034)*(0.4 + uv.y);
+  // the far window, a dim oblong with its own passing lamps
+  float far = box(p - vec2(0.3*k, 0.52), vec2(0.15*k, 0.13), 0.05);
+  c = mix(c, vec3(0.03,0.04,0.07) + vec3(0.5,0.35,0.2)*exp(-abs(fract(p.x*1.4 - time*0.9)-0.5)*26.0)*exp(-abs(p.y-0.54)*30.0), ink_(far));
+  c += vec3(0.5,0.34,0.2)*ink_(abs(far)-0.006);
+  for (int n = 0; n < 2; n++) {
+    vec2 l = p - vec2((n == 0 ? 0.3 : -0.34)*k, 0.9);
+    c += vec3(1.0,0.72,0.42)*(ink_(box(l, vec2(0.045,0.014), 0.014))*0.9 + exp(-length(l*vec2(1.0,2.4))*11.0)*0.55 + exp(-length(l)*4.0)*0.14);
+  }
+  // rack: two rails and their brackets
+  c += vec3(0.62,0.47,0.3)*(ink_(abs(p.y-0.755)-0.003)*0.7 + ink_(abs(p.y-0.73)-0.002)*0.4);
+  c += vec3(0.5,0.38,0.24)*ink_(abs(mod(p.x, 0.34)-0.17)-0.003)*step(0.73, p.y)*step(p.y, 0.79)*0.5;
+  vec2 s = p - vec2(-0.17*k, 0.815);
+  float bag = box(s, vec2(0.12,0.052), 0.018);
+  c = mix(c, vec3(0.40,0.19,0.13), ink_(bag));
+  c = mix(c, vec3(0.62,0.42,0.22), ink_(max(bag, abs(abs(s.x)-0.065)-0.008)));
+  c = mix(c, vec3(0.3,0.16,0.1), ink_(max(abs(box(s - vec2(0.0,0.058), vec2(0.035,0.014), 0.012))-0.004, -s.y+0.052)));
+  // the seat opposite: high back, two wings, a linen cover
+  vec2 t = p - vec2(-0.3*k, 0.14);
+  float seat = min(box(t, vec2(0.15,0.24), 0.07), box(vec2(abs(t.x)-0.135, t.y-0.14), vec2(0.04,0.09), 0.035));
+  c = mix(c, vec3(0.36,0.13,0.13)*(0.85+0.3*noise2(p*140.0)) * (1.0 - 0.3*smoothstep(0.06,0.15,abs(t.x))), ink_(seat));
+  c = mix(c, vec3(0.75,0.69,0.56), ink_(box(t - vec2(0.0,0.185), vec2(0.075,0.04), 0.012))*0.8);
+  // somebody reading, or asleep
+  vec2 h = p - vec2(-0.285*k, 0.27 + 0.003*sin(time*1.3));
+  float who = min(length(h - vec2(0.012,0.055))-0.043, box(h + vec2(0.0,0.11), vec2(0.082,0.115), 0.07));
+  c = mix(c, vec3(0.085,0.06,0.07) + vec3(0.25,0.16,0.09)*smoothstep(0.0,0.09,h.x)*smoothstep(-0.02,0.1,h.y), ink_(who)*0.85);
+  c = mix(c, vec3(0.7,0.65,0.52), ink_(box(h - vec2(-0.005,-0.085), vec2(0.058,0.042), 0.004))*0.85);
   return c;
 }
 
 void main(){
   vec2 uv = gl_FragCoord.xy/res;
   vec2 suv = uv + vec2(0.0, shake);
-  vec2 e = vec2(2.5/res.y*res.y/res.x, 2.5/res.y);
+  vec2 e = vec2(1.7/res.x, 1.7/res.y);
   vec4 h = texture(height, uv);
   float hl = texture(height, uv-vec2(e.x,0.0)).r, hr = texture(height, uv+vec2(e.x,0.0)).r;
   float hd = texture(height, uv-vec2(0.0,e.y)).r, hu = texture(height, uv+vec2(0.0,e.y)).r;
   vec2 g = vec2(hr-hl, hu-hd);
-  float drop = smoothstep(0.08, 0.3, h.r);
+  float drop = smoothstep(0.08, 0.42, h.r);
   vec3 c = textureLod(scene, suv, 0.0).rgb;
 
   // condensation and fog on the pane, cleared by a finger
@@ -501,7 +534,7 @@ void main(){
     vec3 soft = (textureLod(scene, suv+j, 5.0).rgb + textureLod(scene, suv-j, 4.0).rgb)*0.5;
     vec3 milk = mix(vec3(0.78,0.82,0.86), vec3(0.34,0.39,0.5), night);
     milk = mix(milk, vec3(0.16,0.14,0.15), inTunnel*0.7);
-    vec3 fogged = mix(soft, milk, 0.6) + (grain-0.5)*0.05;
+    vec3 fogged = mix(soft, milk, 0.68) + (grain-0.5)*0.05;
     c = mix(c, fogged, breath*0.97);
     // water gathers along the edge of a finger mark
     float mr = texture(mist, vec2(uv.x+e.x*1.5, 1.0-uv.y)).r - texture(mist, vec2(uv.x-e.x*1.5, 1.0-uv.y)).r;
@@ -518,8 +551,8 @@ void main(){
     vec3 lens = textureLod(scene, clamp(suv + off*1.6, 0.0, 1.0), 0.6).rgb;
     lens += carriage(uv)*refl;
     float rim = smoothstep(0.02, 0.5, length(g));
-    lens *= 1.06 - 0.42*rim*smoothstep(-0.2, 0.4, g.y);
-    lens += vec3(0.95,0.97,1.0)*smoothstep(0.12, 0.45, dot(g, vec2(0.6,-0.8)))*(0.5-0.3*night);
+    lens = lens*(1.16 - 0.34*rim*smoothstep(-0.2, 0.4, g.y)) + 0.05;
+    lens += vec3(0.95,0.97,1.0)*smoothstep(0.12, 0.45, dot(g, vec2(0.6,-0.8)))*(0.38-0.22*night);
     c = mix(c, lens, drop);
   }
   if (wet > 0.01) {

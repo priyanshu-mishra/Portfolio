@@ -39,17 +39,5 @@ Kept: Sympathetic, Offbeat, The record, Darkroom, Careful what you ask for, Smal
 ## Fixed rules
 Everything in docs/CREATIVE_DIRECTION.md. Data forms use published data; drawn ones say so. His face is never in front. Reduced motion gets stills.
 
-## Where this stands (23 December 2026, evening)
 
-Working, seen at 1440x900 in the dev server only: the hero's new forms, dusk and the wound globe, all seven Work scenes, the pinned dated thread in Work, the Better with Less page and its preview.
-
-Changed after its last screenshot, so look again: sand, wave, plate, camera obscura and portrait framing; the heading's indent in Work.
-
-To do:
-- The strand through the Work scenes (`strand()` in `sim/shaders/motion.ts`) is too faint. Naval's lit spikes and Aegis: risk's thorns could be stronger.
-- Horizon at the other three boundaries (into Work, Side, Contact): written, not looked at.
-- Rooms. `bank-run` was reported finished by its builder and is not reviewed. `one-line`, `tells`, `loud-letters`, `marbling`, `window-seat`, `slingshot` were stopped part-way: read what is there before continuing. `crease` and `what-time` are placeholders. New spines still need their title fonts.
-- Room counts in the text: colophon, /side, llms.txt, sitemap, palette, docs.
-- `scripts/qa-stage.mjs` `checkTerrain` scrolls to rows; Work is pinned now, so it must use `#work-<slug>` or the scroll position.
-- Not run: phone layout, reduced motion, classic engine, keyboard, speed, `qa:stage`, `next build`.
-- Owner to answer: which parts of Better with Less were his, and whether his three teammates are happy to be named.
+What was built and checked: `docs/handoff/BUILD_LOG.md`, entry 11.

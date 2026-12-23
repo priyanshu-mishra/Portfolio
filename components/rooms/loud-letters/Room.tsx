@@ -152,7 +152,7 @@ export default function Room() {
         </div>
 
         {take && (
-          <div className="sheet take" role="group" aria-label="Take the poster">
+          <div className="ll-pop take" role="group" aria-label="Take the poster">
             <button type="button" onClick={async () => { setTake(false); setSaid('Printing at four times the size.'); setSaid((await engine.current?.png()) ? 'Image saved.' : 'This browser would not make the image.'); }}>Image, 4×</button>
             <button type="button" onClick={() => { setTake(false); setSaid('Recording five seconds.'); engine.current?.video((ok) => setSaid(ok ? 'Loop saved.' : 'This browser cannot record the canvas.')); }}>Five second loop</button>
             <button type="button" onClick={() => { setTake(false); engine.current?.svgFile(); setSaid('Outlines saved as SVG.'); }}>SVG outlines</button>
@@ -160,7 +160,7 @@ export default function Room() {
           </div>
         )}
         {about && (
-          <p className="sheet note">
+          <p className="ll-pop how">
             Each letter is drawn large on a hidden canvas and its edge is traced into an outline, with the variable font’s axes set for that letter alone. Every behaviour bends, cuts or scatters those outlines, which is why the screen, the 4× image and the SVG are the same shapes. Gravity is simplified: letters collide as bundles of circles. Sound is measured on your device and never recorded.
           </p>
         )}

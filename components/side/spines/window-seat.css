@@ -1,0 +1,5 @@
+/* the line moves only while the book is reached for: the shelf keeps it paused otherwise, on a good pose */
+.window-seat-near { animation: window-seat-run 1.1s linear infinite; }
+.window-seat-far { animation: window-seat-run 7s linear infinite; }
+@keyframes window-seat-run { to { transform: translateX(-336px); } }
+@media (prefers-reduced-motion: reduce) { .window-seat-near, .window-seat-far { animation: none; } }

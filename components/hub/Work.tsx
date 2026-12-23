@@ -17,7 +17,7 @@ export function Work() {
     <section id="work" data-world="work" data-stage>
       <div className="work-track" style={{ '--n': projects.length } as React.CSSProperties}>
         <div className="wide work-pane">
-          <h2 className="d rv">Built, tested, shown with the flaws.</h2>
+          <h2 className="d rv">Built, tested,<br /> shown with the flaws.</h2>
           <p className="lede work-lede">Seven projects on one thread, oldest first. Each scene is drawn from what the project produced, or says so when it is only a sketch.</p>
           <ol className="projs">
             {projects.map((p) => (

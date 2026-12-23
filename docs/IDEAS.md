@@ -11,7 +11,7 @@ Ordered by how much they would add for the effort. None is started.
 ## Make it more alive
 
 4. **Today's forecast in the hero.** Refresh the Aegis series each weeknight, so a new dot lands on the pile and the site is never the same twice.
-5. **A thread through everything.** Pick "risk" and one line of light runs through the places, projects and toys that share it.
+5. **The thread, all the way.** Work now hangs on one dated line. Let it start at Bhubaneswar on the globe and end in the side quests, so places, projects and rooms share one timeline.
 6. **Leave a dot.** Each visitor adds one dot to a shared shape on Contact. Needs a small store and a privacy note.
 7. **Two agents, one market.** In the Apex room, a visitor places orders against a recorded agent and sees who survives the crash.
 

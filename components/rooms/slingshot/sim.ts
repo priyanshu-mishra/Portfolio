@@ -16,7 +16,7 @@ export interface Chart {
 }
 export interface Aim { a: number; p: number }
 export interface Burn { step: number; a: number }
-export type End = 'flying' | 'arrived' | 'crashed' | 'lost' | 'spent' | 'fast';
+export type End = 'flying' | 'arrived' | 'crashed' | 'lost' | 'spent';
 
 export const DT = 1 / 64;
 /** The correction burn, as a share of the chart's strongest push. */

@@ -146,9 +146,9 @@ export const layoutSeeds = (n: number) => seeds(n, (put, _n, room) => {
 });
 
 // ── Work ──
-export const signalSeeds = (n: number) => { const rows = 56, per = Math.ceil(n / rows); return seeds(n, (put) => { for (let i = 0; i < n; i++) put(((Math.floor(i / rows) + R()) / per - 0.5) * 5.2, (i % rows + 0.5) / rows, 0, 0); }); };
+export const signalSeeds = (n: number) => { const rows = 56, per = Math.ceil(n / rows); return seeds(n, (put) => { for (let i = 0; i < n; i++) put(((Math.floor(i / rows) + R()) / per - 0.5) * 5.2, (i % rows + 0.5) / rows, i % 5 < 2 ? Math.max(0.02, Math.sqrt(R())) : 0, 0); }); };
 export const vesselSeeds = (V: VarRecord) => (n: number) => {
-  const T = V.r.length, bad = V.r.flatMap((r, i) => (r < -60 ? [i] : []));
+  const T = V.r.length, bad = V.r.flatMap((r, i) => (r < -60 ? Array<number>(Math.ceil((r / 90) ** 2)).fill(i) : []));
   return seeds(n, (put, _n, room) => {
     const m = Math.floor(n * 0.68); for (let i = 0; i < m; i++) { const ring = i % 5 < 3; put(ring ? (Math.round(R() * 217) * 8) / (T - 1) : R(), ring ? R() : Math.floor(R() * 30) / 30, 0, 0); }
     const k = room(); for (let i = 0; i < k; i++) put(bad[i % bad.length] / (T - 1), R(), R(), 1);

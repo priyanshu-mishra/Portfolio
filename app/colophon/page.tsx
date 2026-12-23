@@ -31,7 +31,7 @@ export default function Colophon() {
         <h2>One body</h2>
         <p>
           Everything that moves is one WebGL particle system, mounted once for the whole visit. It uses between 26,000 and 262,000 points, depending on what your graphics chip can hold.
-          The same points become a network, a portrait, a globe, six project scenes, six toys and a line. Inside most of the scenes stands a solid object, built from the same data as the points around it.<Sidenote>Pages never touch three.js. They write small scene intents to a shared bridge; the frame loop reads them, so nothing re-renders at 60 fps.</Sidenote>
+          The same points become a network, a portrait, a globe, seven project scenes, six toys and a line. Many of these shapes are never finished: a small program on the graphics chip works out where every point should be in each frame, from the time, your pointer and the project’s own data, and a spring pulls the point there.<Sidenote>Pages never touch three.js. They write small scene intents to a shared bridge; the frame loop reads them, so nothing re-renders at 60 fps.</Sidenote>
         </p>
 
         <h2>The map in the opening</h2>
@@ -40,10 +40,15 @@ export default function Colophon() {
           A check compares it with the project files, so it cannot fall behind them.
         </p>
 
-        <h2>Eight side quests</h2>
+        <h2>Between the sections</h2>
+        <p>
+          The line between two sections is a horizon tied to your scroll. Each point is ink above it and light below it, decided pixel by pixel, which is how the network can turn into the globe while night comes up behind it.
+        </p>
+
+        <h2>Sixteen side quests</h2>
         <p>
           Each room under <Link href="/side">side quests</Link> is its own small program with its own type and colours, loaded only when you open it. The particles sleep while one is open.
-          The strings, the drum machine and the record are synthesised in your browser. Small rules runs on WebGPU where the browser has it, and on the processor where it does not.
+          The strings, the drum machine, the band in One line and the record are synthesised in your browser. Small rules runs on WebGPU where the browser has it, and on the processor where it does not.
         </p>
 
         <h2>The coastline</h2>

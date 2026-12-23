@@ -57,7 +57,7 @@
 
 ## Side Quests & Links
 
-- **Side quests** (`/side`): eight finished rooms: a sympathetic string instrument (`/side/sympathetic`), a groovebox about microtiming (`/side/offbeat`), 1,741 days of Aegis data as a playable vinyl record (`/side/the-record`), a darkroom simulator (`/side/darkroom`), jiu-jitsu as a graph game (`/side/position`), a reward-hacking lab with live Q-learning (`/side/careful`), a particle-life simulation (`/side/small-rules`) and a library of every possible page (`/side/every-book`).
+- **Side quests** (`/side`): sixteen interactive rooms: One line (`/side/one-line`, music generator); Tells (`/side/tells`, fighting game); Sympathetic (`/side/sympathetic`, instrument); Loud letters (`/side/loud-letters`, type tool); Darkroom (`/side/darkroom`, photography); Bank run (`/side/bank-run`, strategy game); Small rules (`/side/small-rules`, simulation); Window seat (`/side/window-seat`, endless view); Offbeat (`/side/offbeat`, groovebox); Marbling (`/side/marbling`, print studio); Careful what you ask for (`/side/careful`, lab); Crease (`/side/crease`, paper folding); The record (`/side/the-record`, listening); Slingshot (`/side/slingshot`, physics game); Every book (`/side/every-book`, library); What time is it (`/side/what-time`, clocks).
 - **Playground** (also on `/side`): six interactive toys for music, jiu-jitsu (blue belt), photography, teaching, reading and interfaces; public reading room (https://priyanshum.notion.site/Priyanshu-Mishra-s-Reading-Room-e42e8da3e9cf4a4c83a5a6da99c96625); leads a 30-person AI safety cohort at Lens Academy.
 - **Writing**: `/writing`, `/writing/what-a-99-var-promises`, and an RSS feed at `/feed.xml`
 - **Now log**: `/now`

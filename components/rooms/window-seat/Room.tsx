@@ -125,12 +125,11 @@ export default function Room() {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     ride.current?.addHour(((e.clientX - drag.current.x) / (canvas.current!.clientWidth * 0.84)) * 12);
     drag.current.x = e.clientX;
-    setStatus((s) => ({ ...s }));
   };
   const sunKey = (e: KeyboardEvent) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.5 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.5 : e.key === 'PageUp' ? 3 : e.key === 'PageDown' ? -3 : 0;
     if (!d) return;
-    e.preventDefault(); ride.current?.addHour(d); setStatus((s) => ({ ...s, hour: (s.hour + d + 24) % 24 })); keep();
+    e.preventDefault(); ride.current?.addHour(d); keep();
   };
   const dragBlind = (e: PointerEvent<HTMLElement>) => {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;

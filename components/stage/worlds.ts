@@ -31,7 +31,7 @@ export function worldLook(world: World, palette: WorkPalette = 'apex', proj = -1
     case 'path': return { c: '#9DB8FF', c2: '#FFFFFF', alpha: 1, size: 13, add: true };
     case 'work': {
       const P = palette === 'apex' ? PROJECT_COLORS[proj] : undefined;
-      return { ...(P ? { c: P[0], c2: P[1] } : palette === 'apex' ? { c: '#8FA0D8', c2: '#FFD08A' } : WORK_PALETTES[palette]), alpha: P ? 0.62 : 0.8, size: P ? 11 : 12, add: true };
+      return { ...(P ? { c: P[0], c2: P[1] } : palette === 'apex' ? { c: '#8FA0D8', c2: '#FFD08A' } : WORK_PALETTES[palette]), alpha: P ? (proj === 1 ? 0.95 : 0.62) : 0.8, size: P ? (proj === 1 ? 17 : 11) : 12, add: true };
     }
     case 'side': { const T = TOY_LOOK[toy] ?? TOY_LOOK.waves!; return { c: T[0], c2: T[1], alpha: T[2] ? 0.75 : 0.9, size: T[2] ? 13 : 15, add: T[2] }; }
     default: { const H = HERO_LOOK[hero]; return { c: H?.[0] ?? '#0B0C10', c2: H?.[1] ?? '#D23A1C', alpha: 0.9, size: hero === 'network' ? 15 : 13, add: false }; }

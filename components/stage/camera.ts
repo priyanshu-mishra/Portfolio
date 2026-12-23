@@ -30,15 +30,15 @@ const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number
   waves: { rx: 0.95, ry: 0, sway: 0, spin: 0.05, k: 0.82 }, belt: { rx: 0.1, ry: 0, sway: 0.5 }, iris: { rx: -0.08, ry: 0.5, sway: 0.22, k: 0.86 }, table: { rx: 0.62, ry: 0, sway: 0, spin: 0.08, k: 0.74 },
   pages: { rx: 0.72, ry: 0.35, sway: 0.12, k: 0.76 }, frame: { rx: 0.08, ry: -0.5, sway: 0.16, k: 0.78 }, line: { rx: 0, ry: 0, sway: 0 },
   sand: { rx: 0.2, ry: -0.3, sway: 0.12, k: 1.12, x: 0.5 }, flock: { rx: 0.08, ry: 0, sway: 0.18, k: 0.92, x: 0.35 }, wave: { rx: 0.16, ry: -0.56, sway: 0.07, k: 0.82, x: 0.55 },
-  throw: { rx: 0.1, ry: -0.14, sway: 0.16, k: 1, x: 0.15 }, obscura: { rx: 0.24, ry: -1.02, sway: 0.18, k: 0.95, x: 0.3 }, plate: { rx: 0.98, ry: 0.5, sway: 0.1, k: 0.86, x: 0.35 }, layout: { rx: 0.1, ry: -0.42, sway: 0.12, k: 0.82, x: 0.35 },
+  throw: { rx: 0.1, ry: -0.14, sway: 0.16, k: 0.94, x: 0.32 }, obscura: { rx: 0.24, ry: -1.02, sway: 0.18, k: 0.82, x: 0.05 }, plate: { rx: 0.98, ry: 0.5, sway: 0.1, k: 0.86, x: 0.35 }, layout: { rx: 0.1, ry: -0.42, sway: 0.12, k: 0.82, x: 0.35 },
   signal: { rx: 0.2, ry: 0, sway: 0.1 }, vessel: { rx: 0.2, ry: -0.6, sway: 0.1 }, arena: { rx: 0.6, ry: 0.2, sway: 0.1 }, reader: { rx: 0, ry: 0, sway: 0.1 }, thread: { rx: 0.1, ry: 0, sway: 0.1 },
 };
 
 /** Work on the hub: each project's model has its own angle, height and size beside the copy. */
 const WORK_POSE = [
-  { rx: 0.12, ry: -0.9, y: 0.05, k: 0.86 }, { rx: 0.2, ry: -0.5, y: 0.1, k: 0.8 }, { rx: 0.2, ry: -0.7, y: 0, k: 0.86 },
+  { rx: 0.12, ry: -0.9, y: -0.1, k: 0.8 }, { rx: 0.3, ry: -0.5, y: -0.1, k: 0.68 }, { rx: 0.12, ry: -0.75, y: 0, k: 0.8 },
   { rx: 0.0, ry: 0.75, y: -0.28, k: 0.88 }, { rx: 0.0, ry: 0.9, y: -0.3, k: 0.74 }, { rx: -0.3, ry: 0.1, y: -0.3, k: 0.8 },
-  { rx: 0, ry: -0.5, y: 0.1, k: 0.86 },
+  { rx: 0, ry: -0.5, y: -0.15, k: 0.72 },
 ];
 /** Project rooms open on a full-screen scene; scrolling flies the camera from the first view to the second. */
 const ROOM_SHOT: { from: V3; at: V3; to: V3; at2: V3; fov: number }[] = [
@@ -167,7 +167,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
       + w2 * cine * (W ? W.ry + 0.35 + Math.sin(t * 0.22) * 0.12 : Math.sin(t * 0.12) * 0.09) + live.px * 0.16 * parallax;
     let rigX = wide ? rg0 + w1 * 0.32 : 0; // the globe keeps clear of the Path copy
     let rigY = wide ? (W ? lerp(rg1, W.y, w2) : rg1) : p > 3.5 ? -0.9 : 1.15;
-    if (wide && W) rigX += w2 * 0.95;
+    if (wide && W) rigX += w2 * 1.4;
     rigY -= w[4] * (wide ? 1.0 : 1.15) * (1 - room); // Contact: the line lies under the words
     if (wide) rigX += w3 * 0.62 + side * w0; // the playground's objects stay whole
     const R = room > 0 ? roomPose(live.roomShape, proj, t, ry, reduced, scroll, read) : null;

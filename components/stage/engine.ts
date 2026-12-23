@@ -19,6 +19,7 @@ import { createNetwork } from './network';
 import { createSky } from './sky';
 import { createHorizon } from './horizon';
 import { createLivingDrive } from './living-drive';
+import { createRibbon } from './ribbon';
 import { createWorkModels } from './work-models';
 import { createToys } from './toys';
 import { worldLook, type WorkPalette } from './worlds';
@@ -52,12 +53,12 @@ function buildScene(renderer: THREE.WebGLRenderer) {
   rig.add(body.points);
   const globe = createGlobe(rig, scene);
   const forms = createFormLoader(body);
-  const horizon = createHorizon(scene, uniforms), drive = createLivingDrive(body), sky = createSky(scene, uniforms), net = createNetwork(rig, uniforms);
+  const horizon = createHorizon(scene, uniforms), ribbon = createRibbon(scene, uniforms.uRes), drive = createLivingDrive(body), sky = createSky(scene, uniforms), net = createNetwork(rig, uniforms);
   const models = createWorkModels(rig);
   const toys = createToys(rig);
   const cam = createCameraRig(camera, rig);
-  const dispose = () => { forms.dispose(); horizon.dispose(); drive.dispose(); sky.dispose(); net.dispose(); body.dispose(); globe.dispose(); models.dispose(); toys.dispose(); };
-  return { scene, camera, rig, body, geo, material, uniforms, forms, horizon, drive, sky, net, globe, models, toys, cam, dispose };
+  const dispose = () => { forms.dispose(); horizon.dispose(); ribbon.dispose(); drive.dispose(); sky.dispose(); net.dispose(); body.dispose(); globe.dispose(); models.dispose(); toys.dispose(); };
+  return { scene, camera, rig, body, geo, material, uniforms, forms, horizon, ribbon, drive, sky, net, globe, models, toys, cam, dispose };
 }
 
 export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
@@ -315,6 +316,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     // which form each section holds
     S.forms.show(0, live.heroForm); S.forms.show(2, live.proj >= 0 ? WORK_FORMS[live.proj] : 'thread'); S.forms.show(3, live.sideForm); S.forms.show(4, 'line');
     S.drive.update(w[0] > 0.5 ? live.heroForm : live.proj >= 0 ? WORK_FORMS[live.proj] : 'thread', dt, t, reduced, S.camera, S.rig);
+    S.ribbon.update(live.mode === 'hub' && live.proj >= 0 && w[2] > 0.5, dt, reduced ? 9 : t, S.rig, U.uColor.value, dpr);
     const L = (U as Record<string, THREE.IUniform>).uLive?.value as THREE.Vector3 | undefined;
     if (L) { L.set(live.heroForm === 'network' ? 0.014 : 0, 0, L.z + ((live.sideForm === 'waves' ? 1 : 0) - L.z) * k); (U as Record<string, THREE.IUniform>).uBand.value = 0; }
 
@@ -342,7 +344,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
       pinFlag.style.opacity = '0';
     }
     S.models.update(w[2] * (1 - nameVis), real, t, reduced);
-    S.toys.update(w[3] * (1 - nameVis), real, t, reduced);
+    S.toys.update(clamp01((w[3] - 0.5) / 0.35) * (1 - nameVis), real, t, reduced);
     // while the overlay waits for the name to be sampled, draw nothing: the SVG name is the picture
     S.body.step(renderer, { dt, real, t, reduced, introRunning: introRunning(live.intro.phase), additive: W.add });
     if (live.intro.phase !== 'wait') renderer.render(S.scene, viewCam ?? S.camera);

@@ -5,8 +5,9 @@ Written 22 December 2026, updated 23 December, on branch `the-record`. For any c
 ## Where things stand
 
 - All work is local on `the-record`. Nothing is pushed. `main` is also ahead of GitHub. The repo is public, so commit nothing private.
-- The five sections and the six project rooms are rebuilt. `BUILD_LOG.md` has one entry per step: what changed, why, what was removed and how it was checked.
+- The five sections and the seven project rooms are rebuilt. `BUILD_LOG.md` has one entry per step: what changed, why, what was removed and how it was checked.
 - 23 December: a new opening, a network hero, a globe that answers the pointer, project previews, eight side-quest rooms and a blog (log entries 7 to 10). Direction: `docs/CREATIVE_DIRECTION.md`.
+- Later on 23 December: living forms, horizons between sections, Work on one dated thread, Better with Less, and nine new side-quest rooms in place of one (log entry 11). Spec: `docs/specs/2026-12-23-living-forms.md`.
 - The spec for the 22 December build is `docs/specs/2026-12-22-the-record.md`. Static prototypes are in `prototypes/the-record/`.
 
 ## What the owner asked for (22 December 2026, summarised)
@@ -40,7 +41,10 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 | Frame loop and opening timeline | `components/stage/engine.ts` |
 | Camera and object placement (`POSE`, `WORK_POSE`, `ROOM_SHOT`) | `components/stage/camera.ts` |
 | Particle colours per section, project and toy | `components/stage/worlds.ts` |
-| Particle shapes | `components/stage/forms.ts`, `form-data.ts` |
+| Particle shapes that hold still | `components/stage/forms.ts`, `form-data.ts` |
+| Particle shapes that move | seeds in `components/stage/living.ts`, motion in `sim/shaders/motion.ts` (one function per form), inputs in `living-drive.ts` |
+| The horizon between sections | `components/stage/horizon.ts` |
+| Work: pinned list and what opens when | `components/hub/Work.tsx`, `turn()` in `HubController.tsx`, the line in `ribbon.ts` |
 | The hero's graph | `content/network.ts` (data), `components/stage/network.ts` (drawing), `components/hub/NetworkMap.tsx` (links) |
 | Globe surface and how it answers the hand | `components/stage/globe-surface.ts`, `globe.ts` |
 | Side-quest rooms | `content/rooms.ts` (list), `components/rooms/<slug>/`, `components/side/Shelf.tsx` (the way in) |
@@ -49,7 +53,7 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 | Solid objects | `work-models.ts` (projects), `toys.ts` (playground), `city-model.ts` (cities) |
 | Project controls | `components/stage/WorkDeck.tsx` |
 | Playground controls and drum machine | `components/side/` |
-| Page colours | `app/globals.css`: `data-proj` and `data-toy` blocks |
+| Page colours | `app/globals.css`: `data-proj` and `data-toy` blocks. Every hub section also carries its own colours through `data-world` |
 | Copy | `content/`, project rooms in `content/projects/*.mdx` |
 
 ### Traps
@@ -58,7 +62,8 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 - **Stale CSS in development.** After a scripted edit to `globals.css`, append a newline to force a rebuild.
 - **Colour specificity.** Page colours double an attribute selector (`body[data-proj][data-proj="1"]`) to beat the section colours.
 - **Two copies of the project list.** `content/network.ts` repeats titles and threads because client code cannot import `lib/content`. `npm run check:network` fails if they drift.
-- **A new side quest** needs a row in `content/rooms.ts`, a loader in `RoomShell.tsx`, a drawing in `Shelf.tsx` and a cut title font in `public/fonts/spines/`.
+- **A new side quest** needs a row in `content/rooms.ts`, a loader in `RoomShell.tsx`, a drawing in `components/side/spines/`, an entry in `Shelf.tsx`, a check in `check.mts` and a cut title font in `public/fonts/spines/`.
+- **A new project** has an index (`terrainIndex`) that must exist in `WORK_FORMS` (engine), `ON_THREAD` (living-drive), `WORK_POSE` and `ROOM_SHOT` (camera), `PROJECT_COLORS` (worlds), `NAMES` (WorkDeck), `make` (work-models), the size of `uProj` and the `data-proj` colours. A missing `ROOM_SHOT` throws every frame.
 - **One dev server per folder.** Stop it before `npm run build`.
 
 ## Drafts
@@ -88,8 +93,8 @@ Not tested so far: real phones, Safari, Firefox and screen readers.
 ## Waiting on the owner
 
 - Edit or replace the drafts, and answer the `OWNER` comments in the three researched posts.
-- Look over the moves in Position (`components/rooms/position/graph.ts`). They were written from general knowledge, not checked by someone who trains.
-- Listen to Sympathetic, Offbeat and The record. Levels were measured, but nobody has heard them.
+- Better with Less: say which parts were yours (the `OWNER` comment in the MDX) and whether the three teammates are happy to be named.
+- Listen to every room that makes sound. Levels were measured, but nobody has heard them.
 - `public/cv.pdf`. The CV link appears on its own once the file exists.
 - One or more tracks in `public/audio/`, and photographs in `public/photos/`. The contact sheet appears on its own; a track still needs a player.
 - The "what next" sentence.

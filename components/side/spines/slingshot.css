@@ -1,0 +1,5 @@
+.slingshot-arm { transform-origin: 280px 300px; }
+.shelf li:is(:hover, :focus-within) .slingshot-arm { animation: slingshot-orbit 7s linear infinite; }
+@keyframes slingshot-orbit { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="full"]) .shelf li .slingshot-arm { animation: none; } }
+html[data-motion="reduce"] .shelf li .slingshot-arm { animation: none; }

@@ -116,6 +116,7 @@ export function makeEngine(host: HTMLElement, well: HTMLElement, slot: (i: numbe
     if (cx < bath.x || cy < bath.y || cx > bath.x + bath.w || cy > bath.y + bath.h || skim >= 0) return;
     if (attract || queue.length) { stopShow(); say = 'Your turn. The ink stays where it is.'; }
     finishHeld();
+    say = HINTS[tool];
     const [x, y] = bathPoint(cx, cy);
     held = { id, i: -1, kind: tool, sx: x, sy: y, x, y, t0: clock, v: 0, vel: 0, goal: 0, up: false, made: false, angle: 0, locked: false, turn: 0, last: 0, swings: [], side: 0 };
     if (tool === 'drop') {
@@ -281,7 +282,7 @@ export function makeEngine(host: HTMLElement, well: HTMLElement, slot: (i: numbe
   const release = () => {
     const L = lifting!;
     const dx = L.cx - L.tx, dy = L.cy - L.ty, d = Math.hypot(dx, dy);
-    const far = d > 0.3 * whole(L, dx / Math.max(d, 1e-4), dy / Math.max(d, 1e-4));
+    const far = d > 0.18 * whole(L, dx / Math.max(d, 1e-4), dy / Math.max(d, 1e-4));
     pull(L, far);
     if (!far) tell('A little further, then let go.');
   };
@@ -345,7 +346,7 @@ export function makeEngine(host: HTMLElement, well: HTMLElement, slot: (i: numbe
       let dx = L.cx - L.qx, dy = L.cy - L.qy, d = Math.hypot(dx, dy);
       if (d < 1e-4) { const l = Math.hypot(L.cx, L.cy); dx = L.cx / l; dy = L.cy / l; d = 0; } else { dx /= d; dy /= d; }
       ux = dx; uy = dy;
-      R = Math.min(0.075, d / 4) + 0.001;
+      R = Math.min(0.12, d / 4.5) + 0.001;
       const d0 = (d + Math.PI * R) / 2;
       fx = L.cx - ux * d0; fy = L.cy - uy * d0;
     }

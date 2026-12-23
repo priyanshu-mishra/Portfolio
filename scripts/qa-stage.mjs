@@ -385,7 +385,8 @@ async function checkTerrain({ browser, mode, check, info, data }) {
   const diffs = {};
   for (const k of [...n].sort((a, b) => a - b)) {
     const sel = `.row[data-proj="${k}"]`;
-    await page.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center', behavior: 'instant' }), sel);
+    // Work is pinned: rest on the heading, where no project is open yet
+    await page.evaluate(() => window.scrollTo({ top: document.querySelector('.work-track').getBoundingClientRect().top + window.scrollY + 20, behavior: 'instant' }));
     await page.mouse.move(4, 4);
     await sleep(500);
     await page.waitForFunction(() => window.__stage.live.proj === -1, null, { timeout: 3000, polling: 50 }).catch(() => {});

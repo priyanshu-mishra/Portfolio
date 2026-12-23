@@ -164,13 +164,13 @@ vec4 layout_(vec4 q, float r) {
 vec4 signal_(vec4 q, float r) {
   const float R = 56.;
   float row = floor(q.y * R), f = q.y * R - row, s = uT * 1.5, slot = mod(row + s, R), id = row - floor((row + s) / R) * R;
-  float z = (slot / R - .5) * 4.4 , x = q.x, k = mod(id, 28.); k = k < 0. ? k + 28. : k;
-  float amp = mod(id, 2.) < 1. ? uReads[int(mod(floor(id * .5), 28.))] : 0., x0 = (h1(floor(id) * 3.7) - .5) * 3.6, w = .055 + .05 * h1(id * 9.1);
+  float z = (slot / R - .5) * 4.4, k = mod(id, 28.); k = k < 0. ? k + 28. : k;
+  float amp = uReads[int(k)], x0 = (h1(floor(id) * 3.7) - .5) * 3.6, w = .06 + .05 * h1(id * 9.1), x = q.z > 0. ? x0 + q.x * .42 * w : q.x;
   float spike = amp * exp(-pow((x - x0) / w, 2.)), hum = .045 * sin(x * 9. + id * 2.1) * sin(x * 3.1 - id) + .022 * sin(x * 31. + id * 5.) + .012 * (h1(floor(x * 60.) + id * 7.) - .5);
   float body = .15 * sin(x * 1.25 + z * .9 + uT * .5) + .10 * sin(z * 1.7 - x * .6 - uT * .8);
-  float up = step(uAlarm, amp), lit = up * smoothstep(.12, .3, spike), y = -.72 + body + hum * (1. - .5 * lit) + spike * 1.45;
+  float up = step(uAlarm, amp), lit = up * smoothstep(.12, .3, spike), y = -.72 + body + hum * (1. - .5 * lit) + spike * 1.45 * (q.z > 0. ? q.z : 1.);
   float edge = smoothstep(0., .08, slot / R) * (1. - smoothstep(.93, 1., slot / R)) * (1. - smoothstep(1.9, 2.6, abs(x)));
-  return vec4(x, y, z, edge < .98 ? edge - 1. : lit > .01 ? lit : -.16 + .3 * max(0., spike) - .3 * step(.5, mod(id, 2.)));
+  return vec4(x, y, z, edge < .98 ? edge - 1. : lit > .01 ? lit : -.16 + .3 * max(0., spike) - .22 * step(.5, mod(id, 2.)));
 }
 
 /** Aegis: risk: 1,741 days along a vessel. Its wall is the loss the model allowed for; thorns are the losses that went through. */
@@ -180,9 +180,9 @@ vec4 vessel(vec4 q, float r) {
   float v = mix(b0, a0, uRow.z), sweep = fract(uT * .055), x = (q.x - .5) * 5.4, head = exp(-pow((q.x - sweep) * 46., 2.));
   #define RAD(V) (.13 + 1.55 * (1. - exp(-(V) * .00115)))
   float wall = RAD(-v), loss = RAD(max(0., -ret)), an = q.y * 2. * PI + uT * .12, R, tone;
-  if (q.w < .5) { R = wall * (1. + .10 * head + .012 * sin(q.x * 90. - uT * 3.)); tone = -.42 + .95 * head + .22 * smoothstep(.45, 1.1, wall); }
+  if (q.w < .5) { R = wall * (1. + .10 * head + .012 * sin(q.x * 90. - uT * 3.)); tone = -.24 + .95 * head + .2 * smoothstep(.45, 1.1, wall); }
   else {
-    an = h1(day * 1.7) * 2. * PI + uT * .12 + (q.y - .5) * .09;
+    an = h1(day * 1.7) * 2. * PI + uT * .12 + (q.y - .5) * .05;
     if (ret < v) { R = mix(wall * .96, loss + .34, q.z); an += (q.y - .5) * .12 * (1. - q.z); tone = 1.; } else { R = q.z * loss * .82; tone = -.55; }
   }
   return vec4(x, cos(an) * R, sin(an) * R, tone);
@@ -197,12 +197,12 @@ vec4 arena(vec4 q, float r) {
   float side = q.w > .5 ? 1. : -1., age = q.x, tier = floor(age * 34.) / 34., tk = uHead * 299. - tier * 96.;
   float lv = min(7., floor(q.y * 8.)), an = (q.y * .94 + .03) * PI, R = .34 + (tier + fract(age * 34.) * .8 / 34.) * 2.15;
   int t = int(clamp(tk, 0., 299.)); vec2 S = texelFetch(uBook, ivec2(t, 1 + int(lv) + (side > 0. ? 8 : 0)), 0).rg;
-  float up = tk < 0. ? 0. : S.r, y = -1. + tier * tier * .95 + up * .026, floor_ = -1. + tier * tier * .95;
+  float up = tk < 0. ? 0. : S.r, y = -1. + tier * tier * .7 + up * .024, floor_ = -1. + tier * tier * .7;
   y = mix(floor_, y, q.z) + uJolt * .14 * exp(-pow((tier - (1. - uJolt)) * 7., 2.)) + .012 * sin(tier * 20. - uT * 3.);
   float shock = exp(-pow((tk - 151.) * .16, 2.));
   y += shock * .12;
   float tone = side > 0. ? .97 : .03, dim = q.z < .98 ? -.62 : 0.;
-  return vec4(side * sin(an) * R, y, cos(an) * R, tk < 0. ? -.9 : dim < 0. ? (side > 0. ? .97 : -.6) : tone);
+  return vec4(side * sin(an) * R, y, cos(an) * R, tk < 0. ? -.9 : dim < 0. ? (side > 0. ? .97 : -.2) : tone);
 }
 
 /** Better with Less: a garbled receipt goes in, a name comes out. The wire cube is the large model at the same scale as the small solid one. */
@@ -232,11 +232,9 @@ vec4 thread_(vec4 q, float r) {
 
 /** The same strand of light runs through every project, a knot for each at its date. It keeps still while the scenes change; scrolling draws it along. */
 vec4 strand(float r) {
-  float h = h1(r * 977.3), g = h1(r * 331.7), a = h1(r * 61.3) * 6.28318, x = (h - .5) * 11., d = .012 + .05 * pow(g, 6.), tone;
-  if (g < .34) { float i = floor(h * 7.), here = exp(-pow((i - uStrand.y) * 1.6, 2.)); x = (i - uStrand.y) * 1.75 + cos(a) * (.035 + .06 * here); d = (.035 + .06 * here) * sin(a); tone = .1 + .9 * here;
-    return vec4(uUnrig * vec3(x, uStrand.z + .13 * sin(x * .9 + uT * .25) + d, .25 * cos(x * .7 - uT * .2)), tone); }
-  tone = -.25 + 1.2 * exp(-pow((fract(h * 2. - uT * .06) - .5) * 13., 2.));
-  return vec4(uUnrig * vec3(x, uStrand.z + .13 * sin(x * .9 + uT * .25) + cos(a) * d, .25 * cos(x * .7 - uT * .2) + sin(a) * d), tone);
+  float h = h1(r * 977.3), a = h1(r * 61.3) * 6.28318, x, d, tone;
+  float i = floor(h * 7.), here = exp(-pow((i - uStrand.y) * 1.6, 2.)); x = (i - uStrand.y) * 1.75 + cos(a) * (.05 + .06 * here); d = (.05 + .06 * here) * sin(a); tone = .1 + .9 * here;
+  return vec4(uUnrig * vec3(x, uStrand.z + .13 * sin(x * .9 + uT * .25) + d, .25 * cos(x * .7 - uT * .2)), tone);
 }
 
 vec4 move(float id, vec4 q, float r) {

@@ -237,7 +237,7 @@ export class Scene {
       c.globalAlpha = v.title; c.fillStyle = '#FFF1DC'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       const size = Math.min(W * (portrait ? 0.52 : 0.4), H * 0.62);
       c.font = `400 ${size}px ${v.display}`;
-      c.fillText('Tells', W / 2 - this.cam * 0.06, gy - size * (portrait ? 0.74 : 0.1));
+      c.fillText('Tells', W / 2 - this.cam * 0.06, gy - size * (portrait ? 0.68 : 0.1));
       c.globalAlpha = 1;
     }
     for (const r of RIDGES) {

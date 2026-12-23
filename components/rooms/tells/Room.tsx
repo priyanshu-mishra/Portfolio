@@ -126,7 +126,7 @@ function createGame(canvas: HTMLCanvasElement, hud: HTMLElement, ui: { mode: (m:
     }
     view.act = guess.act; view.sure += (guess.sure - view.sure) * 0.1;
     view.fighting = mode !== 'attract';
-    view.round = mode === 'attract' ? 0 : 2; //NIGHT
+    view.round = mode === 'attract' ? 0 : round;
     view.title += ((mode === 'attract' ? 1 : 0) - view.title) * (view.reduced ? 1 : 0.07);
     view.shadowOn = mode === 'fight' && !mirror;
     view.keys = !touch && mode === 'fight' ? used : null;
@@ -218,7 +218,7 @@ export default function Room() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); if (!e.repeat) { setSheet(false); setPaused((p) => !p); } return; }
       const onControl = e.target instanceof Element && e.target.closest('button, a, input, summary');
-      if (e.code === 'Tab' || e.code === 'Enter' || e.key === 'Shift' || (onControl && e.code === 'Space')) return;
+      if (e.code === 'Tab' || e.key === 'Shift' || (onControl && (e.code === 'Space' || e.code === 'Enter'))) return;
       const k = KEYS[e.code];
       if (k) { e.preventDefault(); if (!e.repeat) g.down(k); } else g.take();
     };

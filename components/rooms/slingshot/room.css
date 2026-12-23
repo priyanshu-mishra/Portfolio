@@ -1,0 +1,53 @@
+[data-slug="slingshot"] { --nav-ink: #F4EBFF; color: #F4EBFF; background: #2B1055; }
+[data-slug="slingshot"] .sl { position: relative; height: 100dvh; min-height: 520px; overflow: hidden; }
+[data-slug="slingshot"] canvas:not([role]) { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; display: block; -webkit-user-select: none; user-select: none; }
+[data-slug="slingshot"] canvas:focus-visible { outline: 2px solid #FFCF5C; outline-offset: -4px; }
+[data-slug="slingshot"] .sl-head { position: absolute; top: 58px; left: clamp(16px, 2.4vw, 32px); max-width: min(330px, calc(100% - 32px)); pointer-events: none; text-shadow: 0 0 6px #2B1055, 0 0 12px #2B1055; }
+[data-slug="slingshot"] .sl-head h2 { margin: 0 0 8px; font-size: clamp(25px, 2.7vw, 40px); line-height: 1.08; font-weight: 700; letter-spacing: -0.015em; }
+[data-slug="slingshot"] .sl-head p { margin: 0; font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+[data-slug="slingshot"] .sl-head .sl-best { margin-top: 8px; font-size: 14px; color: #FFCF5C; }
+[data-slug="slingshot"] .sl-read { position: absolute; right: clamp(16px, 2.4vw, 32px); top: 58px; margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; color: #FFCF5C; pointer-events: none; text-align: right; }
+[data-slug="slingshot"] .sl-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 10px max(12px, env(safe-area-inset-bottom)); pointer-events: none; }
+[data-slug="slingshot"] .sl-foot > * { pointer-events: auto; }
+[data-slug="slingshot"] .sl-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; }
+[data-slug="slingshot"] button { font: inherit; font-size: 15px; min-height: 44px; min-width: 44px; cursor: pointer; border: 0; background: none; color: #F4EBFF; padding: 0 12px; touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: transform .14s cubic-bezier(.23,1,.32,1), color .16s, background-color .16s; }
+[data-slug="slingshot"] button:active:not(:disabled) { transform: scale(.96); }
+[data-slug="slingshot"] button:focus-visible { outline: 2px solid #FFCF5C; outline-offset: 2px; }
+[data-slug="slingshot"] .sl-tools button { text-decoration: underline; text-decoration-color: #FFCF5C; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+[data-slug="slingshot"] button:disabled { opacity: .42; cursor: default; text-decoration-color: transparent; }
+[data-slug="slingshot"] .sl-charts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; max-width: 100%; }
+[data-slug="slingshot"] .sl-charts button { width: 44px; padding: 0; border-radius: 50%; font-size: 13px; font-weight: 500; border: 1px solid #FFCF5C80; background: #2B1055; }
+[data-slug="slingshot"] .sl-charts button.done { background: #FFCF5C; color: #2B1055; border-color: #FFCF5C; }
+[data-slug="slingshot"] .sl-charts button[aria-current] { outline: 2px solid #F4EBFF; outline-offset: -5px; border-color: #FFCF5C; }
+[data-slug="slingshot"] .sl-charts .sl-own { width: auto; border-radius: 22px; padding: 0 16px; margin-left: 8px; font-family: var(--room-font); font-size: 15px; }
+[data-slug="slingshot"] .sl-charts .sl-own[aria-pressed="true"] { background: #F4EBFF; color: #2B1055; }
+[data-slug="slingshot"] .sl-how { position: absolute; top: auto; height: auto; min-height: 0; margin: 0; right: 12px; bottom: 130px; width: min(420px, calc(100% - 24px)); max-height: calc(100% - 200px); overflow: auto; background: #F4EBFF; color: #2B1055; padding: 18px 20px 8px; box-shadow: 8px 8px 0 #FF5470; font-size: 15px; line-height: 1.55; }
+[data-slug="slingshot"] .sl-how p { margin: 0 0 12px; }
+[data-slug="slingshot"] .sl-how button, [data-slug="slingshot"] .sl-keep button { color: #2B1055; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #FF5470; text-decoration-thickness: 2px; }
+
+/* the pull of the print: a squeegee runs down and leaves the sheet behind it */
+[data-slug="slingshot"] .sl-print { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 56px 12px 16px; background: #1A0838E6; animation: sl-dim .3s ease both; }
+[data-slug="slingshot"] .sl-sheet { position: relative; min-height: 0; flex: 0 1 auto; height: min(calc(100dvh - 150px), calc((100vw - 24px) * 1.25)); aspect-ratio: 4 / 5; animation: sl-pull 1.25s cubic-bezier(.77,0,.175,1) .1s both; box-shadow: 14px 14px 0 #FF547066; }
+[data-slug="slingshot"] .sl-sheet canvas { width: 100%; height: 100%; display: block; }
+[data-slug="slingshot"] .sl-sheet::after { content: ''; position: absolute; left: -18px; right: -18px; height: 14px; border-radius: 3px; background: #FFCF5C; top: 0; animation: sl-squeegee 1.25s cubic-bezier(.77,0,.175,1) .1s both; }
+[data-slug="slingshot"] .sl-keep { display: flex; flex-wrap: wrap; justify-content: center; background: #F4EBFF; padding: 0 8px; animation: sl-dim .3s ease 1.2s both; }
+@keyframes sl-dim { from { opacity: 0; } }
+@keyframes sl-pull { from { clip-path: inset(-24px -24px 100% -24px); } to { clip-path: inset(-24px -24px -24px -24px); } }
+@keyframes sl-squeegee { 0% { top: 0; opacity: 1; } 92% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+@media (max-width: 700px) {
+  [data-slug="slingshot"] .sl-head h2 { margin-bottom: 4px; }
+  [data-slug="slingshot"] .sl-head { top: 50px; }
+  [data-slug="slingshot"] .sl-head p { font-size: 14px; }
+  [data-slug="slingshot"] .sl-head .sl-best { margin-top: 2px; }
+  [data-slug="slingshot"] .sl-read { top: 142px; left: 16px; right: 16px; text-align: center; }
+  [data-slug="slingshot"] .sl-tools { gap: 0; }
+  [data-slug="slingshot"] .sl-tools button { font-size: 13px; padding: 0 6px; }
+  [data-slug="slingshot"] .sl-how { bottom: 160px; max-height: calc(100% - 220px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) [data-slug="slingshot"] :is(.sl-print, .sl-sheet, .sl-sheet::after, .sl-keep) { animation: none; }
+  html:not([data-motion="full"]) [data-slug="slingshot"] .sl-sheet::after { display: none; }
+}
+html[data-motion="reduce"] [data-slug="slingshot"] :is(.sl-print, .sl-sheet, .sl-keep) { animation: none; }
+html[data-motion="reduce"] [data-slug="slingshot"] .sl-sheet::after { display: none; }
