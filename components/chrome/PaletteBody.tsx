@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Command } from 'cmdk';
 import { PLACES } from '@/content/path';
+import { ROOMS } from '@/content/rooms';
 import { SIDE_ROOMS } from '@/content/side';
 import { hasCv, site } from '@/content/site';
 import { live } from '@/components/stage/bridge';
@@ -96,10 +97,17 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
                 ))}
               </Command.Group>
             )}
-            <Command.Group heading="Side rooms">
+            <Command.Group heading="Side quests">
+              {ROOMS.map((r) => (
+                <Command.Item key={r.slug} value={`${r.title} ${r.kind} ${r.line} side quest room`} onSelect={() => goHref(`/side/${r.slug}`)}>
+                  <span>{r.title}</span><span className="mono">{r.kind.toLowerCase()}</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+            <Command.Group heading="Toys and pages">
               {SIDE_ROOMS.map((r) => (
                 <Command.Item key={r.id} value={`${r.title} side room`} onSelect={() => goHref(`/side#${r.id}`)}>
-                  <span>{r.title}</span><span className="mono">side</span>
+                  <span>{r.title}</span><span className="mono">toy</span>
                 </Command.Item>
               ))}
               <Command.Item value="now lab notebook log dated versions" onSelect={() => goHref('/now')}>

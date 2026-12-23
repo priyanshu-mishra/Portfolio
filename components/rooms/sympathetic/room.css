@@ -1,0 +1,44 @@
+[data-slug='sympathetic'] { --nav-ink: #F3DFC1; overflow: hidden; }
+[data-slug='sympathetic'] .room-nav, body[data-room='sympathetic'] .room-nav { font-size: 18px; font-weight: 500; text-shadow: 0 1px 6px #1A0D0A; }
+[data-slug='sympathetic'] .sym { position: relative; height: 100svh; min-height: 560px; font: 500 17px/1.35 var(--room-font, serif); user-select: none; -webkit-user-select: none; }
+[data-slug='sympathetic'] canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+[data-slug='sympathetic'] canvas:active { cursor: grabbing; }
+[data-slug='sympathetic'] button { font: inherit; color: #F3DFC1; background: none; border: 0; cursor: pointer; min-height: 44px; }
+[data-slug='sympathetic'] :focus-visible { outline: 2px solid #F3DFC1; outline-offset: 2px; }
+
+[data-slug='sympathetic'] .sym-note { position: absolute; translate: -50% -50%; width: 44px; height: 44px; border-radius: 50%; padding: 0; font-style: italic; font-size: 17px; background: radial-gradient(circle, #1A0D0AE6 0 46%, #1A0D0A00 70%); transition: transform .12s ease-out; }
+[data-slug='sympathetic'] .sym-note:active { transform: scale(.94); }
+
+[data-slug='sympathetic'] .sym-rail { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 0 clamp(16px, 2.4vw, 32px); background: linear-gradient(#1A0D0A00, #140907 30%); pointer-events: none; }
+[data-slug='sympathetic'] .sym-rail :is(button, label, input) { pointer-events: auto; }
+[data-slug='sympathetic'] p { margin: 0; }
+[data-slug='sympathetic'] .sym-hint { font-size: 19px; }
+[data-slug='sympathetic'] .sym-reading { margin-top: 6px; color: #d9b98c; font-style: italic; }
+[data-slug='sympathetic'] .sym-reading b { color: #EBA447; font-style: normal; font-weight: 600; font-variant-numeric: lining-nums; }
+[data-slug='sympathetic'] .sym-tunings { display: flex; gap: 4px; border: 0; margin: 0; padding: 0; min-width: 0; }
+/* each tuning is an engraved bone label; the chosen one is inked in */
+[data-slug='sympathetic'] .sym-tunings button { width: 124px; padding: 8px 8px 9px; border: 1px solid #F3DFC140; border-radius: 2px; font-size: 20px; line-height: 1.1; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; transition: background-color .18s, color .18s, transform .12s ease-out; }
+[data-slug='sympathetic'] .sym-tunings small { font-size: 13.5px; font-style: italic; line-height: 1.15; margin-top: 3px; color: #d9b98c; text-wrap: balance; }
+[data-slug='sympathetic'] .sym-tunings button[aria-pressed='true'] { background: #F3DFC1; color: #1A0D0A; border-color: #F3DFC1; }
+[data-slug='sympathetic'] .sym-tunings button[aria-pressed='true'] small { color: #4a2a1a; }
+[data-slug='sympathetic'] button:active { transform: scale(.97); }
+[data-slug='sympathetic'] .sym-tools { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; column-gap: 20px; }
+[data-slug='sympathetic'] label { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: flex-end; }
+[data-slug='sympathetic'] input[type='range'] { appearance: none; -webkit-appearance: none; width: 180px; height: 44px; background: linear-gradient(#D9902F, #D9902F) center / 100% 2px no-repeat; margin: 0; }
+[data-slug='sympathetic'] input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe7b0, #d9902f 45%, #6b3f0c); box-shadow: 2px 3px 5px #000a; cursor: ew-resize; }
+[data-slug='sympathetic'] input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #d9902f; }
+[data-slug='sympathetic'] .sym-tools button { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #D9902F; padding: 0; }
+
+[data-slug='sympathetic'] .sym-help { position: absolute; right: clamp(16px, 2.4vw, 32px); bottom: 158px; width: min(430px, calc(100% - 32px)); background: #F3DFC1; color: #1A0D0A; padding: 20px 22px 8px; border-radius: 2px; box-shadow: 0 18px 50px #000b; font-size: 18px; line-height: 1.45; }
+[data-slug='sympathetic'] .sym-help button { color: #1A0D0A; text-decoration: underline; padding: 0; }
+
+@media (max-width: 1100px) {
+  [data-slug='sympathetic'] .sym-rail { grid-template-columns: 1fr; gap: 4px; justify-items: center; align-content: end; padding-bottom: max(8px, env(safe-area-inset-bottom)); text-align: center; height: 250px; }
+  [data-slug='sympathetic'] .sym-hint { font-size: 17px; }
+  [data-slug='sympathetic'] .sym-tools { justify-self: center; justify-content: center; }
+  [data-slug='sympathetic'] label { justify-content: center; }
+  [data-slug='sympathetic'] .sym-tunings { width: 100%; max-width: 520px; }
+  [data-slug='sympathetic'] .sym-tunings button { flex: 1; width: auto; min-width: 0; font-size: 18px; padding-inline: 2px; }
+  [data-slug='sympathetic'] .sym-tunings small { display: none; }
+  [data-slug='sympathetic'] .sym-help { bottom: 110px; right: 16px; }
+}

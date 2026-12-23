@@ -1,0 +1,35 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useEffect, type ComponentType } from 'react';
+import { ROOMS, type RoomSlug } from '@/content/rooms';
+import { live } from '@/components/stage/bridge';
+import './shell.css';
+
+/** Each room is its own chunk and runs only in the browser; the page around it is static. */
+const LOAD: Record<RoomSlug, ComponentType> = {
+  sympathetic: dynamic(() => import('./sympathetic/Room'), { ssr: false }),
+  offbeat: dynamic(() => import('./offbeat/Room'), { ssr: false }),
+  'the-record': dynamic(() => import('./the-record/Room'), { ssr: false }),
+  darkroom: dynamic(() => import('./darkroom/Room'), { ssr: false }),
+  position: dynamic(() => import('./position/Room'), { ssr: false }),
+  careful: dynamic(() => import('./careful/Room'), { ssr: false }),
+  'small-rules': dynamic(() => import('./small-rules/Room'), { ssr: false }),
+  'every-book': dynamic(() => import('./every-book/Room'), { ssr: false }),
+};
+
+/** The thin frame every room shares: a way back, a way on, and the site's own stage put to sleep. */
+export function RoomShell({ slug }: { slug: RoomSlug }) {
+  const i = ROOMS.findIndex((r) => r.slug === slug), next = ROOMS[(i + 1) % ROOMS.length], Room = LOAD[slug];
+  useEffect(() => {
+    document.body.dataset.room = slug; live.hold = true;
+    return () => { delete document.body.dataset.room; live.hold = false; };
+  }, [slug]);
+  return (
+    <>
+      <nav className="room-nav" aria-label="Side quests"><Link href="/side">Side quests</Link><Link href={`/side/${next.slug}`}>Next: {next.title}</Link></nav>
+      <Room />
+    </>
+  );
+}

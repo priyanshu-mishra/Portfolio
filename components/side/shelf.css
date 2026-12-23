@@ -1,0 +1,55 @@
+/* Title faces hold only the letters of their own title: 1 to 4 KB each (all SIL OFL). */
+@font-face { font-family: 'spine-sympathetic'; src: url('/fonts/spines/sympathetic.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-offbeat'; src: url('/fonts/spines/offbeat.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-the-record'; src: url('/fonts/spines/the-record.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-darkroom'; src: url('/fonts/spines/darkroom.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-position'; src: url('/fonts/spines/position.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-careful'; src: url('/fonts/spines/careful.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-small-rules'; src: url('/fonts/spines/small-rules.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-every-book'; src: url('/fonts/spines/every-book.woff2') format('woff2'); font-display: swap; }
+[data-spine='sympathetic'] b { font-family: 'spine-sympathetic', var(--sans); }
+[data-spine='offbeat'] b { font-family: 'spine-offbeat', var(--sans); }
+[data-spine='the-record'] b { font-family: 'spine-the-record', var(--sans); }
+[data-spine='darkroom'] b { font-family: 'spine-darkroom', var(--sans); }
+[data-spine='position'] b { font-family: 'spine-position', var(--sans); }
+[data-spine='careful'] b { font-family: 'spine-careful', var(--sans); }
+[data-spine='small-rules'] b { font-family: 'spine-small-rules', var(--sans); }
+[data-spine='every-book'] b { font-family: 'spine-every-book', var(--sans); }
+
+.shelf { list-style: none; margin: 0; padding: 0; display: flex; height: min(82vh, 760px); position: relative; z-index: 3; }
+/* half the page's elements are in these drawings: skip them until they are near the screen */
+.shelf li { content-visibility: auto; flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; transition: flex-grow .7s cubic-bezier(.22, 1, .36, 1); }
+.shelf li:is(:hover, :focus-within) { flex-grow: 3.6; }
+.shelf a { position: absolute; inset: 0; color: inherit; text-decoration: none; outline-offset: -6px; }
+.shelf svg { position: absolute; top: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 560 / 700; transform: translateX(-50%); }
+.spine-text { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; gap: 18px; padding: 40px 20px 22px; }
+.spine-text b { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: normal; font-size: clamp(36px, 3.5vw, 56px); line-height: 1; margin: 0; }
+.spine-text > span { width: 24ch; flex: none; font-size: 18px; line-height: 1.35; opacity: 0; transition: opacity .2s; }
+.shelf li:is(:hover, :focus-within) .spine-text > span { opacity: 1; transition: opacity .4s .22s; }
+[data-spine='sympathetic'] b { font-size: clamp(44px, 4.2vw, 66px); } [data-spine='every-book'] b { font-size: clamp(42px, 4vw, 64px); } [data-spine='the-record'] b { font-size: clamp(54px, 5.4vw, 86px); }
+[data-spine='small-rules'] b, [data-spine='darkroom'] b { font-size: clamp(36px, 3.6vw, 56px); letter-spacing: -.02em; } [data-spine='careful'] b { font-size: clamp(28px, 2.35vw, 37px); }
+
+/* the drawings: still, until the spine is opened */
+.shelf svg * { animation-play-state: paused; } .shelf li:is(:hover, :focus-within) svg * { animation-play-state: running; }
+.string { animation: sp-string .2s ease-in-out infinite alternate; } @keyframes sp-string { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+.pad { animation: sp-pad .7s steps(1) infinite; } @keyframes sp-pad { 0% { opacity: .78; } 30%, 100% { opacity: 0; } }
+.disc { transform-origin: 280px 330px; animation: sp-turn 5.4s linear infinite; } @keyframes sp-turn { to { transform: rotate(360deg); } }
+.cell { animation: sp-turn 8s linear infinite; }
+.print { transform-origin: 280px 140px; animation: sp-swing 2.8s ease-in-out infinite alternate; } @keyframes sp-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.dev { opacity: .22; transition: opacity 1.8s ease; } .shelf li:is(:hover, :focus-within) .dev { opacity: 1; }
+.move { animation: sp-move 4.2s cubic-bezier(.65, 0, .35, 1) infinite; } @keyframes sp-move { 0%, 8% { transform: none; } 24%, 32% { transform: translate(20px, 140px); } 48%, 56% { transform: translate(70px, 290px); } 72%, 82% { transform: translate(-10px, 420px); } 100% { transform: none; } }
+.hop { transform-origin: 280px 408px; animation: sp-hop .9s cubic-bezier(.3, 0, .5, 1) infinite; } @keyframes sp-hop { 0%, 100% { transform: scale(1.05, .94); } 40% { transform: translateY(-44px) scale(.97, 1.04); } }
+.eye { transition: transform .35s .1s; } .shelf li:is(:hover, :focus-within) .eye { transform: translate(9px, 7px); }
+.floor { transform-origin: 280px 330px; transition: transform 2.4s cubic-bezier(.22, 1, .36, 1); } .shelf li:is(:hover, :focus-within) .floor { transform: scale(1.5) rotate(9deg); }
+#side { padding-left: 0; padding-right: 0; padding-bottom: 0; } #side > .col { margin-right: clamp(20px, 4vw, 56px); } #side > .shelf-lead { padding-top: 16vh; padding-bottom: 7vh; }
+main.room .shelf { margin-inline: calc(-1 * clamp(20px, 4vw, 56px)); }
+
+@media (max-width: 860px), (hover: none) {
+  .shelf { flex-direction: column; height: auto; } .shelf li { flex: none; height: 156px; }
+  .shelf svg { left: auto; right: -40px; top: 50%; height: 330px; transform: translate(24px, -50%); }
+  [data-spine='careful'] svg { top: 92%; } [data-spine='the-record'] svg { top: 84%; }
+  .spine-text { inset: 0; padding: 18px 20px; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 6px; background: linear-gradient(to right, var(--spine) 44%, transparent 74%) !important; }
+  .spine-text b { writing-mode: horizontal-tb; transform: none; font-size: 34px !important; line-height: .95; } [data-spine='careful'] b { white-space: normal; width: 9ch; font-size: 28px !important; } [data-spine='the-record'] b { font-size: 48px !important; } [data-spine='small-rules'] b, [data-spine='darkroom'] b { font-size: 26px !important; } .spine-text > span { opacity: 1; font-size: 16px; width: min(24ch, 54vw); }
+  #side > .col { width: auto; margin-inline: 20px; } #side > .shelf-lead { margin-inline: 0; padding: 30vh 20px 40px; width: auto; box-sizing: border-box; background: linear-gradient(to bottom, transparent, var(--bg) 26vh); }
+}
+:root[data-motion='reduce'] .shelf :is(li, svg *) { animation: none !important; transition: none; } @media (prefers-reduced-motion: reduce) { :root:not([data-motion='full']) .shelf :is(li, svg *) { animation: none !important; transition: none; } }

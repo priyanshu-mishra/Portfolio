@@ -52,3 +52,6 @@ next-env.d.ts
 
 # source photo: only the stylised dots are published
 /prototypes/the-record/data/portrait.png
+
+# third-party agent skills: reinstall with `npx skills` from skills-lock.json
+/.claude/skills/

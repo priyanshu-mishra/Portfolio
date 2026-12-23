@@ -1,0 +1,112 @@
+[data-slug='offbeat'] { --nav-ink: #17181A; }
+[data-slug='offbeat'] .ob { --o: #FF4B1F; --ink2: #17181A; min-height: 100svh; display: grid; place-items: center; padding: 54px 20px 24px; font: 500 15px/1.3 var(--room-font, sans-serif); color: var(--ink2);
+  background: radial-gradient(120% 90% at 20% 0%, #e3e1d8, #D8D6CC 50%, #c5c3b8); font-variant-numeric: tabular-nums; }
+[data-slug='offbeat'] button { font: 600 15px/1 var(--room-font, sans-serif); color: var(--ink2); cursor: pointer; border: 0; background: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-slug='offbeat'] :focus-visible, [data-slug='offbeat'] .ob-knob-hit:focus-within { outline: 3px solid #17181A; outline-offset: 3px; }
+[data-slug='offbeat'] p { margin: 0; }
+
+/* the moulded case: a lit top edge, a shaded lip below, one long soft shadow on the bench */
+[data-slug='offbeat'] .ob-case { position: relative; width: min(1140px, 100%); padding: 22px 30px 18px; border-radius: 26px; background: linear-gradient(175deg, #f4f2ea, #e9e7de 40%, #dedcd2);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 #b9b7ac, 0 3px 0 #a9a79c, 0 8px 10px -4px #3a372b55, 26px 44px 60px -22px #3a372b77; }
+[data-slug='offbeat'] .ob-case::before, [data-slug='offbeat'] .ob-case::after { content: ''; position: absolute; top: 11px; width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(48deg, transparent 43%, #55534a 44% 56%, transparent 57%), radial-gradient(#cfcdc2, #a5a399); box-shadow: inset 0 1px 1px #0006; }
+[data-slug='offbeat'] .ob-case::before { left: 11px; } [data-slug='offbeat'] .ob-case::after { right: 11px; }
+
+[data-slug='offbeat'] .ob-head { display: flex; align-items: center; gap: 22px; margin-bottom: 12px; }
+[data-slug='offbeat'] .ob-brand { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+[data-slug='offbeat'] .ob-brand::after { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--o); margin-left: 9px; }
+[data-slug='offbeat'] .ob-hint { font-size: 17px; }
+[data-slug='offbeat'] .ob-grooves { margin: 0 0 0 auto; padding: 0; border: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; justify-content: flex-end; }
+[data-slug='offbeat'] .ob-grooves legend { float: left; margin-right: 8px; }
+[data-slug='offbeat'] .ob-grooves button { min-height: 44px; padding: 0 10px; border-bottom: 3px solid transparent; font-weight: 500; }
+[data-slug='offbeat'] .ob-grooves button[aria-pressed='true'] { border-bottom-color: var(--o); font-weight: 700; }
+
+[data-slug='offbeat'] .ob-lcd { background: #1b1d1a; color: #E2E6CD; border-radius: 10px; padding: 8px 8px 6px; box-shadow: inset 0 3px 10px #000c, 0 1px 0 #fff, 0 0 0 5px #c9c7bc, 0 0 0 6px #fff9; margin: 0 6px; }
+[data-slug='offbeat'] .ob-lcd canvas { display: block; width: 100%; height: clamp(180px, 27svh, 260px); }
+[data-slug='offbeat'] .ob-lcd p { display: flex; justify-content: space-between; gap: 12px; padding: 4px 8px 0; font-size: 14px; }
+
+[data-slug='offbeat'] .ob-knobs { display: grid; grid-template-columns: 4fr 3fr; gap: 28px; margin: 16px 6px 0; }
+[data-slug='offbeat'] .ob-knobs > div { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-start; row-gap: 10px; }
+/* a screen-printed bracket naming what each set of knobs reaches */
+[data-slug='offbeat'] .ob-knobs p { flex-basis: 100%; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+[data-slug='offbeat'] .ob-knobs p::before, [data-slug='offbeat'] .ob-knobs p::after { content: ''; flex: 1; height: 8px; margin-top: 6px; border: solid #17181A; border-width: 1.5px 0 0 1.5px; }
+[data-slug='offbeat'] .ob-knobs p::after { border-width: 1.5px 1.5px 0 0; }
+[data-slug='offbeat'] .ob-knobs [data-locked] p { color: #a32500; }
+[data-slug='offbeat'] .ob-knobs [data-locked] p::before, [data-slug='offbeat'] .ob-knobs [data-locked] p::after { border-color: var(--o); }
+[data-slug='offbeat'] .ob-knob { display: grid; justify-items: center; gap: 6px; width: 96px; font-weight: 600; text-align: center; }
+[data-slug='offbeat'] .ob-knob-name { white-space: nowrap; }
+[data-slug='offbeat'] .ob-knob-hit { position: relative; width: 62px; height: 62px; border-radius: 50%; touch-action: none; cursor: ns-resize; }
+[data-slug='offbeat'] .ob-knob-hit input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+/* knurled rim from a repeating conic, a domed top, and the pointer line that turns */
+[data-slug='offbeat'] .ob-knob-cap { position: absolute; inset: 0; border-radius: 50%; transform: rotate(var(--turn));
+  background: radial-gradient(circle, transparent 62%, #0000 63%), repeating-conic-gradient(#56574f 0 4deg, #24251f 4deg 9deg); box-shadow: 5px 9px 10px -2px #3a372b88, 1px 2px 2px #0008; }
+[data-slug='offbeat'] .ob-knob-cap::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #35362f; box-shadow: inset 0 1px 1px #fff5, inset 0 -2px 3px #0007; }
+[data-slug='offbeat'] .ob-knob-cap::after { content: ''; position: absolute; left: calc(50% - 2px); top: 8px; width: 4px; height: 20px; border-radius: 2px; background: #f4f2ea; }
+[data-slug='offbeat'] .ob-knobs > div:first-child .ob-knob:last-child .ob-knob-cap::after, [data-slug='offbeat'] .ob-knob[data-locked] .ob-knob-cap::after { background: var(--o); }
+[data-slug='offbeat'] .ob-knob[data-locked] .ob-knob-value { background: var(--o); }
+[data-slug='offbeat'] .ob-knob-value { font-weight: 500; padding: 0 6px; border-radius: 3px; min-width: 52px; }
+
+[data-slug='offbeat'] .ob-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 18px 0 14px; }
+[data-slug='offbeat'] :is(.ob-play, .ob-voices button, .ob-patterns button) { min-height: 48px; border-radius: 8px; background: linear-gradient(#fbfaf5, #e4e2d8); box-shadow: 0 3px 0 #a9a79c, 0 5px 8px -3px #3a372b77, inset 0 1px 0 #fff; transition: transform .08s ease-out, box-shadow .08s ease-out; }
+[data-slug='offbeat'] :is(.ob-play, .ob-voices button, .ob-patterns button):active { transform: translateY(2px); box-shadow: 0 1px 0 #a9a79c, inset 0 1px 0 #fff; }
+[data-slug='offbeat'] :is(.ob-voices, .ob-patterns) button[aria-pressed='true'] { background: #2b2c27; color: #f4f2ea; transform: translateY(2px); box-shadow: 0 1px 0 #85837a; }
+[data-slug='offbeat'] .ob-play { width: 110px; min-height: 56px; background: var(--o); font-size: 20px; box-shadow: 0 4px 0 #a92c0c, 0 8px 10px -4px #3a372b88, inset 0 1px 0 #ffffff66; }
+[data-slug='offbeat'] .ob-play:active { box-shadow: 0 1px 0 #a92c0c; }
+[data-slug='offbeat'] .ob-voices, [data-slug='offbeat'] .ob-patterns { display: flex; gap: 6px; }
+[data-slug='offbeat'] .ob-voices button { min-width: 66px; }
+[data-slug='offbeat'] .ob-patterns button { min-width: 44px; }
+[data-slug='offbeat'] .ob-patterns .ob-chain { min-width: 62px; margin-left: 4px; }
+[data-slug='offbeat'] .ob-feel { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+[data-slug='offbeat'] .ob-feel span { font-weight: 500; }
+[data-slug='offbeat'] .ob-feel span[data-on] { font-weight: 700; }
+[data-slug='offbeat'] .ob-feel i { position: relative; width: 56px; height: 28px; border-radius: 6px; background: #2b2c27; box-shadow: inset 0 2px 5px #000a, 0 1px 0 #fff; }
+[data-slug='offbeat'] .ob-feel i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 22px; border-radius: 4px; background: linear-gradient(90deg, #f4f2ea, #cfcdc2); box-shadow: 1px 2px 3px #0008; transition: transform .14s cubic-bezier(.23, 1, .32, 1); }
+[data-slug='offbeat'] .ob-feel[aria-checked='true'] i::after { transform: translateX(26px); background: linear-gradient(90deg, #ff6a45, var(--o)); }
+
+/* rubber pads */
+[data-slug='offbeat'] .ob-pads { display: grid; grid-template-columns: repeat(16, 1fr); gap: 6px; padding: 10px; border-radius: 14px; background: #cfcdc2; box-shadow: inset 0 2px 5px #3a372b55, 0 1px 0 #fff; }
+[data-slug='offbeat'] .ob-pad { position: relative; aspect-ratio: 4 / 5; min-height: 52px; padding: 0; border-radius: 9px; background: linear-gradient(160deg, #56574f, #3b3c35); color: #f4f2ea; box-shadow: 0 4px 0 #1f201b, 0 6px 7px -2px #0007, inset 0 1px 1px #fff4; touch-action: manipulation; }
+/* every group of four reads at a glance */
+[data-slug='offbeat'] .ob-pad:nth-child(8n+5), [data-slug='offbeat'] .ob-pad:nth-child(8n+6), [data-slug='offbeat'] .ob-pad:nth-child(8n+7), [data-slug='offbeat'] .ob-pad:nth-child(8n+8) { background: linear-gradient(160deg, #77786f, #5b5c54); }
+[data-slug='offbeat'] .ob-pad:active { transform: translateY(2px); box-shadow: 0 2px 0 #1f201b, inset 0 1px 1px #fff4; }
+[data-slug='offbeat'] .ob-pad i { position: absolute; top: 8px; left: 50%; translate: -50% 0; width: 56%; height: 7px; border-radius: 4px; background: #1c1d18; box-shadow: inset 0 1px 2px #000; }
+[data-slug='offbeat'] .ob-pad[aria-pressed='true'] i { background: var(--o); box-shadow: 0 0 9px 1px #ff4b1f99; }
+[data-slug='offbeat'] .ob-pad span { position: absolute; bottom: 6px; left: 0; right: 0; font-size: 13px; font-weight: 600; }
+[data-slug='offbeat'] .ob-pad[data-now] { background: linear-gradient(160deg, #f4f2ea, #d5d3c8); color: #17181A; }
+[data-slug='offbeat'] .ob-pad[data-locked]::after { content: ''; position: absolute; top: 20px; left: 50%; translate: -50% 0; width: 5px; height: 5px; border-radius: 50%; background: #f4f2ea; }
+[data-slug='offbeat'] .ob-pad[data-editing] { outline: 3px solid var(--o); outline-offset: 2px; }
+
+[data-slug='offbeat'] .ob-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 8px; }
+[data-slug='offbeat'] .ob-foot div { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: flex-end; }
+[data-slug='offbeat'] .ob-foot button { min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+[data-slug='offbeat'] .ob-help { margin-top: 6px; padding-top: 12px; border-top: 2px solid #c2c0b5; max-width: 78ch; font-size: 16px; line-height: 1.45; }
+
+@media (max-width: 1000px) {
+  [data-slug='offbeat'] .ob { padding: 52px 4px 16px; place-items: start center; }
+  [data-slug='offbeat'] .room-nav { background: #dedcd4; padding-block: 8px; }
+  [data-slug='offbeat'] .ob-case { max-width: 560px; padding: 18px 6px 12px; border-radius: 20px; }
+  [data-slug='offbeat'] .ob-head { flex-wrap: wrap; gap: 4px 12px; padding: 0 8px; margin-bottom: 10px; }
+  [data-slug='offbeat'] .ob-brand { font-size: 28px; }
+  [data-slug='offbeat'] .ob-hint { font-size: 15px; }
+  [data-slug='offbeat'] .ob-grooves { order: 3; margin: 0; width: 100%; justify-content: space-between; gap: 0; }
+  [data-slug='offbeat'] .ob-grooves legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-slug='offbeat'] .ob-grooves button { padding: 0 4px; font-size: 14px; }
+  [data-slug='offbeat'] .ob-lcd { padding: 6px 2px 5px; }
+  [data-slug='offbeat'] .ob-lcd canvas { height: 190px; }
+  [data-slug='offbeat'] .ob-lcd p { flex-direction: column; gap: 0; font-size: 13px; }
+  [data-slug='offbeat'] .ob-row { flex-wrap: wrap; gap: 14px 8px; margin: 16px 6px 12px; }
+  [data-slug='offbeat'] .ob-play { flex: 1; }
+  [data-slug='offbeat'] .ob-voices { width: 100%; }
+  [data-slug='offbeat'] .ob-voices button { flex: 1; min-width: 0; }
+  [data-slug='offbeat'] .ob-patterns { width: 100%; }
+  [data-slug='offbeat'] .ob-patterns button { flex: 1; }
+  /* phone: the pads move up under the voices, the knobs go below them */
+  [data-slug='offbeat'] .ob-case { display: flex; flex-direction: column; }
+  [data-slug='offbeat'] .ob-head { order: 0; } [data-slug='offbeat'] .ob-lcd { order: 1; } [data-slug='offbeat'] .ob-row { order: 2; }
+  [data-slug='offbeat'] .ob-pads { order: 3; grid-template-columns: repeat(8, 1fr); gap: 7px 2px; padding: 8px 2px 10px; }
+  [data-slug='offbeat'] .ob-knobs { order: 4; grid-template-columns: 1fr; gap: 18px; margin: 18px 0 0; }
+  [data-slug='offbeat'] .ob-knobs p { margin: 0 14px; }
+  [data-slug='offbeat'] .ob-knob { width: 86px; }
+  [data-slug='offbeat'] .ob-foot { order: 5; flex-direction: column; align-items: flex-start; gap: 4px; margin: 14px 8px 0; }
+  [data-slug='offbeat'] .ob-foot div { justify-content: flex-start; }
+  [data-slug='offbeat'] .ob-help { order: 6; margin: 8px 8px 0; }
+}
