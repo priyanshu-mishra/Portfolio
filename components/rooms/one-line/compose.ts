@@ -19,6 +19,8 @@ export interface Section {
   index: number; kind: Kind; variation: number; t0: number; bars: number; tonic: number; mode: Mode; notes: Note[]; slots: Slot[]; says: Say[];
   /** How full the band is, one value a bar. */
   energy: number[]; carry: Carry;
+  /** What is being done to the motif, two bars at a time. */
+  ops: readonly Op[];
 }
 /** What the next section needs to know: where every part stopped, and the roots last heard under the theme. */
 export interface Carry { heard: number[]; chord: Chord | null; voicing: number[]; bass: number; counter: number | null; lead: number | null }
@@ -138,7 +140,7 @@ function refine(raw: Raw[], chordAt: (t: number) => Chord, key: { tonic: number;
       let own = Math.abs(deg - n.deg) * reach + (altered && !tone ? 9 : 0);
       if (!tone) own += strong(n) ? 7 : 0.25;
       if (n.pin === 'home') own += mod(deg, 7) === 0 ? 0 : 40;
-      if (n.pin === 'end' && !tone) own += 20;
+      if (n.pin === 'end') own += (tone ? 0 : 20) + (mod(deg, 7) ? 0 : 12);
       if (peak >= 0) own += i === peak ? (deg < hi ? 1.5 * (hi - deg) : 0) : deg >= hi + 1 ? 5 : deg === hi ? 1.2 : 0;
       let low = Infinity, best: (typeof prev)[number] | null = null;
       if (!prev.length) low = from === null ? 0 : Math.max(0, Math.abs(m - from) - 7) * 0.3;
@@ -243,7 +245,7 @@ function counterpoint(slots: Slot[], lead: Note[], bass: Note[], t0: number, bar
 
 /* What happens to the motif */
 
-type Op = 'sequence' | 'inversion' | 'augmentation' | 'fragments' | 'backwards';
+export type Op = 'sequence' | 'inversion' | 'augmentation' | 'fragments' | 'backwards';
 const PLANS: readonly (readonly Op[])[] = [['sequence', 'inversion', 'augmentation', 'fragments'], ['inversion', 'sequence', 'backwards', 'fragments'], ['fragments', 'augmentation', 'inversion', 'sequence'], ['backwards', 'sequence', 'fragments', 'inversion'], ['augmentation', 'inversion', 'fragments', 'backwards']];
 function transform(op: Op, m: Raw[], bar: number, lift: number): Raw[] {
   const at = (n: Raw[], t: number, k: number) => n.map((x) => ({ t: x.t + t, d: x.d, deg: x.deg + k })), axis = m[0].deg;
@@ -282,7 +284,7 @@ export const keyWhy = (tr: Traits, mode: Mode) => `You started ${LOW[Math.min(2,
 
 export function compose({ line, reply, band, index, t0, carry, lock }: Ask): Section {
   const { variation, kind, bars } = place(index), rnd = seeded(index * 31 + 7, band.seed, ...line.y.map((v) => Math.round(v * 127)));
-  const { tonic: pc, mode, tr } = keyOf(line, band, variation), theme = themeOf(line, band), beats = bars * 4, says: Say[] = [];
+  const { tonic: pc, mode, tr } = keyOf(line, band, variation), theme = themeOf(line, band), says: Say[] = [];
   const name = `${pcName(pc, pc, mode)} ${MODE_NAME[mode]}`;
 
   // 1. What the lead will try to say, in scale steps from the start of the section.
@@ -292,8 +294,8 @@ export function compose({ line, reply, band, index, t0, carry, lock }: Ask): Sec
   else if (kind === 'intro') { raw = transform('augmentation', theme.motif, 0, 0); say(0, `Again, in ${name}`, 'A new key, and different things will happen to your opening.'); }
   else if (kind === 'theme' || kind === 'climax') {
     raw = theme.raw.map((n) => ({ ...n }));
-    if (kind === 'theme') say(0, variation ? 'Your line, varied' : 'Your line, with company', variation ? 'Long notes are filled in and the chords underneath are new.' : 'A second melody joins. It moves down where yours moves up, when it can.');
-    else say(0, 'Everyone', `Your whole line, with the highest note where your hand was highest.`);
+    if (kind === 'theme') say(0, variation ? 'Your line, varied' : 'Your line, with company', variation ? 'The long notes are filled in, and the key has moved.' : 'A second melody joins. It moves down where yours moves up, when it can.');
+    else say(0, 'Everyone', 'Your whole line again, with the lead doubled and every player in.');
     if (variation || kind === 'climax') raw = decorate(raw, rnd, variation ? 0.75 : 0.4);
   } else if (kind === 'development') {
     PLANS[(variation + Math.round(tr.peak * 4)) % PLANS.length].forEach((op, i) => { raw.push(...transform(op, theme.motif, i * 2, [1, 2, 0, 1][i])); say(i * 2, ...TELL[op]); });
@@ -343,13 +345,13 @@ export function compose({ line, reply, band, index, t0, carry, lock }: Ask): Sec
   if (reply) notes.push(...answer(reply, slots, key, band, t0, bars, kind));
 
   const lastOf = (p: Role) => notes.filter((n) => n.p === p && !n.voice).reduce<Note | null>((a, n) => (!a || n.t >= a.t ? n : a), null)?.m ?? null;
-  return { index, kind, variation, t0, bars, tonic, mode, notes: perform(notes, band, energy, t0, rnd), slots, says, energy, carry: { heard: bars === 8 && !open ? chords.map((c) => c.root) : carry.heard, chord: slots.at(-1)!.c, voicing, bass: roots.at(-1)!, counter: lastOf('counter'), lead: lastOf('lead') } };
+  return { index, kind, variation, ops: kind === 'development' ? PLANS[(variation + Math.round(tr.peak * 4)) % PLANS.length] : [], t0, bars, tonic, mode, notes: perform(notes, band, energy, t0, rnd), slots, says, energy, carry: { heard: bars === 8 && !open ? chords.map((c) => c.root) : carry.heard, chord: slots.at(-1)!.c, voicing, bass: roots.at(-1)!, counter: lastOf('counter'), lead: lastOf('lead') } };
 
   function decorate(ns: Raw[], random: Rnd, chance: number): Raw[] {
     const out: Raw[] = [];
     ns.forEach((n, i) => {
       const next = ns[i + 1];
-      if (!next || n.pin === 'home' || n.d < 1 || random() > chance) { out.push(n); return; }
+      if (!next || n.pin === 'home' || n.pin === 'end' || n.d < 1 || random() > chance) { out.push(n); return; }
       const gap = Math.round(next.deg) - Math.round(n.deg), a = Math.abs(gap);
       if (a >= 2 && a <= 3) { const k = a - 1, s = 0.5; out.push({ ...n, d: n.d - k * s }); for (let j = 1; j <= k; j++) out.push({ t: n.t + n.d - (k - j + 1) * s, d: s, deg: Math.round(n.deg) + Math.sign(gap) * j, orn: true }); }
       else if (a <= 1 && n.d >= 1.5) { const up = random() > 0.35 ? 1 : -1; out.push({ ...n, d: n.d - 1 }, { t: n.t + n.d - 1, d: 0.5, deg: n.deg + up, orn: true }, { t: n.t + n.d - 0.5, d: 0.5, deg: n.deg, orn: true }); }

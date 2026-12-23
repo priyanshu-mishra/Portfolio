@@ -1,0 +1,4 @@
+.one-line-run { stroke-dasharray: 1100 1100; animation: one-line-run 3.4s cubic-bezier(.5, 0, .2, 1) infinite; }
+@keyframes one-line-run { 0% { stroke-dashoffset: 0; } 8% { stroke-dashoffset: 1100; } 62%, 100% { stroke-dashoffset: 0; } }
+.one-line-bead { transform-box: fill-box; transform-origin: center; animation: one-line-hop 3.4s linear infinite; }
+@keyframes one-line-hop { 0%, 6% { transform: none; } 11% { transform: translateY(-34px) scale(1.25); } 17%, 100% { transform: none; } }

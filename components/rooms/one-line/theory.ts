@@ -12,7 +12,7 @@ export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a
 /** Scale step to MIDI: step 0 is `tonic`, step 7 the octave above. */
 export const step = (tonic: number, mode: Mode, d: number) => tonic + 12 * Math.floor(d / 7) + SCALE[mode][mod(d, 7)];
 
-const SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 /** Spell a pitch class the way its key would: flat keys use flats. */
 export function pcName(pc: number, tonic: number, mode: Mode) {
   const major = mod(tonic - { ionian: 0, lydian: 5, mixolydian: 7, dorian: 2, aeolian: 9 }[mode], 12);
