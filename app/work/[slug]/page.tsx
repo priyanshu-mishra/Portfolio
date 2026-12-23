@@ -7,8 +7,11 @@ import { getProject, relatedPlaces, relatedRooms, threadLabel } from '@/lib/cont
 import { mdxComponents } from '@/components/mdx/components';
 import { MarginStacker } from '@/components/mdx/MarginStacker';
 import { RoomIntent } from '@/components/room/RoomIntent';
+import { Shade } from '@/components/room/Shade';
+import { TryIt } from '@/components/room/TryIt';
 import { WorkDeck } from '@/components/stage/WorkDeck';
 import { site } from '@/content/site';
+import '@/components/room/room.css';
 
 /** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
 const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: engineer and MSc FinTech student at Frankfurt School` };
@@ -41,6 +44,7 @@ export default async function Room({ params }: PageProps<'/work/[slug]'>) {
   return (
     <main id="main-content" tabIndex={-1} className="room" data-world="work">
       <RoomIntent world="work" shape={2} proj={p.terrainIndex} />
+      <Shade />
       <article className="tufte"><MarginStacker /><div className="flow">
         <header className="room-head">
           <p className="mono">Work · {String(p.order).padStart(2, '0')} · {p.label}</p>
@@ -52,6 +56,7 @@ export default async function Room({ params }: PageProps<'/work/[slug]'>) {
             {p.code && <a href={p.code}>Code on GitHub ↗</a>}
             {!p.live && !p.code && <span>No public demo or code.</span>}
           </p>
+          {p.live && <TryIt url={p.live} title={p.title} />}
           <WorkDeck proj={p.terrainIndex} />
         </header>
 

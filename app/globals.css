@@ -309,16 +309,9 @@ body:has(> main.room)::before { opacity: calc(var(--grid) * .3); }
 .room-head { margin-bottom: 7vh; }
 /* project rooms: the first screen is the project itself; the article slides up over it */
 body:has(> main.room[data-world="work"]) .stage.room { clip-path: none; }
-main.room[data-world="work"] { padding-top: 0; }
-main.room[data-world="work"]::before { content: ""; position: absolute; z-index: -1; inset: 88vh 0 0; background: linear-gradient(to bottom, transparent, var(--bg) 14vh); }
-main.room[data-world="work"] .room-head { min-height: 100vh; margin: 0 0 9vh; padding: 14vh 0 5vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; }
-main.room[data-world="work"] .tufte { width: min(100%, 1180px); }
-@media (min-width: 861px) { main.room[data-world="work"] .room-head > * { max-width: 40vw; } main.room[data-world="work"] .flow > :not(.room-head), main.room[data-world="work"] .flow section > * { max-width: 62ch; } }
-body:has(> main.room[data-world="work"]) header.bar { background: linear-gradient(to bottom, var(--bg) 58%, transparent); }
-/* a soft shade behind the words, so a bright scene can pass under them */
-main.room[data-world="work"] .room-head { position: relative; }
-main.room[data-world="work"] .room-head::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 -30vw; width: 84vw; pointer-events: none; background: linear-gradient(to right, var(--bg) 42%, transparent); opacity: .82; }
-@media (max-width: 860px) { .proj { align-items: flex-end; } .row { padding: 10vh 0 9vh; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 14vh); } main.room[data-world="work"] .room-head { padding-top: 50vh; } main.room[data-world="work"] .room-head::before { inset: 40vh -20px 0; width: auto; background: linear-gradient(to bottom, transparent, var(--bg) 16vh); opacity: 1; } }
+@media (max-width: 860px), (hover: none) { .proj { flex-direction: column; align-items: flex-start; justify-content: flex-end; } }
+@media (max-width: 860px) { .row { padding: 10vh 0 9vh; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 14vh); } }
+@media (max-width: 860px), (hover: none) { .proj:has(.peek-inline) .row { padding-bottom: 4vh; } }
 .room-head .work-deck { margin: 26px 0 0; border-bottom: 0; padding-bottom: 0; }
 .room-head h1.d { font-size: clamp(48px, 7vw, 112px); margin: 10px 0 22px; }
 main[data-world="work"] .room-head h1.d { font-family: var(--wide); font-stretch: 118%; font-weight: 640; letter-spacing: -0.02em; font-size: clamp(40px, 6vw, 92px); }

@@ -1,0 +1,46 @@
+/* Project rooms: the scene never leaves. No sheet and no panels; a soft shade hugs each run of text (Shade.tsx). */
+main.room[data-world="work"] { padding-top: 0; --dim: #CDC8BF; --line: rgba(243,240,234,.22); }
+.shade { position: absolute; inset: 0; z-index: -1; overflow: hidden; overflow: clip; pointer-events: none; opacity: .75; }
+/* starts off screen so a rounded corner never falls on the first letters of a line */
+.shade i { position: absolute; left: -120px; border-radius: 80px; background: var(--bg); box-shadow: 0 0 150px 60px var(--bg); }
+main.room[data-world="work"] .flow { text-shadow: 0 0 3px var(--bg), 0 0 16px var(--bg); }
+main.room[data-world="work"] .flow :is(.btn, .thread, .tryit-frame) { text-shadow: none; }
+/* the scene is bright mint and red: small print goes up a step so it can be read over it */
+main.room[data-world="work"] .sidenote { font-size: 15px; }
+
+/* one column of text; the rest of the screen belongs to the scene */
+main.room[data-world="work"] .tufte { width: 100%; max-width: 1600px; margin: 0; }
+main.room[data-world="work"] .flow > *, main.room[data-world="work"] .flow section > * { max-width: min(46vw, 660px); }
+main.room[data-world="work"] .flow section.connected > * { max-width: 100%; }
+main.room[data-world="work"] .flow > .room-head { max-width: none; }
+main.room[data-world="work"] .room-head > * { max-width: min(46vw, 660px); }
+main.room[data-world="work"] .room-head { min-height: 100vh; margin: 0 0 9vh; padding: 14vh 0 5vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; }
+/* margin notes stay in the column: a margin would sit on top of the subject */
+main.room[data-world="work"] .sidenote { float: none; width: auto; margin: .8em 0 .8em 1em; padding: 0 0 0 14px; border-top: 0; border-left: 1px solid var(--line); }
+main.room[data-world="work"] .fig figcaption { position: static; width: auto; margin-top: 12px; }
+main.room[data-world="work"] .flow > h2, main.room[data-world="work"] .flow > .connected { margin-top: 18vh; }
+main.room[data-world="work"] .connected h2 { margin-top: 0; }
+/* charts get a little more quiet behind their hairlines */
+main.room[data-world="work"] .flow .fig { background: color-mix(in srgb, var(--bg) 30%, transparent); box-shadow: 0 0 80px 36px color-mix(in srgb, var(--bg) 30%, transparent); }
+
+/* solid behind the links, so text scrolling under it never shows through, then a short fade */
+body:has(> main.room[data-world="work"]) header.bar { --dim: #CDC8BF; text-shadow: 0 0 3px var(--bg), 0 0 12px var(--bg);
+  background: linear-gradient(to bottom, var(--bg) 74%, transparent); }
+
+.tryit { margin-top: 20px; }
+.tryit .btn { min-height: 44px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.tryit .btn:hover { background: var(--fg); color: var(--bg); text-shadow: none; }
+main.room[data-world="work"] .room-head > .tryit[data-open] { max-width: min(1100px, 100%); }
+.tryit-frame { border: 1px solid var(--line); background: var(--bg); scroll-margin: 90px 0 16px; }
+.tryit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; padding: 0 14px; }
+.tryit-bar span { margin-right: auto; overflow-wrap: anywhere; padding: 8px 0; }
+.tryit-bar :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-underline-offset: 4px; }
+.tryit-frame iframe { display: block; width: 100%; height: min(72vh, 680px); border: 0; border-top: 1px solid var(--line); background: #000; }
+
+@media (max-width: 860px) {
+  .shade { opacity: .83; }
+  .shade i { width: calc(100% + 240px) !important; border-radius: 0; box-shadow: 0 0 70px 36px var(--bg); }
+  main.room[data-world="work"] .flow > *, main.room[data-world="work"] .flow section > *, main.room[data-world="work"] .room-head > * { max-width: 100%; }
+  main.room[data-world="work"] .room-head { padding-top: 50vh; margin-bottom: 44vh; }
+  main.room[data-world="work"] .flow > h2, main.room[data-world="work"] .flow > .connected { margin-top: 44vh; }
+}

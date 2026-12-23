@@ -2,10 +2,13 @@ import Link from 'next/link';
 import { projectsInOrder } from '@/lib/content';
 import { threadAttr } from '@/lib/threads';
 import { WritingPreview } from './WritingPreview';
+import { HoverPreview } from './preview/HoverPreview';
+import { InlinePreview } from './preview/InlinePreview';
 
 /** Six projects, one screen each. The scene beside them is built from each project's own data. */
 export function Work() {
   const projects = projectsInOrder();
+  const previews = projects.flatMap((p) => (p.live ? [{ slug: p.slug, title: p.title, live: p.live }] : []));
   return (
     <section id="work" data-world="work" data-stage>
       <div className="wide">
@@ -24,10 +27,12 @@ export function Work() {
               <p className="caveat">{p.caveat}</p>
               <span className="enter">Enter the room</span>
             </Link>
+            {p.live && <InlinePreview item={{ slug: p.slug, title: p.title, live: p.live }} />}
           </article>
         ))}
         <WritingPreview />
       </div>
+      <HoverPreview items={previews} />
     </section>
   );
 }
