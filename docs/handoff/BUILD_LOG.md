@@ -156,4 +156,4 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Lighthouse** (accessibility, best practices, SEO): home 95/100/100, a post 96/100/100, a project 100/100/100, before two small fixes. The contrast warnings on the home page are false: the tool cannot see the canvas behind the text.
 - **Passed**: types, lint, 96 `smoothstep` calls, all content and room checks, build (47 pages), `qa:stage` new engine all ten checks, classic intro, reduced, routes, terrain, console and overflow. No broken internal link.
 - **Not tested**: real phones, a real gamepad, Safari, Firefox, screen readers, any sound by ear.
-- **History**: the internet city photos were removed from all local commits; they had never been pushed.
+- **History**: the internet city photos, a plain portrait photo and the first trailer were removed from all local commits; none had been pushed. Commit ids after `476a1c0` changed, so older notes in `docs/` name ids that no longer exist. Full backup: `Portfolio-before-photo-cleanup-2026-12-24.bundle`, one folder up.
