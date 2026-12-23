@@ -95,7 +95,8 @@ async function main() {
     for (const city of [1, 2, 4]) { await page.evaluate((c) => window.__stage.flyTo(c), city); await sleep(1900); }
 
     // 3. Three project screens (~6.5s)
-    for (const slug of ['aegis', 'apex-arena', 'aegis-credit']) { await scrollToSectionId(page, `work-${slug}`, 750); await sleep(1250); }
+    // Work is pinned: a project's own link opens it
+    for (const slug of ['naval-telemetry', 'aegis', 'apex-arena']) { await page.evaluate((h) => { window.location.hash = h; }, `work-${slug}`); await sleep(2000); }
 
     // 4. The playground: the iris, then a hand along the shelf of rooms (~6s)
     await scrollToSectionId(page, 'side', 800);

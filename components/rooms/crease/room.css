@@ -1,0 +1,77 @@
+[data-slug="crease"] { --ground: #F7B5A8; --wine: #3A0F1E; --cobalt: #1F3FC4; --cream: #FBF1EA; --nav-ink: var(--wine); }
+[data-slug="crease"] .cr { position: relative; height: 100dvh; min-height: 640px; overflow: hidden; color: var(--wine); font-size: 15px; line-height: 1.5; }
+[data-slug="crease"] header { position: absolute; z-index: 2; top: 60px; left: clamp(16px, 2.4vw, 32px); max-width: 250px; pointer-events: none; }
+[data-slug="crease"] h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(56px, 8.4vw, 128px); line-height: 0.95; letter-spacing: -0.02em; }
+[data-slug="crease"] header p { margin: 14px 0 0; max-width: 220px; }
+[data-slug="crease"] .cr-table { position: absolute; inset: 44px 200px 130px clamp(300px, 30vw, 440px); }
+[data-slug="crease"] .drawing .cr-table { left: 310px; }
+[data-slug="crease"] .cr-table canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+[data-slug="crease"] .cr-table canvas:active { cursor: grabbing; }
+[data-slug="crease"] .cr-table canvas:focus-visible { outline: 2px solid var(--wine); outline-offset: -6px; }
+[data-slug="crease"] .cr-table canvas.over { pointer-events: none; }
+[data-slug="crease"] .failed { position: absolute; top: 45%; left: 0; right: 0; text-align: center; }
+
+[data-slug="crease"] :is(button, input, a) { font: inherit; color: var(--wine); }
+[data-slug="crease"] button { min-height: 44px; min-width: 44px; padding: 4px 2px; border: 0; background: none; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-color .15s, transform .12s cubic-bezier(.23, 1, .32, 1); }
+[data-slug="crease"] button:hover { text-decoration-color: currentColor; }
+[data-slug="crease"] button:active { transform: scale(0.96); }
+[data-slug="crease"] :is(button, input, a, svg):focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+
+[data-slug="crease"] nav[aria-label="Crease patterns"] { position: absolute; z-index: 2; top: 64px; right: clamp(16px, 2.4vw, 32px); display: flex; flex-direction: column; align-items: flex-end; }
+[data-slug="crease"] nav[aria-label="Crease patterns"] button { display: flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--display); font-size: 21px; }
+[data-slug="crease"] nav[aria-label="Crease patterns"] button::after { content: ''; width: 9px; height: 9px; rotate: 45deg; background: transparent; transition: background .15s, scale .2s cubic-bezier(.34, 1.56, .64, 1); scale: 0.3; }
+[data-slug="crease"] nav[aria-label="Crease patterns"] button[aria-pressed="true"] { color: var(--cobalt); }
+[data-slug="crease"] nav[aria-label="Crease patterns"] button[aria-pressed="true"]::after { background: var(--cobalt); scale: 1.2; }
+
+[data-slug="crease"] aside { position: absolute; z-index: 2; left: clamp(16px, 2.4vw, 32px); bottom: 118px; width: 264px; }
+[data-slug="crease"] .fact { margin: 0; animation: crease-in .5s cubic-bezier(.23, 1, .32, 1); }
+[data-slug="crease"] .fact a { display: block; margin-top: 4px; font-size: 13px; text-underline-offset: 3px; }
+@keyframes crease-in { from { opacity: 0; transform: translateY(6px); } }
+
+[data-slug="crease"] .controls { position: absolute; z-index: 2; left: clamp(16px, 2.4vw, 32px); right: clamp(16px, 2.4vw, 32px); bottom: 12px; display: flex; flex-direction: column; align-items: center; }
+[data-slug="crease"] .cr-status { margin: 0; min-height: 26px; font-weight: 700; text-align: center; }
+[data-slug="crease"] .cr-status button { min-height: 26px; font-weight: 700; text-decoration-color: currentColor; }
+[data-slug="crease"] .fold { display: flex; align-items: center; gap: 14px; width: min(520px, 100%); }
+[data-slug="crease"] .fold input { flex: 1; min-width: 0; }
+[data-slug="crease"] .fold output { width: 3.2em; font-variant-numeric: tabular-nums; }
+[data-slug="crease"] input[type="range"] { appearance: none; height: 44px; margin: 0; background: linear-gradient(var(--wine), var(--wine)) center / 100% 1px no-repeat; cursor: ew-resize; }
+[data-slug="crease"] input[type="range"]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border: 0; background: var(--cobalt); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+[data-slug="crease"] input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 0; background: var(--cobalt); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+[data-slug="crease"] .cr-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 24px; }
+[data-slug="crease"] .cr-row button.main { font-family: var(--display); font-size: 24px; color: var(--cobalt); text-decoration-color: currentColor; }
+[data-slug="crease"] .light { display: flex; align-items: center; gap: 10px; }
+[data-slug="crease"] .light input { width: 90px; }
+[data-slug="crease"] .printing .cr-table canvas { cursor: default; }
+
+[data-slug="crease"] .about { position: absolute; z-index: 5; right: clamp(16px, 2.4vw, 32px); bottom: 120px; width: min(360px, calc(100% - 32px)); background: var(--cream); padding: 20px 22px 8px; box-shadow: 0 18px 40px #3a0f1e33; animation: crease-in .25s cubic-bezier(.23, 1, .32, 1); }
+[data-slug="crease"] .about p { margin: 0; }
+
+[data-slug="crease"] .board { width: 264px; margin-bottom: 8px; }
+[data-slug="crease"] .board svg { display: block; width: 100%; touch-action: none; cursor: crosshair; }
+[data-slug="crease"] .pens { display: flex; justify-content: space-between; }
+[data-slug="crease"] .pens button { display: flex; align-items: center; gap: 7px; }
+[data-slug="crease"] .pens button[aria-pressed="true"] { font-weight: 700; text-decoration-color: currentColor; }
+[data-slug="crease"] .pens i { width: 22px; border-top: 3px solid var(--cobalt); }
+[data-slug="crease"] .pens i.v { border-top: 3px dashed var(--wine); }
+[data-slug="crease"] .key { margin: 0; font-size: 12px; }
+
+@media (max-width: 899px), (max-height: 620px) {
+  [data-slug="crease"] .cr { display: flex; flex-direction: column; height: auto; min-height: 100dvh; overflow: hidden; padding: 52px 16px 10px; font-size: 14px; line-height: 1.4; }
+  [data-slug="crease"] header { position: static; max-width: none; }
+  [data-slug="crease"] h2 { font-size: 54px; }
+  [data-slug="crease"] header p { margin: 4px 0 0; max-width: none; }
+  [data-slug="crease"] .cr-table, [data-slug="crease"] .drawing .cr-table { position: relative; inset: auto; flex: 1 0 290px; margin: 0 -16px; }
+  [data-slug="crease"] nav[aria-label="Crease patterns"] { position: static; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 16px; }
+  [data-slug="crease"] nav[aria-label="Crease patterns"] button { font-size: 17px; gap: 6px; }
+  [data-slug="crease"] nav[aria-label="Crease patterns"] button::after { width: 6px; height: 6px; }
+  [data-slug="crease"] .controls { position: static; }
+  [data-slug="crease"] .cr-status { min-height: 20px; }
+  [data-slug="crease"] .cr-row { column-gap: 16px; }
+  [data-slug="crease"] .cr-row button.main { font-size: 21px; }
+  [data-slug="crease"] .light input { width: 70px; }
+  [data-slug="crease"] aside { position: static; order: 2; width: auto; margin-top: 4px; }
+  [data-slug="crease"] .fact a { display: inline; }
+  [data-slug="crease"] .board { width: min(320px, 100%); margin: 8px auto; }
+  [data-slug="crease"] .about { position: fixed; bottom: 16px; }
+  [data-slug="crease"] .drawing .cr-table { flex: 0 0 300px; }
+}

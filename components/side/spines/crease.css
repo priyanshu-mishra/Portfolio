@@ -1,0 +1,6 @@
+/* the sheet draws itself in and springs open again while the spine is reached for */
+.crease-sheet { transform-origin: 280px 330px; }
+li:is(:hover, :focus-within) .crease-sheet { animation: crease-breathe 2.6s cubic-bezier(.45, 0, .25, 1) infinite; }
+@keyframes crease-breathe { 45% { transform: scale(0.74, 0.86) rotate(-5deg); } 72% { transform: scale(1.05, 1.02) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { li:is(:hover, :focus-within) .crease-sheet { animation: none; } }
+html[data-motion="reduce"] .crease-sheet { animation: none !important; }

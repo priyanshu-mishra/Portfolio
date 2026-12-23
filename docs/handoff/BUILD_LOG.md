@@ -131,3 +131,7 @@ Spec: `docs/specs/2026-12-23-living-forms.md`. One lead; the new rooms and Bette
 - **Side quests**: Position (jiu-jitsu) removed. Nine new rooms: Tells, One line, Loud letters, Bank run, Window seat, Marbling, Crease, Slingshot, What time is it.
 - **Removed**: the solid objects for the risk, Apex and naval scenes, and the second list of projects.
 - **Test change**: `qa:stage` terrain now rests on the Work heading before each hover, because the list is pinned and a project opens by scroll.
+- **Passed**: types, lint, build (38 pages, no drafts), 106 `smoothstep` calls, camera, VaR, network, every new room's own check. `qa:stage`: new engine all ten checks (aim at desktop size, worst error 0.0005 rad); classic intro, reduced, routes, terrain, console and overflow. On the production build, all 16 rooms and four other pages at 1440 and 390 px: no error, no sideways overflow, no unnamed control; no keyboard trap in the rooms.
+- **Speed**: frame work p50 0.2, p90 3.4 ms at 1440 px; graphics 1.5 to 2.9 ms. Apple M4 Pro only.
+- **Not tested**: real phones, Safari, Firefox, screen readers, slower graphics chips, any sound by ear, most file downloads. In Crease, paper passes through itself at deep folds.
+- **Film** recorded again (`record-trailer.mjs` now opens projects by their own link).

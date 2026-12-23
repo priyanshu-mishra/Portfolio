@@ -14,6 +14,8 @@
 @font-face { font-family: 'spine-marbling'; src: url('/fonts/spines/marbling.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-slingshot'; src: url('/fonts/spines/slingshot.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-what-time'; src: url('/fonts/spines/what-time.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-crease'; src: url('/fonts/spines/crease.woff2') format('woff2'); font-display: swap; }
+[data-spine='crease'] b { font-family: 'spine-crease', var(--sans); }
 [data-spine='sympathetic'] b { font-family: 'spine-sympathetic', var(--sans); }
 [data-spine='offbeat'] b { font-family: 'spine-offbeat', var(--sans); }
 [data-spine='the-record'] b { font-family: 'spine-the-record', var(--sans); }
