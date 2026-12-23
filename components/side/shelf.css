@@ -3,7 +3,6 @@
 @font-face { font-family: 'spine-offbeat'; src: url('/fonts/spines/offbeat.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-the-record'; src: url('/fonts/spines/the-record.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-darkroom'; src: url('/fonts/spines/darkroom.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'spine-position'; src: url('/fonts/spines/position.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-careful'; src: url('/fonts/spines/careful.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-small-rules'; src: url('/fonts/spines/small-rules.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-every-book'; src: url('/fonts/spines/every-book.woff2') format('woff2'); font-display: swap; }
@@ -11,12 +10,11 @@
 [data-spine='offbeat'] b { font-family: 'spine-offbeat', var(--sans); }
 [data-spine='the-record'] b { font-family: 'spine-the-record', var(--sans); }
 [data-spine='darkroom'] b { font-family: 'spine-darkroom', var(--sans); }
-[data-spine='position'] b { font-family: 'spine-position', var(--sans); }
 [data-spine='careful'] b { font-family: 'spine-careful', var(--sans); }
 [data-spine='small-rules'] b { font-family: 'spine-small-rules', var(--sans); }
 [data-spine='every-book'] b { font-family: 'spine-every-book', var(--sans); }
 
-.shelf { list-style: none; margin: 0; padding: 0; display: flex; height: min(82vh, 760px); position: relative; z-index: 3; }
+.shelf { list-style: none; margin: 0; padding: 0; display: flex; height: min(66vh, 600px); position: relative; z-index: 3; }
 /* half the page's elements are in these drawings: skip them until they are near the screen */
 .shelf li { content-visibility: auto; flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; transition: flex-grow .7s cubic-bezier(.22, 1, .36, 1); }
 .shelf li:is(:hover, :focus-within) { flex-grow: 3.6; }
@@ -37,7 +35,6 @@
 .cell { animation: sp-turn 8s linear infinite; }
 .print { transform-origin: 280px 140px; animation: sp-swing 2.8s ease-in-out infinite alternate; } @keyframes sp-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 .dev { opacity: .22; transition: opacity 1.8s ease; } .shelf li:is(:hover, :focus-within) .dev { opacity: 1; }
-.move { animation: sp-move 4.2s cubic-bezier(.65, 0, .35, 1) infinite; } @keyframes sp-move { 0%, 8% { transform: none; } 24%, 32% { transform: translate(20px, 140px); } 48%, 56% { transform: translate(70px, 290px); } 72%, 82% { transform: translate(-10px, 420px); } 100% { transform: none; } }
 .hop { transform-origin: 280px 408px; animation: sp-hop .9s cubic-bezier(.3, 0, .5, 1) infinite; } @keyframes sp-hop { 0%, 100% { transform: scale(1.05, .94); } 40% { transform: translateY(-44px) scale(.97, 1.04); } }
 .eye { transition: transform .35s .1s; } .shelf li:is(:hover, :focus-within) .eye { transform: translate(9px, 7px); }
 .floor { transform-origin: 280px 330px; transition: transform 2.4s cubic-bezier(.22, 1, .36, 1); } .shelf li:is(:hover, :focus-within) .floor { transform: scale(1.5) rotate(9deg); }

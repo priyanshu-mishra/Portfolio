@@ -1,6 +1,13 @@
+import { EDGE_GLSL } from '../horizon';
+
 /** Before the shock front passes a pixel it is night: dots there are stars. Behind it, ink on white. */
 export const STAR_GLSL = /* glsl */ `
 uniform vec4 uWipe; uniform vec2 uRes; varying float vStar; varying float vHue;
+uniform float uAdd, uAddB, uAlphaB; uniform vec3 uColorB, uColorB2;
+${EDGE_GLSL}
+/** Which side of the horizon this pixel is on, 0 above and 1 below. */
+float side_() { return uEdge.z * step(0., under(gl_FragCoord.xy / uRes)); }
+vec4 ink(vec4 c, float add) { return vec4(c.rgb * c.a, c.a * (1. - add)); }
 vec4 starlight(vec4 c, float dot_) {
   vec2 p = (gl_FragCoord.xy / uRes * 2. - 1.) * vec2(uRes.x / uRes.y, 1.);
   float night = uWipe.w * smoothstep(-.01, .01, distance(p, uWipe.xy) - uWipe.z);
@@ -33,6 +40,7 @@ void main() {
   float tone = clamp(vTone + sq * .25 * band, 0., 1.);
   float contour = 1. - sq * .4 * (1. - band);
 
-  gl_FragColor = starlight(vec4(mix(uColor, uColor2, tone), uAlpha * vFade * a * contour), mix(round_, min(1., 1.5 * exp(-d * d * 24.)), vStar));
+  float b = side_(); vec3 col = mix(mix(uColor, uColor2, tone), mix(uColorB, uColorB2, tone), b);
+  gl_FragColor = ink(starlight(vec4(col, mix(uAlpha, uAlphaB, b) * vFade * a * contour), mix(round_, min(1., 1.5 * exp(-d * d * 24.)), vStar)), mix(uAdd, uAddB, b));
 }
 `;

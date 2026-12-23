@@ -9,14 +9,22 @@ import './shell.css';
 
 /** Each room is its own chunk and runs only in the browser; the page around it is static. */
 const LOAD: Record<RoomSlug, ComponentType> = {
-  sympathetic: dynamic(() => import('./sympathetic/Room'), { ssr: false }),
-  offbeat: dynamic(() => import('./offbeat/Room'), { ssr: false }),
-  'the-record': dynamic(() => import('./the-record/Room'), { ssr: false }),
-  darkroom: dynamic(() => import('./darkroom/Room'), { ssr: false }),
-  position: dynamic(() => import('./position/Room'), { ssr: false }),
-  careful: dynamic(() => import('./careful/Room'), { ssr: false }),
+  'one-line': dynamic(() => import('./one-line/Room'), { ssr: false }),
+  'tells': dynamic(() => import('./tells/Room'), { ssr: false }),
+  'sympathetic': dynamic(() => import('./sympathetic/Room'), { ssr: false }),
+  'loud-letters': dynamic(() => import('./loud-letters/Room'), { ssr: false }),
+  'darkroom': dynamic(() => import('./darkroom/Room'), { ssr: false }),
+  'bank-run': dynamic(() => import('./bank-run/Room'), { ssr: false }),
   'small-rules': dynamic(() => import('./small-rules/Room'), { ssr: false }),
+  'window-seat': dynamic(() => import('./window-seat/Room'), { ssr: false }),
+  'offbeat': dynamic(() => import('./offbeat/Room'), { ssr: false }),
+  'marbling': dynamic(() => import('./marbling/Room'), { ssr: false }),
+  'careful': dynamic(() => import('./careful/Room'), { ssr: false }),
+  'crease': dynamic(() => import('./crease/Room'), { ssr: false }),
+  'the-record': dynamic(() => import('./the-record/Room'), { ssr: false }),
+  'slingshot': dynamic(() => import('./slingshot/Room'), { ssr: false }),
   'every-book': dynamic(() => import('./every-book/Room'), { ssr: false }),
+  'what-time': dynamic(() => import('./what-time/Room'), { ssr: false }),
 };
 
 /** The thin frame every room shares: a way back, a way on, and the site's own stage put to sleep. */

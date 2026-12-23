@@ -43,6 +43,7 @@ export function HubController() {
     const sections = [...document.querySelectorAll<HTMLElement>('main section[data-stage]')];
     const work = document.getElementById('work');
     const rows = [...document.querySelectorAll<HTMLElement>('.row[data-proj]')];
+    const bar = document.querySelector<HTMLElement>('header.bar'), hudEl = document.getElementById('hud');
     const rail = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
 
     const renderHud = () => {
@@ -72,7 +73,13 @@ export function HubController() {
     const measure = () => {
       const vh = window.innerHeight;
       let goal = 0;
-      for (let s = 1; s < sections.length; s++) goal += clamp01((vh * 0.95 - sections[s].getBoundingClientRect().top) / (vh * 0.65));
+      // the globe is wound over nearly a whole screen, while the night comes up behind it; the other changes are quicker
+      const tops = sections.map((s) => s.getBoundingClientRect().top);
+      for (let s = 1; s < sections.length; s++) goal += clamp01((vh * 0.95 - tops[s]) / (vh * (s === 1 ? 0.9 : 0.65)));
+      // the header and the HUD take the colours of the section they are over
+      const over = (y: number) => { let k = 0; tops.forEach((t, s) => { if (t < y) k = s; }); return sections[k]?.dataset.world ?? 'about'; };
+      if (bar) bar.dataset.world = over(34);
+      if (hudEl) hudEl.dataset.world = over(vh - 70);
       live.goalP = goal;
       const cur = sections[Math.min(sections.length - 1, Math.round(goal))];
       const stage = vh * 0.4;
@@ -84,7 +91,6 @@ export function HubController() {
     const setProj = (n: number) => {
       live.proj = n;
       rows.forEach((r) => r.classList.toggle('live', Number(r.dataset.proj) === n));
-      document.querySelectorAll('[data-jump]').forEach((e) => e.classList.toggle('on', Number((e as HTMLElement).dataset.jump) === n));
       if (n >= 0) document.body.dataset.proj = String(n); else delete document.body.dataset.proj;
       emit('hud');
     };
@@ -127,17 +133,34 @@ export function HubController() {
       onToggle: (self) => { if (self.isActive) flyTo(placeIndex(st.dataset.place ?? ''), 'scroll'); },
     }));
 
-    // Work: scrolling walks through the projects one at a time
-    rows.forEach((row) => {
-      const n = Number(row.dataset.proj);
-      ScrollTrigger.create({
-        trigger: row, start: 'top 58%', end: 'bottom 58%',
-        onToggle: (self) => { if (self.isActive) setProj(n); else if (live.proj === n) setProj(-1); },
-      });
+    // Work, wide screens: the list is pinned and each stretch of scroll opens the next project. Pointing at another one
+    // shows its scene without moving the list. Phones: each project is a stretch of the page.
+    const pinned = window.matchMedia('(min-width: 861px)'), track = document.querySelector<HTMLElement>('.work-track'), list = document.querySelector<HTMLElement>('.projs');
+    let opened = -2, hovered = -1;
+    const lead = 0.6; // the first stretch, in parts of one project, belongs to the heading and the braid
+    const turn = () => {
+      if (!track) return;
+      const r = track.getBoundingClientRect(), vh = window.innerHeight; let i = -1;
+      if (pinned.matches) { const run = r.height - vh; if (r.top < vh * 0.5 && r.bottom > vh * 0.45) i = Math.max(-1, Math.min(rows.length - 1, Math.floor((-r.top / run) * (rows.length + lead) - lead))); }
+      else i = rows.findIndex((x) => { const b = x.getBoundingClientRect(); return b.top < vh * 0.58 && b.bottom > vh * 0.3; });
+      if (i === opened) return;
+      opened = i;
+      rows.forEach((x, k) => { x.classList.toggle('open', k === i); x.classList.toggle('past', k < i); });
+      if (hovered < 0) setProj(i < 0 ? -1 : Number(rows[i].dataset.proj));
+    };
+    const drawn = new ResizeObserver(() => { // the lit part of the thread ends at the open project's knot
+      if (list) list.style.setProperty('--run', `${opened < 0 ? 0 : rows[opened].getBoundingClientRect().top - list.getBoundingClientRect().top + 16}px`);
     });
-    const jumps = [...document.querySelectorAll<HTMLElement>('[data-jump]')], cleanups: (() => void)[] = [];
-    jumps.forEach((el) => {
-      const n = Number(el.dataset.jump), over = (e: PointerEvent) => { if (e.pointerType === 'mouse') setProj(n); }, focus = () => setProj(n), out = () => { if (window.scrollY + window.innerHeight * 0.58 < (rows[0]?.getBoundingClientRect().top ?? 0) + window.scrollY) setProj(-1); };
+    rows.forEach((x) => drawn.observe(x));
+    const goProj = (i: number, smooth: boolean) => {
+      if (!track || i < 0) return;
+      if (!pinned.matches) { rows[i].scrollIntoView(); return; }
+      window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + ((i + lead + 0.4) / (rows.length + lead)) * (track.offsetHeight - window.innerHeight), behavior: smooth && !reduced ? 'smooth' : 'instant' });
+    };
+    const fromHash = () => { const m = /^#work-([\w-]+)$/.exec(window.location.hash); if (m) requestAnimationFrame(() => goProj(rows.findIndex((x) => x.parentElement?.id === `work-${m[1]}`), false)); };
+    const cleanups: (() => void)[] = [];
+    rows.forEach((el, i) => {
+      const n = Number(el.dataset.proj), over = (e: PointerEvent) => { if (e.pointerType === 'mouse' && pinned.matches) { hovered = n; setProj(n); } }, focus = () => { if (el.matches(':focus-visible') && i !== opened) goProj(i, false); }, out = () => { if (hovered < 0) return; hovered = -1; setProj(opened < 0 ? -1 : Number(rows[opened].dataset.proj)); };
       el.addEventListener('pointerenter', over); el.addEventListener('focus', focus); el.addEventListener('pointerleave', out);
       cleanups.push(() => { el.removeEventListener('pointerenter', over); el.removeEventListener('focus', focus); el.removeEventListener('pointerleave', out); });
     });
@@ -150,8 +173,8 @@ export function HubController() {
     });
     const offHud = on('hud', renderHud);
 
-    const onScroll = () => { holdWhileScrolling(); measure(); if (live.world === 'work') renderHud(); };
-    const onLayout = () => { ScrollTrigger.refresh(); measure(); };
+    const onScroll = () => { holdWhileScrolling(); measure(); turn(); if (live.world === 'work') renderHud(); };
+    const onLayout = () => { ScrollTrigger.refresh(); measure(); turn(); };
     // Hide top-left brand while the hero <h1> name is on screen so the name never doubles up
     const heroEl = document.querySelector<HTMLElement>('#about .hero-name');
     const syncHeroFlag = () => {
@@ -167,6 +190,9 @@ export function HubController() {
     if (heroEl && heroIo) heroIo.observe(heroEl);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', measure);
+    window.addEventListener('resize', turn);
+    window.addEventListener('hashchange', fromHash);
+    turn(); fromHash();
     window.addEventListener('hub:layout', onLayout);
     measure();
     live.p = live.goalP;
@@ -179,10 +205,15 @@ export function HubController() {
       delete document.body.dataset.hero;
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', turn);
+      window.removeEventListener('hashchange', fromHash);
+      drawn.disconnect();
       window.removeEventListener('hub:layout', onLayout);
       window.removeEventListener('intro:reveal', releaseIntro);
       window.removeEventListener('intro:done', releaseIntro);
       writeHud([]);
+      if (bar) delete bar.dataset.world;
+      if (hudEl) delete hudEl.dataset.world;
       rail.forEach((a) => a.classList.remove('on'));
       delete document.body.dataset.thread; delete document.body.dataset.proj;
       document.body.dataset.world = 'about';

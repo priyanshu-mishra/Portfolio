@@ -26,25 +26,29 @@ export const INTRO_DIST = 3.2;
  * `k` shrinks the wide ones so they sit beside the copy. Used by the hero and the Side section; Work rooms have their own angles below.
  */
 const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number; k?: number; x?: number }> = {
-  network: { rx: 0.04, ry: -0.12, sway: 0.2, x: 0.3 }, portrait: { rx: 0, ry: -0.06, sway: 0.2 }, record: { rx: 0.34, ry: -0.85, sway: 0.08, k: 0.76 }, book: { rx: 0.72, ry: 0.95, sway: 0.12, k: 0.64 }, ship: { rx: 0.3, ry: -0.6, sway: 0.16, k: 0.8 },
-  stacks: { rx: 0.4, ry: 0.5, sway: 0.1 }, rails: { rx: 0.4, ry: 0.6, sway: 0.1 }, roots: { rx: 0.05, ry: 0.2, sway: 0.2 }, earth: { rx: 0, ry: 0, sway: 0.34 },
+  network: { rx: 0.04, ry: -0.12, sway: 0.2, x: 0.3 }, portrait: { rx: 0, ry: -0.06, sway: 0.2, k: 0.78, x: 0.5 },   stacks: { rx: 0.4, ry: 0.5, sway: 0.1 }, rails: { rx: 0.4, ry: 0.6, sway: 0.1 }, roots: { rx: 0.05, ry: 0.2, sway: 0.2 }, earth: { rx: 0, ry: 0, sway: 0.34 },
   waves: { rx: 0.95, ry: 0, sway: 0, spin: 0.05, k: 0.82 }, belt: { rx: 0.1, ry: 0, sway: 0.5 }, iris: { rx: -0.08, ry: 0.5, sway: 0.22, k: 0.86 }, table: { rx: 0.62, ry: 0, sway: 0, spin: 0.08, k: 0.74 },
   pages: { rx: 0.72, ry: 0.35, sway: 0.12, k: 0.76 }, frame: { rx: 0.08, ry: -0.5, sway: 0.16, k: 0.78 }, line: { rx: 0, ry: 0, sway: 0 },
+  sand: { rx: 0.2, ry: -0.3, sway: 0.12, k: 1.12, x: 0.5 }, flock: { rx: 0.08, ry: 0, sway: 0.18, k: 0.92, x: 0.35 }, wave: { rx: 0.16, ry: -0.56, sway: 0.07, k: 0.82, x: 0.55 },
+  throw: { rx: 0.1, ry: -0.14, sway: 0.16, k: 1, x: 0.15 }, obscura: { rx: 0.24, ry: -1.02, sway: 0.18, k: 0.95, x: 0.3 }, plate: { rx: 0.98, ry: 0.5, sway: 0.1, k: 0.86, x: 0.35 }, layout: { rx: 0.1, ry: -0.42, sway: 0.12, k: 0.82, x: 0.35 },
+  signal: { rx: 0.2, ry: 0, sway: 0.1 }, vessel: { rx: 0.2, ry: -0.6, sway: 0.1 }, arena: { rx: 0.6, ry: 0.2, sway: 0.1 }, reader: { rx: 0, ry: 0, sway: 0.1 }, thread: { rx: 0.1, ry: 0, sway: 0.1 },
 };
 
 /** Work on the hub: each project's model has its own angle, height and size beside the copy. */
 const WORK_POSE = [
-  { rx: 0.1, ry: 0.0, y: -0.5, k: 0.72 }, { rx: 0.14, ry: -1.06, y: -0.1, k: 0.74 }, { rx: -0.08, ry: -0.4, y: -0.42, k: 0.8 },
+  { rx: 0.12, ry: -0.9, y: 0.05, k: 0.86 }, { rx: 0.2, ry: -0.5, y: 0.1, k: 0.8 }, { rx: 0.2, ry: -0.7, y: 0, k: 0.86 },
   { rx: 0.0, ry: 0.75, y: -0.28, k: 0.88 }, { rx: 0.0, ry: 0.9, y: -0.3, k: 0.74 }, { rx: -0.3, ry: 0.1, y: -0.3, k: 0.8 },
+  { rx: 0, ry: -0.5, y: 0.1, k: 0.86 },
 ];
 /** Project rooms open on a full-screen scene; scrolling flies the camera from the first view to the second. */
 const ROOM_SHOT: { from: V3; at: V3; to: V3; at2: V3; fov: number }[] = [
-  { from: [-1.9, 1.7, 4.5], at: [-0.75, 0.2, 0], to: [-2.0, 0.55, 1.75], at2: [-2.2, 0.1, 0], fov: 40 },
-  { from: [3.1, 1.35, 3.6], at: [0.3, -0.35, 0], to: [2.2, 0.1, 2.0], at2: [0.7, -0.35, -0.4], fov: 40 },
-  { from: [2.6, 0.75, 3.0], at: [0.1, -0.05, 0], to: [1.7, -0.15, 1.2], at2: [0.1, 0.05, 0], fov: 40 },
+  { from: [-3.6, 1.0, 3.1], at: [-0.3, 0, 0], to: [-3.0, 0.05, 0.1], at2: [0, 0, 0], fov: 42 },
+  { from: [1.6, 2.5, 4.3], at: [0, -0.35, 0], to: [0.7, 0.05, 1.7], at2: [-0.2, -0.45, -0.6], fov: 40 },
+  { from: [1.8, 0.75, 3.9], at: [0, -0.35, 0], to: [0.5, -0.2, 2.2], at2: [-0.1, -0.35, -0.8], fov: 42 },
   { from: [2.7, 1.1, 3.5], at: [0, -0.3, 0], to: [1.2, -0.35, 2.0], at2: [-0.3, -0.2, -0.3], fov: 40 },
   { from: [-3.3, 1.25, 4.3], at: [-0.45, -0.25, 0], to: [-2.6, -0.1, 0.25], at2: [1.5, -0.05, 0], fov: 44 },
   { from: [1.1, 1.0, 4.7], at: [0, 0.05, 0], to: [1.3, -0.7, 2.3], at2: [0, -0.8, 0], fov: 40 },
+  { from: [0.9, 0.7, 5.6], at: [0.2, 0, 0], to: [-0.5, 0.15, 2.0], at2: [0.3, 0, 0], fov: 40 },
 ];
 
 export interface FrameInput {

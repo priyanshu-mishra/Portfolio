@@ -1,12 +1,12 @@
 /**
  * The solid half of each project: lit models that stand inside the particle shapes and are built from the
  * same data (form-data.ts). WorkDeck's controls and the project rooms drive them through live.workCtrl.
- * 0 record, 1 order book, 2 ship, 3 capital stacks, 4 ledgers, 5 evidence tree.
+ * 3 capital stacks, 4 ledgers, 5 evidence tree. The other scenes are all dots (motion.ts).
  */
 import * as THREE from 'three';
 import { live, setWorkCtrl, verb } from './bridge';
-import { apexRecord, creditGraph, varRecord, type VarRecord } from './forms';
-import { BOOK, READINGS, RECORD, bookBoxes, bookX, bookZ, creditTree, shipBeam, stacks, type ApexRecord, type P3 } from './form-data';
+import { creditGraph } from './forms';
+import { creditTree, stacks } from './form-data';
 
 const ease = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
@@ -57,78 +57,6 @@ const flat = (color: string, o: Partial<THREE.MeshBasicMaterialParameters> = {})
 
 interface Model { root: THREE.Group; update(vis: number, dt: number, t: number, still: boolean): void; dispose(): void }
 const C = (s: string) => new THREE.Color(s);
-
-// ── 0: one method's limit as a lit curtain, with the losses that went through it ──
-function recordModel(V: VarRecord): Model {
-  const root = new THREE.Group(), T = V.dates.length, METHODS = ['gaussian', 'hist', 'garch', 'gjr', 'fhs', 'split', 'rolling', 'aci', 'dtaci'];
-  const X = (i: number) => (i / (T - 1) - 0.5) * RECORD.w, Y = (v: number) => v * RECORD.h + RECORD.y;
-  const pos = new Float32Array(T * 6), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const side = new Float32Array(T * 2).map((_, i) => i % 2); geo.setAttribute('aS', new THREE.BufferAttribute(side, 1));
-  geo.setIndex(Array.from({ length: T - 1 }, (_, i) => [i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2]).flat());
-  const U = { uC: { value: C('#45E0BC') }, uO: { value: 0 }, uDraw: { value: 0 } };
-  const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    vertexShader: `attribute float aS; varying float vS; varying float vX; void main(){ vS = aS; vX = position.x / ${RECORD.w.toFixed(2)} + .5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `uniform vec3 uC; uniform float uO, uDraw; varying float vS; varying float vX; void main(){ if (vX > uDraw) discard; float lip = 1. - smoothstep(0., .02, vS); float head = exp(-(uDraw - vX) * 40.) * step(uDraw, .999); gl_FragColor = vec4(mix(uC, vec3(1.), lip * .5 + head * .5), uO * (lip * .95 + pow(1. - vS, 2.4) * .42 + head * .5)); }` });
-  const curtain = new THREE.Mesh(geo, mat); curtain.frustumCulled = false; curtain.renderOrder = -5; root.add(curtain);
-  const red = C('#FF5A45'), bars = solids(Array.from({ length: 220 }, () => ({ x: 0, y: 0, z: 0, w: 0, h: 0, d: 0, t: 5, c: red })), 0.2); root.add(bars.mesh);
-  let key = '', draw = 0;
-  function build() {
-    const { varConf, varMethod } = live.workCtrl, L = V.levels[String(varConf) as '95' | '99'], v = L.var[varMethod], b = L.breach[varMethod];
-    const z = (METHODS.indexOf(varMethod) / 8 - 0.5) * RECORD.d + (varConf === 99 ? 0.05 : 0); let k = 0;
-    for (let i = 0; i < T; i++) { pos.set([X(i), Y(v[i]), z, X(i), Y(v[i]) - 0.62, z], i * 6); if (b[i] === '1' && k < 220) { const y = Y(Math.min(V.r[i], v[i] - 25)); bars.set(k++, { x: X(i), y, z: z + 0.012, w: 0.012, h: Y(v[i]) - y, d: 0.012, t: (i / T), c: red }); } }
-    for (; k < 220; k++) bars.set(k, { x: 0, y: 0, z: 0, w: 0, h: 0, d: 0, t: 5, c: red });
-    geo.attributes.position.needsUpdate = true; (bars.mesh.geometry.getAttribute('aT') as THREE.BufferAttribute).needsUpdate = true; bars.touch(); draw = 0;
-  }
-  return { root, update(vis, dt, _t, still) {
-    const k = `${live.workCtrl.varConf}${live.workCtrl.varMethod}`; if (k !== key) { key = k; build(); }
-    if (vis < 0.05) draw = 0;
-    draw = still ? 1 : Math.min(1, draw + dt * 0.42 * (vis > 0.5 ? 1 : 0)); const e = ease(draw);
-    U.uO.value = vis * 0.9; U.uDraw.value = e; bars.U.uHead.value = e >= 1 ? 2 : e; bars.U.uOpacity.value = vis;
-  }, dispose() { geo.dispose(); mat.dispose(); bars.dispose(); } };
-}
-
-// ── 1: the recorded book, replayed tick by tick ──
-function bookModel(A: ApexRecord): Model {
-  const root = new THREE.Group(), bid = C('#1FA98A'), ask = C('#D9402E');
-  const S = solids(bookBoxes(A).map((b) => ({ x: b.x, y: b.y, z: b.z, w: b.w, h: b.h * 0.985, d: b.d, t: b.t / 300, c: b.s < 0 ? bid : ask })), 0.1); root.add(S.mesh);
-  const lg = new THREE.BufferGeometry().setFromPoints(A.f.map(([m], i) => new THREE.Vector3(bookX(m), BOOK.y + 0.02, bookZ(i + 1)))), lm = new THREE.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthTest: false });
-  const mid = new THREE.Line(lg, lm); mid.renderOrder = 3; root.add(mid);
-  let seq = -1, head = 0, flash = 0, was = false;
-  return { root, update(vis, dt, _t, still) {
-    const w = live.workCtrl;
-    if (seq !== w.apexSeq) { if (seq >= 0) { if (w.apexAction === 'crash') { head = 140 / 300; verb('splash', { strength: 1 }); } else if (w.apexAction === 'replay') head = 0; else { flash = 1; verb('splash', { strength: 0.5 }); } } seq = w.apexSeq; }
-    if (vis > 0.3 && !was) { was = true; head = 0; } else if (vis < 0.02) was = false;
-    head = still ? 1.05 : Math.min(1.05, head + dt * 0.24); flash *= Math.exp(-3 * dt);
-    S.U.uHead.value = head; S.U.uOpacity.value = vis; S.U.uFlash.value = flash * 0.7; lm.opacity = vis * 0.9; lg.setDrawRange(0, Math.floor(Math.min(1, head) * 300));
-  }, dispose() { S.dispose(); lg.dispose(); lm.dispose(); } };
-}
-
-// ── 2: a drawn ship and a made-up field of 28 readings ──
-function shipModel(): Model {
-  const root = new THREE.Group(), Y = -0.62, L = 1.55, P: number[] = [], N = 48, M = 8;
-  const at = (i: number, j: number, s: number): P3 => { const u = (i / N) * 2 - 1, v = j / M; return [u * L * (0.94 + 0.06 * v), Y + v * (0.2 + 0.1 * Math.max(0, u)), s * shipBeam(u) * (0.72 + 0.28 * v) * 0.985]; };
-  for (const s of [1, -1]) for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = at(i, j, s), b = at(i + 1, j, s), c = at(i + 1, j + 1, s), d = at(i, j + 1, s); P.push(...(s > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c]).flat()); }
-  for (let i = 0; i < N; i++) { const a = at(i, M, 1), b = at(i + 1, M, 1), c = at(i + 1, M, -1), d = at(i, M, -1); P.push(...[a, b, c, a, c, d].flat()); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
-  const hullU = { uO: { value: 0 } }, hm = new THREE.ShaderMaterial({ uniforms: hullU, transparent: true, side: THREE.DoubleSide,
-    vertexShader: 'varying vec3 vN; varying float vY; void main(){ vN = normalize(mat3(modelMatrix) * normal); vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'uniform float uO; varying vec3 vN; varying float vY; void main(){ float k = max(0., dot(vN, vec3(.46,.72,.52))), b = max(0., dot(vN, vec3(-.6,.2,-.6))); gl_FragColor = vec4(vec3(.05,.09,.13) + vec3(.34,.46,.54) * k + vec3(.05,.28,.34) * b, uO); }' });
-  const hull = new THREE.Mesh(g, hm); hull.renderOrder = -4; root.add(hull);
-  const grey = C('#6F8894'), S = solids(([[0.18, 0.21, 0.72, 0.18, 0.3], [0.3, 0.39, 0.36, 0.15, 0.24], [-0.42, 0.21, 0.36, 0.2, 0.24], [-0.9, 0.21, 0.34, 0.1, 0.26], [0.86, 0.27, 0.2, 0.08, 0.14], [0.3, 0.54, 0.025, 0.56, 0.025], [0.3, 0.8, 0.05, 0.02, 0.4], [-0.42, 0.41, 0.09, 0.12, 0.09]] as const).map(([x, y, w, h, d]) => ({ x, y: Y + y, z: 0, w, h, d, t: 0, c: grey })), 0.25); root.add(S.mesh);
-  const calm = C('#3CC9D9'), hot = C('#FF5A45'), R = solids(READINGS.map((a, i) => { const th = (i / READINGS.length) * Math.PI * 2; return { x: 0.3 + Math.cos(th) * 1.5, y: Y + 1.22, z: Math.sin(th) * 1.5, w: 0.035, h: a * 0.5, d: 0.035, t: 0, c: calm.clone() }; }), 0.5); root.add(R.mesh);
-  const sg = new THREE.CircleGeometry(1.5, 96), su = { uO: { value: 0 }, uA: { value: 0 } }, sm = new THREE.ShaderMaterial({ uniforms: su, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    vertexShader: 'varying vec2 vP; void main(){ vP = position.xy / 1.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'uniform float uO, uA; varying vec2 vP; void main(){ float a = fract((uA - atan(vP.y, vP.x)) / 6.28318), d = length(vP); gl_FragColor = vec4(.24, .78, .85, uO * (exp(-a * 9.) * .5 + exp(-a * 160.) * .7) * (1. - smoothstep(.98, 1., d))); }' });
-  const sweep = new THREE.Mesh(sg, sm); sweep.rotation.x = -Math.PI / 2; sweep.position.set(0.3, Y + 1.21, 0); sweep.renderOrder = 2; root.add(sweep);
-  const cut = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.004, 6, 160), flat('#FFFFFF')); cut.rotation.x = Math.PI / 2; root.add(cut);
-  return { root, update(vis, _dt, t, still) {
-    const th = live.workCtrl.navalThreshold, a = still ? 1.2 : t * 0.9;
-    READINGS.forEach((v, i) => { const lag = (((a + (i / READINGS.length) * Math.PI * 2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2), echo = still ? 0.6 : Math.exp(-lag * 0.5); R.list[i].c.copy(v >= th ? hot : calm).multiplyScalar(0.45 + 0.9 * echo); R.set(i, R.list[i]); }); R.touch();
-    cut.position.set(0.3, Y + 1.22 + th * 0.5, 0); (cut.material as THREE.MeshBasicMaterial).opacity = vis * 0.6;
-    root.position.y = still ? 0 : Math.sin(t * 0.7) * 0.012; root.rotation.z = still ? 0 : Math.sin(t * 0.55) * 0.008;
-    hullU.uO.value = S.U.uOpacity.value = R.U.uOpacity.value = su.uO.value = vis; su.uA.value = -a;
-  }, dispose() { g.dispose(); hm.dispose(); S.dispose(); R.dispose(); sg.dispose(); sm.dispose(); cut.geometry.dispose(); (cut.material as THREE.Material).dispose(); } };
-}
 
 // ── 3: thirteen illustrative capital stacks; below cover, the equity slips and falls ──
 function stacksModel(): Model {
@@ -192,9 +120,9 @@ function rootsModel(G: Graph): Model {
 
 export function createWorkModels(parent: THREE.Object3D) {
   const root = new THREE.Group(); parent.add(root);
-  const make: (() => Promise<Model>)[] = [async () => recordModel(await varRecord()), async () => bookModel(await apexRecord()), async () => shipModel(), async () => stacksModel(), async () => railsModel(), async () => rootsModel(await creditGraph() as Graph)];
+  const make: ((() => Promise<Model>) | null)[] = [null, null, null, async () => stacksModel(), async () => railsModel(), async () => rootsModel(await creditGraph() as Graph), null];
   const models: (Model | null)[] = make.map(() => null), asked = new Set<number>(), vis = make.map(() => 0); let dead = false;
-  const want = (i: number) => { if (asked.has(i)) return; asked.add(i); make[i]().then((m) => { if (dead) { m.dispose(); return; } m.root.visible = false; root.add(m.root); models[i] = m; }).catch(() => { asked.delete(i); }); };
+  const want = (i: number) => { const f = make[i]; if (!f || asked.has(i)) return; asked.add(i); f().then((m) => { if (dead) { m.dispose(); return; } m.root.visible = false; root.add(m.root); models[i] = m; }).catch(() => { asked.delete(i); }); };
   return {
     update(w2: number, dt: number, t: number, still: boolean) {
       if (w2 > 0.05 && live.proj >= 0) want(live.proj);

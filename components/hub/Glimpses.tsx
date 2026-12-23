@@ -64,6 +64,7 @@ export function Glimpses({ children }: { children: React.ReactNode }) {
       <div className="glimpses rv">
         <p className="glimpse" aria-live={auto ? 'off' : 'polite'}>
           <span key={i} className="glimpse-in">{g.line} {g.href.startsWith('#') ? <a href={g.href}>{g.link}</a> : <Link href={g.href}>{g.link}</Link>}</span>
+          <span id="form-note" className="mono" aria-hidden="true" />
         </p>
         <div className="glimpse-row">
           <ul aria-label="Interests: each one reshapes the particles">

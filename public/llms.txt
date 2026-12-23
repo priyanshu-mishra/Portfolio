@@ -49,6 +49,12 @@
    - Caveats: paused and unfinished; bank settlement is simulated; no automated tests yet.
    - Code: https://github.com/priyanshu-mishra/Kodu
 
+7. **Better with Less** (`/work/better-with-less`)
+   - Four-person NLP course project (Saurabh Patil, Priyanshu Mishra, Devesh Thavalam, Anshit Kumar; November 2026) replicating Ding et al. 2025 (JPMorgan Chase, arXiv:2509.25803): small PyTorch models that turn raw card-transaction strings into merchant names.
+   - Our synthetic benchmark, 300 receipts per split: 1.72M decoder-only model 78.0% hard split / 94.1% weighted; LoRA-tuned Qwen2.5-0.5B (494M) 85.7% / 95.8%.
+   - Caveats: synthetic data only; the tuned 494M model beat the small one; the ZIP-catalogue match does much of the work; not affiliated with JPMorgan.
+   - Live demo: https://priyanshu-mishra.github.io/better-with-less-demo/ | Code: https://github.com/priyanshu-mishra/better-with-less-demo
+
 ## Side Quests & Links
 
 - **Side quests** (`/side`): eight finished rooms: a sympathetic string instrument (`/side/sympathetic`), a groovebox about microtiming (`/side/offbeat`), 1,741 days of Aegis data as a playable vinyl record (`/side/the-record`), a darkroom simulator (`/side/darkroom`), jiu-jitsu as a graph game (`/side/position`), a reward-hacking lab with live Q-learning (`/side/careful`), a particle-life simulation (`/side/small-rules`) and a library of every possible page (`/side/every-book`).

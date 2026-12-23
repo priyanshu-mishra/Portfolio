@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { live, on, setWorkCtrl, verb } from './bridge';
 import { READINGS, stacks } from './form-data';
 
-const NAMES = ['Aegis: risk', 'Apex Arena', 'Naval telemetry', 'Data-centre finance', 'Kodu', 'Aegis: credit'] as const;
+const NAMES = ['Aegis: risk', 'Apex Arena', 'Naval telemetry', 'Data-centre finance', 'Kodu', 'Aegis: credit', 'Better with Less'] as const;
 const VAR_METHODS: { id: 'aci' | 'dtaci' | 'gaussian' | 'garch' | 'hist'; label: string }[] = [
   { id: 'aci', label: 'ACI' },
   { id: 'dtaci', label: 'DtACI' },
@@ -60,7 +60,7 @@ export function WorkDeck({ proj }: { proj: number }) {
     <section className="work-deck" aria-label={`${NAMES[active]}: change the scene`}>
       {active === 0 && (
         <>
-          <p className="mono wd-note">The lit curtain is one method’s loss limit for 1,741 days. Red marks the days it broke.</p>
+          <p className="mono wd-note">The wall is one method’s loss limit, day by day, for 1,741 days. Red thorns are the days that broke through it.</p>
           <div className="wd-bar">
             {([99, 95] as const).map((c) => (
               <button key={c} type="button" className="thread" aria-pressed={wc.varConf === c}
@@ -86,7 +86,7 @@ export function WorkDeck({ proj }: { proj: number }) {
 
       {active === 1 && (
         <>
-          <p className="mono wd-note">A simulated market, 300 ticks deep. Teal is people waiting to buy, red is people waiting to sell.</p>
+          <p className="mono wd-note">A simulated order book as a stadium. The pit is this moment, each ring behind it is a moment earlier, and the stands are as high as the queue. Buyers and sellers sit apart.</p>
           <div className="wd-bar">
             <button type="button" className="thread" onClick={() => setWorkCtrl({ apexAction: 'order', apexSeq: wc.apexSeq + 1 })}>
               Place order
@@ -106,7 +106,7 @@ export function WorkDeck({ proj }: { proj: number }) {
 
       {active === 2 && (
         <>
-          <p className="mono wd-note">The ship and its 28 readings are made up. The client’s data is not public.</p>
+          <p className="mono wd-note">These 28 readings are made up. The client’s data is not public. What stands above the threshold lights up.</p>
           <label className="mono slider wd-slider">
             Threshold <b>{wc.navalThreshold.toFixed(2)}</b>
             <input type="range" min={0.20} max={0.90} step={0.02} value={wc.navalThreshold}
@@ -145,6 +145,16 @@ export function WorkDeck({ proj }: { proj: number }) {
           <p className="mono wd-readout" aria-live="polite">
             <b>{wc.koduPairs}</b> transfers sent. The two sides still sum to zero.
           </p>
+        </>
+      )}
+
+      {active === 6 && (
+        <>
+          <p className="mono wd-note">Three test receipts from the project’s own demo. The small cube is the 1.72M model that reads them. The large one is the 494M model at the same scale.</p>
+          <div className="wd-bar">
+            <button type="button" className="thread" onClick={() => setWorkCtrl({ readSeq: wc.readSeq + 1 })}>Read all three</button>
+          </div>
+          <p className="mono wd-readout" aria-live="polite">{wc.readSeq ? 'Walmart and Netflix are right. Southwest Airlines is wrong: it was Southwest Vacations.' : 'One at a time, for ever.'}</p>
         </>
       )}
 

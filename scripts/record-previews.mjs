@@ -1,6 +1,6 @@
 /**
- * Records the hover previews of the three public project sites.
- *   node scripts/record-previews.mjs [aegis|aegis-credit|apex-arena ...]
+ * Records the hover previews of the public project sites.
+ *   node scripts/record-previews.mjs [aegis|aegis-credit|apex-arena|better-with-less ...]
  * Writes public/previews/<slug>.mp4 (960x600, muted H.264) and <slug>.webp, and stamps the date
  * in components/hub/preview/recorded.json. Needs ffmpeg and cwebp on the PATH.
  */
@@ -111,11 +111,22 @@ const TAKES = {
       await sleep(6200);
     },
   },
+  // The demo reads two quiz receipts: one it gets right, then the one it gets wrong.
+  'better-with-less': {
+    url: 'better-with-less-demo/?present#/open', poster: 7.6,
+    viewport: { width: 1280, height: 800 }, // the presenter stage needs at least 1280x720
+    async set() { await sleep(2500); },
+    async run(page) {
+      await sleep(300);
+      for (const wait of [900, 1900, 900, 4500]) { await page.keyboard.press('ArrowRight'); await sleep(wait); }
+    },
+  },
 };
 
 async function record(browser, slug) {
   const take = TAKES[slug];
-  const ctx = await browser.newContext({ viewport: { width: 1000, height: 625 } });
+  const viewport = take.viewport ?? { width: 1000, height: 625 };
+  const ctx = await browser.newContext({ viewport });
   await ctx.addInitScript(CURSOR);
   const page = await ctx.newPage();
   await page.goto(SITE + take.url, { waitUntil: 'networkidle', timeout: 90000 });
@@ -131,7 +142,7 @@ async function record(browser, slug) {
     frames.push({ file, t: metadata.timestamp });
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1000, maxHeight: 625 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: viewport.width, maxHeight: viewport.height });
   await take.run(page);
   const end = Date.now() / 1000;
   await cdp.send('Page.stopScreencast');
@@ -140,7 +151,8 @@ async function record(browser, slug) {
 
   // the screencast sends a frame only when something changes, so each one carries its own duration
   const list = frames.map((f, i) => `file '${f.file}'\nduration ${Math.max(0.001, (frames[i + 1]?.t ?? Math.max(end, f.t + 0.04)) - f.t).toFixed(3)}`).join('\n');
-  fs.writeFileSync(path.join(tmp, 'list.txt'), list);
+  // the concat demuxer drops the last duration unless the last frame is listed again
+  fs.writeFileSync(path.join(tmp, 'list.txt'), `${list}\nfile '${frames.at(-1).file}'`);
   const mp4 = path.join(OUT, `${slug}.mp4`), webp = path.join(OUT, `${slug}.webp`);
   const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
   ff('-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-t', '9', '-vf', 'fps=25,scale=960:600:flags=lanczos,format=yuv420p',

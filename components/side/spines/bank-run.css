@@ -1,0 +1,6 @@
+.bank-run-turn { transform-origin: 280px 330px; animation: bank-run-turn 24s linear infinite paused; }
+.bank-run-thread { stroke-dasharray: 34 12; animation: bank-run-thread 1.1s linear infinite paused; }
+li:is(:hover, :focus-within) .bank-run-turn, li:is(:hover, :focus-within) .bank-run-thread { animation-play-state: running; }
+@keyframes bank-run-turn { to { transform: rotate(360deg); } }
+@keyframes bank-run-thread { to { stroke-dashoffset: -92; } }
+@media (prefers-reduced-motion: reduce) { .bank-run-turn, .bank-run-thread { animation: none !important; } }

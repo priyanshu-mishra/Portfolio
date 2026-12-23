@@ -1,0 +1,77 @@
+[data-slug="bank-run"] { --ink: #2a1240; --paper: #e7d9e8; --acc: #b3124f; --green: #1d6650; --nav-ink: var(--ink); overflow: hidden; background: var(--paper); }
+[data-slug="bank-run"] .br { position: relative; height: 100dvh; min-height: 560px; overflow: hidden; color: var(--ink); font-size: 14px; line-height: 1.45; user-select: none; }
+[data-slug="bank-run"] canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+[data-slug="bank-run"] section { min-height: 0; height: auto; margin: 0; }
+[data-slug="bank-run"] section::before { content: none; }
+[data-slug="bank-run"] :is(h2, h3) { font-family: var(--room-font); font-weight: 400; margin: 0; }
+[data-slug="bank-run"] button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); border-radius: 0; min-height: 44px; min-width: 44px; padding: 0 14px; cursor: pointer; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px #2a124055; transition: transform .14s cubic-bezier(.23, 1, .32, 1), background-color .14s, color .14s; }
+@media (hover: hover) { [data-slug="bank-run"] button:not(:disabled):hover { background: #f4ebf5; } }
+[data-slug="bank-run"] button:active:not(:disabled) { transform: scale(.96); }
+[data-slug="bank-run"] button:disabled { opacity: .72; cursor: default; border-style: dashed; }
+[data-slug="bank-run"] button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px #e7d9e888; }
+[data-slug="bank-run"] button.go { background: var(--acc); color: #fff; border-color: var(--acc); box-shadow: inset 0 0 0 2px var(--acc), inset 0 0 0 3px #ffffff99; }
+[data-slug="bank-run"] :is(button):focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
+
+[data-slug="bank-run"] .cover { position: absolute; left: clamp(20px, 5vw, 80px); top: 50%; translate: 0 -50%; width: min(460px, calc(100% - 40px)); pointer-events: none; animation: br-in .7s .5s cubic-bezier(.23, 1, .32, 1) both; }
+[data-slug="bank-run"] .cover h2 { font-size: clamp(64px, 12vw, 156px); line-height: .95; letter-spacing: -.01em; }
+[data-slug="bank-run"] .cover p { margin: 18px 0 22px; max-width: 38ch; font-size: 16px; background: #e7d9e8e0; }
+[data-slug="bank-run"] .cover button { pointer-events: auto; }
+[data-slug="bank-run"] .cover button { font-family: var(--room-font); font-size: 22px; padding: 4px 30px; min-height: 52px; }
+
+[data-slug="bank-run"] .head { position: absolute; left: 34px; top: 74px; max-width: min(520px, calc(100% - 340px)); pointer-events: none; }
+[data-slug="bank-run"] .head h2 { font-size: clamp(28px, 3.4vw, 46px); line-height: 1.05; }
+[data-slug="bank-run"] .head p { margin: 6px 0 0; background: #e7d9e8e0; width: fit-content; max-width: 52ch; }
+[data-slug="bank-run"] .score { position: absolute; right: 34px; top: 74px; display: flex; gap: 22px; margin: 0; text-align: right; pointer-events: none; }
+[data-slug="bank-run"] .score dt { font-size: 12px; }
+[data-slug="bank-run"] .score dd { margin: 0; font-family: var(--room-font); font-size: 42px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+[data-slug="bank-run"] .score dd.short { color: var(--acc); }
+
+[data-slug="bank-run"] .spots button { position: absolute; translate: -50% -50%; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; opacity: 1; }
+[data-slug="bank-run"] .spots button:hover { background: none; }
+[data-slug="bank-run"] .spots button:active { transform: none; }
+[data-slug="bank-run"] .spots button[aria-pressed="true"] { background: none; outline: 1.5px dashed var(--ink); }
+[data-slug="bank-run"] .armed .spots button, [data-slug="bank-run"] .br.armed .spots button { outline: 2px dashed #8f5e0e; outline-offset: 2px; }
+
+[data-slug="bank-run"] .vault { position: absolute; left: 32px; bottom: 58px; width: 140px; height: 92px; padding: 0; background: none; border: 0; box-shadow: none; cursor: grab; touch-action: none; display: flex; align-items: flex-end; justify-content: center; }
+[data-slug="bank-run"] .vault:hover { background: none !important; }
+[data-slug="bank-run"] .vault[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: none; outline: 2px dashed #8f5e0e; }
+[data-slug="bank-run"] .vault span { font-size: 11px; white-space: nowrap; background: var(--paper); padding: 0 4px; position: absolute; left: 4px; bottom: 100%; }
+
+[data-slug="bank-run"] .slip { position: absolute; right: 30px; bottom: 100px; width: min(300px, calc(100% - 40px)); max-height: calc(100% - 260px); overflow: auto; overscroll-behavior: contain; background: var(--paper); border: 3px double var(--ink); padding: 12px 14px; animation: br-in .22s cubic-bezier(.23, 1, .32, 1); }
+[data-slug="bank-run"] .slip h3 { font-size: 26px; }
+[data-slug="bank-run"] .slip p { margin: 4px 0 10px; font-size: 12.5px; }
+[data-slug="bank-run"] .slip div { display: grid; gap: 6px; margin-bottom: 6px; }
+[data-slug="bank-run"] .slip button { text-align: left; font-size: 13px; line-height: 1.25; padding: 6px 10px; }
+[data-slug="bank-run"] .slip .shut { border: 0; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; padding: 0; }
+
+[data-slug="bank-run"] .end { position: absolute; left: 50%; bottom: 100px; translate: -50% 0; width: min(620px, calc(100% - 32px)); background: var(--paper); border: 3px double var(--ink); outline: 1px solid var(--ink); outline-offset: 5px; padding: 14px 18px 16px; text-align: center; animation: br-in .45s cubic-bezier(.23, 1, .32, 1); }
+[data-slug="bank-run"] .end h3 { font-size: 32px; line-height: 1.1; }
+[data-slug="bank-run"] .end p { margin: 8px auto 12px; max-width: 52ch; }
+[data-slug="bank-run"] .end div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+[data-slug="bank-run"] .bar { position: absolute; left: 30px; right: 30px; bottom: 26px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; pointer-events: none; }
+[data-slug="bank-run"] .bar > div { display: flex; gap: 6px; pointer-events: auto; }
+[data-slug="bank-run"] .bar .sheets { margin-left: 156px; }
+[data-slug="bank-run"] .bar button { min-height: 44px; font-size: 13px; padding: 0 12px; }
+
+[data-slug="bank-run"] .how { position: absolute; z-index: 5; right: 30px; bottom: 80px; width: min(420px, calc(100% - 40px)); background: var(--paper); border: 3px double var(--ink); padding: 14px 16px; font-size: 13px; user-select: text; }
+[data-slug="bank-run"] .how p { margin: 0 0 10px; }
+
+@keyframes br-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@media (max-width: 1100px) { [data-slug="bank-run"] .bar .sheets { margin-left: 0; } [data-slug="bank-run"] .vault { bottom: 134px; } }
+@media (max-width: 700px) {
+  [data-slug="bank-run"] .cover { left: 20px; top: auto; bottom: 34px; translate: none; text-align: left; }
+  [data-slug="bank-run"] .head { left: 16px; right: 16px; top: 56px; max-width: none; }
+  [data-slug="bank-run"] .head h2 { font-size: 27px; }
+  [data-slug="bank-run"] .head p { font-size: 12.5px; }
+  [data-slug="bank-run"] .score { left: 16px; right: auto; top: 138px; text-align: left; }
+  [data-slug="bank-run"] .score dd { font-size: 28px; }
+  [data-slug="bank-run"] .vault { left: 0; bottom: 110px; width: 128px; }
+  [data-slug="bank-run"] .bar { left: 12px; right: 12px; bottom: 14px; gap: 6px; }
+  [data-slug="bank-run"] .bar > div { width: 100%; gap: 2px; }
+  [data-slug="bank-run"] .bar button { flex: 1 1 auto; padding: 0 5px; min-width: 44px; font-size: 12px; }
+  [data-slug="bank-run"] .slip { left: 12px; right: 12px; width: auto; bottom: 12px; max-height: 52%; z-index: 4; }
+  [data-slug="bank-run"] .end { bottom: 118px; }
+  [data-slug="bank-run"] .how { left: 12px; right: 12px; width: auto; bottom: 112px; }
+}
+@media (prefers-reduced-motion: reduce) { [data-slug="bank-run"] * { animation: none !important; transition: none !important; } }

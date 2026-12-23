@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { gsap } from 'gsap';
-import { emit, introRunning, live, on, readShotsMode, setIntroPhase, splash } from './bridge';
+import { emit, introRunning, live, on, type World, readShotsMode, setIntroPhase, splash } from './bridge';
 import { chooseEngine, createClassicBody, type Body } from './body';
 import { createSimBody } from './sim';
 import { exposeQa } from './qa';
@@ -17,13 +17,17 @@ import { sampleHero } from './intro';
 import { createFormLoader } from './form-loader';
 import { createNetwork } from './network';
 import { createSky } from './sky';
+import { createHorizon } from './horizon';
+import { createLivingDrive } from './living-drive';
 import { createWorkModels } from './work-models';
 import { createToys } from './toys';
 import { worldLook, type WorkPalette } from './worlds';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
 
 /** Work forms by project index (content terrainIndex). */
-const WORK_FORMS = ['record', 'book', 'ship', 'stacks', 'rails', 'roots'] as const;
+const WORK_FORMS = ['vessel', 'arena', 'signal', 'stacks', 'rails', 'roots', 'reader'] as const;
+/** How far the globe's solid parts have arrived: only once its dots have, and gone before they leave. */
+const solid = (p: number) => { const u = Math.min(1, Math.max(0, p < 1 ? (p - 0.8) / 0.2 : 1 - (p - 1) / 0.35)); return u * u * (3 - 2 * u); };
 
 const NON_DRAG = 'a, button, input, textarea, select, summary, label, [role="tab"], [role="dialog"], table, header, .col, .wide, .hud';
 
@@ -48,12 +52,12 @@ function buildScene(renderer: THREE.WebGLRenderer) {
   rig.add(body.points);
   const globe = createGlobe(rig, scene);
   const forms = createFormLoader(body);
-  const sky = createSky(scene, uniforms), net = createNetwork(rig, uniforms);
+  const horizon = createHorizon(scene, uniforms), drive = createLivingDrive(body), sky = createSky(scene, uniforms), net = createNetwork(rig, uniforms);
   const models = createWorkModels(rig);
   const toys = createToys(rig);
   const cam = createCameraRig(camera, rig);
-  const dispose = () => { forms.dispose(); sky.dispose(); net.dispose(); body.dispose(); globe.dispose(); models.dispose(); toys.dispose(); };
-  return { scene, camera, rig, body, geo, material, uniforms, forms, sky, net, globe, models, toys, cam, dispose };
+  const dispose = () => { forms.dispose(); horizon.dispose(); drive.dispose(); sky.dispose(); net.dispose(); body.dispose(); globe.dispose(); models.dispose(); toys.dispose(); };
+  return { scene, camera, rig, body, geo, material, uniforms, forms, horizon, drive, sky, net, globe, models, toys, cam, dispose };
 }
 
 export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
@@ -82,7 +86,9 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   const onReduced = () => { live.reduced = reducedMotion(); };
   reducedMq.addEventListener('change', onReduced);
   window.addEventListener(MOTION_CHANGE, onReduced);
-  let fpsAcc = 0, fpsN = 0;
+  let fpsAcc = 0, fpsN = 0, lastEdge = 0;
+  /** The hub's sections, top to bottom. */
+  const ORDER: World[] = ['about', 'path', 'work', 'side', 'about'];
 
   // ── opening sequence (first hub visit per session; components/chrome/Intro.tsx owns the overlay) ──
   // gather: the camera flies through the stars toward a spiral of dust; hold: inside it, the dots link up into
@@ -132,6 +138,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
 
   function onMove(e: PointerEvent) {
     live.px = e.clientX / width - 0.5; live.py = e.clientY / height - 0.5;
+    live.free = !isNonDrag(e.target);
     if (e.pointerType === 'mouse' || drag) { live.ndcX = live.px * 2; live.ndcY = -live.py * 2; }
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -279,17 +286,17 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     prevCamPos.copy(S.camera.position);
     hasPrevCam = true;
 
-    const W = worldLook(live.world, live.palette, live.proj, live.sideForm);
-    U.uColor.value.lerp(tmpC.set(W.c), k * 0.8);
-    U.uColor2.value.lerp(tmpC.set(W.c2), k * 0.8);
+    // two worlds share the screen while a horizon crosses it: this one above, the next one below
+    const edge = S.horizon.update(t, width, height, live.mode === 'hub' && !opening && !!document.getElementById('about')), look = (x: World) => worldLook(x, live.palette, live.proj, live.sideForm, live.heroForm);
+    const W = look(edge ? ORDER[edge - 1] : live.world), snapTo = edge !== lastEdge ? 1 : k * 0.8; lastEdge = edge;
+    U.uColor.value.lerp(tmpC.set(W.c), snapTo); U.uColor2.value.lerp(tmpC.set(W.c2), snapTo); U.uAdd.value += ((W.add ? 1 : 0) - U.uAdd.value) * snapTo;
+    if (edge) { const B = look(ORDER[edge]); U.uColorB.value.set(B.c); U.uColorB2.value.set(B.c2); U.uAddB.value = B.add ? 1 : 0; U.uAlphaB.value = B.alpha * U.uAlpha.value / Math.max(0.1, W.alpha); }
     const seen = live.wide || inRoom ? 1 : live.seen;
     // reduced alpha in the strip, quieter still once the page scrolls under it
     const under = 1 - 0.7 * Math.min(1, vy / (0.28 * height));
     const roomAlpha = 1 + ((hero ? 0.8 - 0.3 * clamp01(vy / height - 0.4) : 0.5 * under) - 1) * room;
     U.uAlpha.value += (W.alpha * (0.24 + 0.76 * seen) * roomAlpha - U.uAlpha.value) * k;
     U.uSize.value += (W.size - U.uSize.value) * k;
-    const blend = W.add ? THREE.AdditiveBlending : THREE.NormalBlending;
-    if (S.material.blending !== blend) { S.material.blending = blend; S.material.needsUpdate = true; }
     for (let j = 0; j < 6; j++) U.uProj.value[j] += ((live.proj === j ? 1 : 0) - U.uProj.value[j]) * k * 0.8;
     const kb = reduced ? 1 : k * 2;
     U.uBeat.value += (live.beat - U.uBeat.value) * kb;
@@ -306,15 +313,16 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
     U.uPtr.value.set(live.ndcX, live.ndcY);
 
     // which form each section holds
-    S.forms.show(0, live.heroForm); S.forms.show(2, live.proj >= 0 ? WORK_FORMS[live.proj] : null); S.forms.show(3, live.sideForm); S.forms.show(4, 'line');
+    S.forms.show(0, live.heroForm); S.forms.show(2, live.proj >= 0 ? WORK_FORMS[live.proj] : 'thread'); S.forms.show(3, live.sideForm); S.forms.show(4, 'line');
+    S.drive.update(w[0] > 0.5 ? live.heroForm : live.proj >= 0 ? WORK_FORMS[live.proj] : 'thread', dt, t, reduced, S.camera, S.rig);
     const L = (U as Record<string, THREE.IUniform>).uLive?.value as THREE.Vector3 | undefined;
-    if (L) { const still = live.proj >= 0 ? 0 : 1; L.set(0.014, L.y + (0.04 * still - L.y) * k, L.z + ((live.sideForm === 'waves' ? 1 : 0) - L.z) * k); (U as Record<string, THREE.IUniform>).uBand.value += (still - (U as Record<string, THREE.IUniform>).uBand.value) * k; }
+    if (L) { L.set(live.heroForm === 'network' ? 0.014 : 0, 0, L.z + ((live.sideForm === 'waves' ? 1 : 0) - L.z) * k); (U as Record<string, THREE.IUniform>).uBand.value = 0; }
 
     // the network's lines and names: drawn on as the dots link up, named once the page has settled
     const netGoal = live.heroForm === 'network' ? 1 : 0;
     netK += (netGoal - netK) * (reduced ? 1 : 1 - Math.exp(-(netGoal ? 2.6 : 7) * real));
     S.net.update(w[0] * w[0] * netK * (1 - room), opening ? clamp01((it - FLIGHT - 0.45) / LINK) : 1, (opening ? clamp01((it - FLIGHT - LINK - NAME_AT - LANDING - LAND) / SETTLE) : 1) * clamp01(1 - vy / (0.3 * height)), real, S.camera, width, height);
-    S.globe.update(w[1], real, t, S.camera, width, height, reduced, U.uSun.value); U.uHand.value.copy(S.globe.hand);
+    S.globe.update(solid(p), real, t, S.camera, width, height, reduced, U.uSun.value); U.uHand.value.copy(S.globe.hand);
     const showFlag = w[1] > 0.25 && room < 0.1 && !introRunning(live.intro.phase) && live.shotsMode !== 'legacy' && hoverPin !== live.city && S.globe.pinHemi(live.city) > 0.35;
     if (showFlag) {
       if (live.city !== lastFlagCity) {
@@ -379,6 +387,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   canvas.addEventListener('webglcontextrestored', onRestored);
   gsap.ticker.add(tick);
   live.running = true;
+  document.body.classList.add('staged');
   offQa = exposeQa({ engine: () => S.body.kind, tier: () => S.body.tier, count: () => S.body.count, globe: () => S.globe, camera: () => S.camera });
   // director mode: dev only; the branch (and the chunk behind it) is removed from production builds
   if (process.env.NODE_ENV !== 'production' && new URLSearchParams(location.search).has('director')) {
@@ -391,6 +400,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   function stop() {
     if (dead) return;
     dead = true; live.running = false;
+    document.body.classList.remove('staged');
     offIntro(); offQa?.(); offDirector?.(); viewCam = null;
     if (live.intro.phase === 'wait' || introRunning(live.intro.phase)) setIntroPhase('done');
     gsap.ticker.remove(tick);

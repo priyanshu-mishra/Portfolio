@@ -3,25 +3,6 @@ export type P3 = [number, number, number];
 
 // ── Apex Arena: the recorded order book (seed 42, 300 ticks, crash at tick 150) ──
 export interface ApexRecord { hash: string; crash: number; f: [mid: number, bids: number[], asks: number[]][] }
-export interface BookBox { x: number; y: number; z: number; w: number; h: number; d: number; s: -1 | 1; t: number }
-export const BOOK = { kx: 0.022, mid: 2150, kz: 0.0135, h: 0.018, y: -0.62 };
-export const bookX = (p: number) => (p - BOOK.mid) * BOOK.kx;
-export const bookZ = (t: number) => (150 - t) * BOOK.kz;
-/** One box per price level per tick; height is the size resting at that price or better. */
-export function bookBoxes(A: ApexRecord): BookBox[] {
-  const out: BookBox[] = [];
-  A.f.forEach(([, bids, asks], i) => {
-    for (const [L, s] of [[bids, -1], [asks, 1]] as const) {
-      let c = 0;
-      for (let k = 0; k < L.length; k += 2) {
-        c += L[k + 1];
-        const x0 = bookX(L[k]), x1 = k + 2 < L.length ? bookX(L[k + 2]) : x0 + s * 0.084;
-        out.push({ x: (x0 + x1) / 2, y: BOOK.y, z: bookZ(i + 1), w: Math.max(0.0036, Math.abs(x1 - x0)), h: c * BOOK.h, d: BOOK.kz * 0.74, s, t: i + 1 });
-      }
-    }
-  });
-  return out;
-}
 
 // ── Aegis: credit: every claim to its calculations, to its evidence, to its filings ──
 export interface CreditGraph { claims: { id: string; kind: string; s: string; c: string[] }[]; calcs: Record<string, { i: string; m: string; p: string; v: string; u: string; e: number[] }>; sources: Record<string, number> }
@@ -65,9 +46,8 @@ export function stacks(shockBp: number) {
   });
 }
 
-// ── Aegis: risk: where a day and a forecast sit in space (forecasts are in basis points) ──
-export const RECORD = { w: 4.7, h: 0.000875, y: 0.62, d: 1.9 };
+/** The nine methods, in the order their series are stored. */
+export const RECORD_ROWS = ['gaussian', 'hist', 'garch', 'gjr', 'fhs', 'split', 'rolling', 'aci', 'dtaci'];
 
-// ── Naval telemetry: a drawn hull, and 28 made-up readings (the client's data is not public) ──
-export const shipBeam = (u: number) => 0.24 * Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, u), 2.4)), 0.8) * (u < -0.9 ? 0.8 : 1);
+// ── Naval telemetry: 28 made-up readings (the client's data is not public) ──
 export const READINGS = Array.from({ length: 28 }, (_, i) => 0.16 + (((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1) * 0.78);

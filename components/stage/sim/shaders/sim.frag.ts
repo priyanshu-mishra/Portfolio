@@ -1,4 +1,5 @@
 import { CHUNK_CURL, CHUNK_NORM } from './chunks';
+import { CHUNK_MOTION } from './motion';
 
 /**
  * The simulation pass (GLSL3, MRT): one texel per particle, position in oPos.xyz, velocity in oVel.xyz.
@@ -11,6 +12,7 @@ import { CHUNK_CURL, CHUNK_NORM } from './chunks';
  */
 export const simFrag = /* glsl */ `
 uniform highp sampler2D uPos, uVel, uT0, uT1, uT2, uT3, uT4, uN0, uN2, uN3, uN4;
+uniform float uM[5], uMo[5], uStiff; // how each section's new and old form move (motion.ts)
 uniform float uMix[5]; // 0..1 from each section's old form (uT) to its new one (uN)
 uniform float uSide, uP, uT, uDt, uSnapFrom, uDrift, uMelt;
 uniform int uSub;
@@ -21,17 +23,21 @@ layout(location = 0) out highp vec4 oPos;
 layout(location = 1) out highp vec4 oVel;
 ${CHUNK_NORM}
 ${CHUNK_CURL}
+${CHUNK_MOTION}
 float hash(vec2 p) { vec3 a = fract(vec3(p.xyx) * vec3(443.897, 441.423, 437.195)); a += dot(a, a.yzx + 19.19); return fract((a.x + a.y) * a.z); }
 
 /** A section's form, xyz + tone. While it changes, dots leave one after another and swirl on the way. */
 vec4 pickT(float i, vec2 uv, float aR) {
-  vec4 a, b; float k;
+  vec4 a, b; float k; int s = int(i + .5);
+  if (s == 2 && uStrand.x > .5 && aR > .955) return strand(aR);
   if (i < .5) { a = texture(uT0, uv); b = texture(uN0, uv); k = uMix[0]; }
   else if (i < 1.5) return texture(uT1, uv);
   else if (i < 2.5) { a = texture(uT2, uv); b = texture(uN2, uv); k = uMix[2]; }
   else if (i < 3.5) { a = texture(uT3, uv); b = texture(uN3, uv); k = uMix[3]; }
   else { a = texture(uT4, uv); b = texture(uN4, uv); k = uMix[4]; }
+  b = move(uM[s], b, aR);
   if (k >= 1.) return b;
+  a = move(uMo[s], a, aR);
   float t = smoothstep(0., 1., clamp(k * 1.5 - aR * .5, 0., 1.)), m = sin(t * 3.14159);
   vec4 q = mix(a, b, t);
   q.xyz += m * .42 * curl(q.xyz * 1.1 + aR * 2., uT * .5 + aR * 3.);
@@ -43,6 +49,13 @@ vec4 targetAt(vec2 uv, float aR) {
   float t = smoothstep(0., 1., clamp((f - aR * .4) / .6, 0., 1.));
   vec4 a = pickT(i, uv, aR);
   if (t <= 0.) return a;
+  if (i < .5) {
+    // About to Path: the network's dots are drawn in and wound into a ball, pole to pole, like yarn; land forms as they settle
+    vec4 b = texture(uT1, uv); float lat = b.y / 1.55 * .5 + .5, u = clamp((f - .08 - lat * .34) / .5, 0., 1.), e = u * u * (3. - 2. * u);
+    float spin = (1. - e) * (5.5 - 2. * aR), rr = 1. + .5 * sin(e * 3.14159) * (.4 + aR);
+    vec3 c = b.xyz * vec3(rr, 1., rr); c.xz = rot(spin) * c.xz; c.y = mix(c.y * .2 - .9, c.y, smoothstep(0., .8, e));
+    return vec4(mix(a.xyz, c, smoothstep(0., .55, e)), mix(a.w, b.w, e));
+  }
   vec4 q = mix(a, pickT(i + 1., uv, aR), t);
   // transition turbulence: strongest mid-flight, zero at both ends
   float m = sin(t * 3.14159);
@@ -91,7 +104,7 @@ void main() {
   }
 
   // stiff on the globe so dots sit on the coastlines under the pins; looser elsewhere
-  float om0 = mix(12., 22., w1);
+  float om0 = mix(uStiff, 22., w1);
   float om = om0 * (1. + 1.5 * gatherK) * (1. - .8 * uMelt);
   float drift = (uDrift + .15 * (w0 + w3)) * (1. - w1) * (1. - gatherK);
   float h = uDt / float(uSub);

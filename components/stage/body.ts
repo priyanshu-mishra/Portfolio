@@ -26,6 +26,10 @@ export interface Body {
   perm?: Uint32Array;
   /** Show a form in a section (0 About, 2 Work, 3 Side, 4 Contact); null returns to the section's own shape. False: data needed. */
   setForm?(slot: FormSlot, id: string | null, data: Float32Array | null, instant: boolean): boolean;
+  /** The simulation's own uniforms, for the living forms (living-drive.ts); absent on the classic body. */
+  sim?: Record<string, THREE.IUniform>;
+  /** Second resting place of each dot, for forms that carry one. */
+  setOut?(data: Float32Array): void;
   /** Advance the body before render. classic: no-op. */
   step(renderer: THREE.WebGLRenderer, f: FrameStep): void;
   dispose(): void;

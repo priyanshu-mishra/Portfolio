@@ -4,6 +4,8 @@ import { particlesVert } from './shaders/particles.vert';
 import { particlesFrag } from './shaders/particles.frag';
 
 export const GLOBE_R = 1.55;
+/** Dots write premultiplied colour, and an alpha that says how much they cover what is behind: 1 is ink, 0 is light. */
+export const DOT_BLEND = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } as const;
 export const N = 26000;
 export const LINE_HALF = 2.8;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -78,10 +80,11 @@ export function buildMaterial() {
     uProj: { value: [0, 0, 0, 0, 0, 0] },
     uIntro: { value: 0 }, uGather: { value: 0 }, uFlight: { value: 0 }, uWarp: { value: 0 }, uNameSize: { value: 1 }, uLand: { value: 0 }, uNameZ: { value: 3.2 },
     uWipe: { value: new THREE.Vector4(0, 0, 0, 0) }, uRes: { value: new THREE.Vector2(1, 1) },
+    uEdge: { value: new THREE.Vector4(0, 0, 0, 1) }, uEdgeT: { value: 0 }, uAdd: { value: 0 }, uColorB: { value: new THREE.Color() }, uColorB2: { value: new THREE.Color() }, uAddB: { value: 0 }, uAlphaB: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
     uniforms, vertexShader: particlesVert, fragmentShader: particlesFrag,
-    transparent: true, depthWrite: false, depthTest: false,
+    transparent: true, depthWrite: false, depthTest: false, ...DOT_BLEND,
   });
   return { material, uniforms };
 }

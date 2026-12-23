@@ -65,6 +65,8 @@ export const live = {
   /** Pointer in NDC for the repulsion field; far away when there is no mouse. */
   ndcX: 9,
   ndcY: 9,
+  /** The pointer is over the scene, not over words or controls. */
+  free: false,
   /** The shape the hero holds (components/hub/Glimpses.tsx) and the one the Side section holds. */
   heroForm: 'network' as FormId,
   sideForm: 'waves' as FormId,
@@ -84,6 +86,7 @@ export const live = {
     creditStale: false,
     creditState: 'idle' as 'idle' | 'verifying' | 'repair' | 'approved' | 'stale409',
     creditRunSeq: 0,
+    readSeq: 0,
   },
   /** Side quests: overall beat and FFT bands, 0..1. */
   beat: 0,
@@ -167,7 +170,7 @@ export function setVerb(v: LevelVerb, level01: number) {
   if (v === 'melt') emit('melt', clamped);
 }
 
-/** Set active Work district (`0..5`, or `-1` for none) and notify HUD listeners. */
+/** Set active Work district (`0..6`, or `-1` for none) and notify HUD listeners. */
 export function setProj(k: number) {
   live.proj = live.proj === k ? -1 : k;
   emit('hud');

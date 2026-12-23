@@ -19,6 +19,7 @@ export const NET_PROJECTS: { slug: string; title: string; threads: ThreadId[] }[
   { slug: 'naval-telemetry', title: 'Naval telemetry', threads: ['realtime', 'interfaces'] },
   { slug: 'data-centre-finance', title: 'Data-centre finance', threads: ['risk', 'networks'] },
   { slug: 'kodu', title: 'Kodu', threads: ['realtime', 'interfaces'] },
+  { slug: 'better-with-less', title: 'Better with Less', threads: ['realtime', 'interfaces'] },
 ];
 
 const SHORT: Partial<Record<string, string>> = { risk: 'Risk', networks: 'Networks', realtime: 'Real-time', interfaces: 'Interfaces', teaching: 'AI safety' };
@@ -39,7 +40,7 @@ export const EDGES: [number, number][] = [
   ...TOYS.filter((t) => t.id !== 'interfaces').flatMap((t) => (t.threads.length ? t.threads.map((h) => [h, `toy-${t.id}`]) : [['me', `toy-${t.id}`]])),
   ...NET_PROJECTS.flatMap((p) => p.threads.map((t) => [t, `work-${p.slug}`])),
   ...PLACES.flatMap((p) => (p.tier === 'orbit' ? [[`place-${p.parent}`, `place-${p.id}`]] : placeThreads(p).length ? placeThreads(p).map((t) => [t, `place-${p.id}`]) : [['me', `place-${p.id}`]])),
-  ...ROOMS.map((r) => [toyNode(r.toy), `room-${r.slug}`]),
+  ...ROOMS.map((r) => ['thread' in r ? r.thread : toyNode(r.toy), `room-${r.slug}`]),
   ['work-aegis', 'room-the-record'], // the record is pressed from Aegis's data
 ].map(([a, b]) => {
   const i = at.get(a), j = at.get(b);

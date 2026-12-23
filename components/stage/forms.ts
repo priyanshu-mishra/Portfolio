@@ -10,11 +10,13 @@
 import { PLACES } from '@/content/path';
 import { EDGES, NODES, NODE_R, WEB, edgePoint, netLayout } from '@/content/network';
 import { isLand } from './land';
-import { RECORD, bookBoxes, creditTree, shipBeam, stacks, type ApexRecord, type CreditGraph, type P3 } from './form-data';
+import { arenaSeeds, flockSeeds, layoutSeeds, obscuraSeeds, plateSeeds, readerSeeds, sandSeeds, signalSeeds, threadSeeds, throwSeeds, vesselSeeds, waveSeeds } from './living';
+import { RECORD_ROWS as METHODS, creditTree, stacks, type ApexRecord, type CreditGraph, type P3 } from './form-data';
 
 export type FormId =
-  | 'network' | 'portrait' | 'record' | 'book' | 'ship' | 'stacks' | 'rails' | 'roots' | 'earth'
-  | 'waves' | 'belt' | 'iris' | 'table' | 'pages' | 'frame' | 'line';
+  | 'network' | 'portrait' | 'stacks' | 'rails' | 'roots' | 'earth'
+  | 'waves' | 'belt' | 'iris' | 'table' | 'pages' | 'frame' | 'line'
+  | 'sand' | 'flock' | 'wave' | 'throw' | 'obscura' | 'plate' | 'layout' | 'signal' | 'vessel' | 'arena' | 'reader' | 'thread';
 
 export interface VarRecord { dates: string[]; r: number[]; levels: Record<'95' | '99', { var: Record<string, number[]>; breach: Record<string, string> }> }
 
@@ -118,19 +120,6 @@ async function network(n: number) {
   while (D.k < n) { const c = WEB.pts[D.k % WEB.pts.length], y = Math.random() * 2 - 1, a = Math.random() * TAU, s = Math.sqrt(1 - y * y), r = 0.026 * Math.cbrt(Math.random()); D.put(c[0] + r * s * Math.cos(a), c[1] + r * y, c[2] + r * s * Math.sin(a), -0.35); }
   return D.a;
 }
-const METHODS = ['gaussian', 'hist', 'garch', 'gjr', 'fhs', 'split', 'rolling', 'aci', 'dtaci'];
-/** All 31,338 forecasts as eighteen threads; the 1,058 that broke hang down to the loss that broke them. */
-async function record(n: number) {
-  const V = await varRecord(), T = V.dates.length, D = new Dots(n), X = (i: number) => (i / (T - 1) - 0.5) * RECORD.w, Y = (v: number) => v * RECORD.h + RECORD.y;
-  const seg: Seg[] = [], red: Seg[] = [];
-  for (const [li, L] of (['95', '99'] as const).entries()) METHODS.forEach((m, k) => {
-    const v = V.levels[L].var[m], b = V.levels[L].breach[m], z = (k / 8 - 0.5) * RECORD.d + li * 0.05;
-    for (let i = 1; i < T; i++) seg.push([[X(i - 1), Y(v[i - 1]), z], [X(i), Y(v[i]), z], 0.04 + 0.2 * Math.min(1, -v[i] / 600)]);
-    for (let i = 0; i < T; i++) if (b[i] === '1') red.push([[X(i), Y(v[i]), z], [X(i), Y(Math.min(V.r[i], v[i] - 25)), z], 1]);
-  });
-  along(D, seg, Math.floor(n * 0.84), 0.006); along(D, red, n - D.k, 0.004);
-  return D.fill();
-}
 /** Every forecast back on its own date, in one line. The broken ones stack above it, so a tall column is a bad day. */
 async function line(n: number) {
   const V = await varRecord(), T = V.dates.length, D = new Dots(n), W = 5.6, per = Math.floor(n * 0.62 / T), pile = new Uint8Array(T);
@@ -140,7 +129,6 @@ async function line(n: number) {
   pile.forEach((c, i) => { for (let j = 0; j < c; j++) for (let k = 0; k < q; k++) { const a = Math.random() * TAU, r = 0.011 * Math.sqrt(Math.random()); D.put(((i + 0.5) / T - 0.5) * W + Math.cos(a) * r, 0.05 + j * 0.042 + Math.sin(a) * r, Math.sin(a * 3) * r, 1); } });
   return D.fill();
 }
-async function book(n: number) { const D = new Dots(n); boxes(D, bookBoxes(await apexRecord()).map((b) => [b.x, b.y, b.z, b.w, b.h, b.d, b.s < 0 ? 0.05 : 0.95] as const), n, 0.035); return D.fill(); }
 async function roots(n: number) {
   const g = creditTree(await creditGraph()), D = new Dots(n);
   along(D, g.type.map(([a, b]) => [a, b, 0.1] as const), Math.floor(n * 0.24), 0.006);
@@ -149,27 +137,6 @@ async function roots(n: number) {
 }
 
 // ── drawn forms ──
-const seaY = (x: number, z: number) => 0.05 * Math.sin(x * 2.1 + z * 0.8) + 0.04 * Math.sin(z * 3.4 - x * 1.1) + 0.018 * Math.sin(x * 6.2 + z * 4.7);
-/** Drawn: a generic ship on a sea. No real vessel, no real sensor data. */
-function ship(n: number) {
-  const D = new Dots(n), Y = -0.62, L = 1.55;
-  const m = Math.floor(n * 0.6);
-  for (let i = 0; i < m; i++) {
-    const x = (halton(i, 2) - 0.5) * 5.4, z = (halton(i, 3) - 0.5) * 3.6;
-    if (Math.abs(z) < shipBeam(x / L) * 0.8 && Math.abs(x) < L) { D.put(x, Y + 0.02, (z < 0 ? -1 : 1) * shipBeam(x / L), 0.3); continue; }
-    const wake = Math.exp(-Math.pow((Math.abs(z) - (0.22 + (L - x) * 0.24)) * 7, 2)) * (x < L ? 1 : 0) * Math.exp(-Math.max(0, -x - 1) * 0.4);
-    D.put(x, Y + seaY(x, z) + 0.09 * wake, z, 0.05 + 0.3 * wake);
-  }
-  const h = Math.floor(n * 0.2);
-  for (let i = 0; i < h; i++) { const u = halton(i, 2) * 2 - 1, v = halton(i, 3), s = i % 2 ? 1 : -1, flare = 0.72 + 0.28 * v; D.put(u * L * (0.94 + 0.06 * v), Y + v * (0.2 + 0.1 * Math.max(0, u)), s * shipBeam(u) * flare, 0.14); }
-  const bx = (x: number, y: number, z: number, w: number, hh: number, d: number) => [x, Y + y, z, w, hh, d, 0.2] as const;
-  boxes(D, [bx(0, 0.2, 0, 2.5, 0.01, 0.36), bx(0.18, 0.21, 0, 0.72, 0.18, 0.3), bx(0.3, 0.39, 0, 0.36, 0.15, 0.24), bx(-0.42, 0.21, 0, 0.36, 0.2, 0.24), bx(-0.9, 0.21, 0, 0.34, 0.1, 0.26), bx(0.86, 0.21, 0, 0.2, 0.08, 0.14)], Math.floor(n * 0.12));
-  const S: Seg[] = [[[0.3, Y + 0.54, 0], [0.3, Y + 1.1, 0], 0.3, 2], [[0.1, Y + 0.8, 0], [0.5, Y + 0.8, 0], 0.3], [[0.94, Y + 0.27, 0], [1.2, Y + 0.31, 0], 0.3]];
-  // three rings out from the mast: a sweep of readings, the furthest one flagged
-  for (let k = 1; k <= 3; k++) for (let i = 0; i < 96; i++) { const a = (i / 96) * TAU, b = ((i + 1) / 96) * TAU, r = 0.5 * k; S.push([[0.3 + Math.cos(a) * r, Y + 1.1 + 0.04 * k, Math.sin(a) * r], [0.3 + Math.cos(b) * r, Y + 1.1 + 0.04 * k, Math.sin(b) * r], k === 3 && i > 66 && i < 80 ? 1 : 0.1, k === 3 && i > 66 && i < 80 ? 5 : 0.6]); }
-  along(D, S, n - D.k, 0.008);
-  return D.fill();
-}
 function capital(n: number) {
   const D = new Dots(n), list = stacks(0).flatMap((s) => { let y = -0.95; return s.parts.map((h, i) => { const b = [s.x, y, s.z, 0.27, h - 0.015, 0.27, [0.05, 0.45, 0.95][i]] as const; y += h; return b; }); });
   boxes(D, list, Math.floor(n * 0.8));
@@ -251,7 +218,13 @@ function frame(n: number) {
   along(D, S, n, 0.012); return D.fill();
 }
 
-const BUILD: Record<FormId, (n: number) => Float32Array | Promise<Float32Array>> = { network, portrait, record, book, ship, stacks: capital, rails, roots, earth, waves, belt, iris, table, pages, frame, line };
+/** Seeds for forms that move are in living.ts; 'reader' also carries where each dot comes out (`out`). */
+const BUILD: Record<Exclude<FormId, 'reader'>, (n: number) => Float32Array | Promise<Float32Array>> = {
+  network, portrait, stacks: capital, rails, roots, earth, waves, belt, iris, table, pages, frame, line,
+  sand: async (n) => sandSeeds(await varRecord())(n), flock: async (n) => flockSeeds(await apexRecord())(n), wave: waveSeeds, throw: throwSeeds,
+  obscura: async (n) => obscuraSeeds(await data('/forms/cities/frankfurt.json'))(n), plate: plateSeeds, layout: layoutSeeds, signal: signalSeeds,
+  vessel: async (n) => vesselSeeds(await varRecord())(n), arena: arenaSeeds, thread: threadSeeds,
+};
 
 /** Rank dots into columns by x, then by y inside each column. Counting sorts, so 150,000 dots take a few ms. */
 export function arrange(src: Float32Array, stride: number): Uint32Array {
@@ -263,9 +236,9 @@ export function arrange(src: Float32Array, stride: number): Uint32Array {
   return pass(col, pass(quant(1), id));
 }
 
-/** Build a form for a body whose particle i sits at canonical rank perm[i]. */
-export async function buildForm(id: FormId, n: number, perm: Uint32Array): Promise<Float32Array> {
-  const raw = await BUILD[id](n), order = arrange(raw, 4), out = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) { const j = order[perm[i]] * 4; out[i * 4] = raw[j]; out[i * 4 + 1] = raw[j + 1]; out[i * 4 + 2] = raw[j + 2]; out[i * 4 + 3] = raw[j + 3]; }
-  return out;
+/** Build a form for a body whose particle i sits at canonical rank perm[i]. `out` is a second place for each dot, for forms that need one. */
+export async function buildForm(id: FormId, n: number, perm: Uint32Array): Promise<{ data: Float32Array; out?: Float32Array }> {
+  const two = id === 'reader' ? readerSeeds(n) : null, raw = two ? two.seed : await BUILD[id as Exclude<FormId, 'reader'>](n), order = arrange(raw, 4);
+  const pick = (src: Float32Array) => { const o = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const j = order[perm[i]] * 4; o[i * 4] = src[j]; o[i * 4 + 1] = src[j + 1]; o[i * 4 + 2] = src[j + 2]; o[i * 4 + 3] = src[j + 3]; } return o; };
+  return { data: pick(raw), out: two ? pick(two.out) : undefined };
 }

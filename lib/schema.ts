@@ -23,8 +23,12 @@ export const projectSchema = z.object({
   threads: z.array(thread).default([]),
   /** What the terrain shows for this project; read out in the HUD. */
   terrain: z.string().min(1),
-  /** Index of the terrain shape in the particle shader (0..5). */
-  terrainIndex: z.number().int().min(0).max(5),
+  /** Index of the terrain shape in the particle shader (0..6). */
+  terrainIndex: z.number().int().min(0).max(6),
+  /** When the work started (YYYY-MM or YYYY-MM-DD); sorts the thread in Work. */
+  began: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
+  /** The dates as shown, e.g. "Jan to Aug 2025". */
+  when: z.string().min(1),
   /** Date (YYYY-MM-DD) the project went on the site; read by the return-visit line. */
   added: z.iso.date().optional(),
   /** MDX body; the case-study room (Phase C). */

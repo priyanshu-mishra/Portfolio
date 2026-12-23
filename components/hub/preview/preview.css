@@ -14,7 +14,7 @@
 @keyframes peek-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 .peek-inline { display: none; }
-@media (max-width: 860px), (hover: none) {
+@media (max-width: 860px) {
   .peek-inline { display: block; box-sizing: border-box; width: min(100%, 520px); margin: 0 0 8vh; padding: 6px 6px 0; background: #F3F0EA; color: #14110E; }
   .peek-inline button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #0B0A09; cursor: pointer; }
   .peek-inline :is(video, img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }

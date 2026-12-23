@@ -91,8 +91,8 @@ export function HoverPreview({ items }: { items: Preview[] }) {
     }
 
     const slugOf = (t: EventTarget | Element | null) => {
-      const el = t instanceof Element ? t.closest<HTMLElement>('#work .row[data-proj], #work [data-jump]') : null;
-      const slug = el?.getAttribute('href')?.replace(/^#work-|^\/work\//, '') ?? '';
+      const el = t instanceof Element ? t.closest<HTMLElement>('#work .row[data-proj]') : null;
+      const slug = el?.getAttribute('href')?.replace(/^\/work\//, '') ?? '';
       // a project without a recording keeps its scene in full view
       return el && items.some((i) => i.slug === slug) ? { el, slug } : null;
     };

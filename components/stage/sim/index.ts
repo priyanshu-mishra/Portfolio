@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { buildMaterial, LINE_HALF } from '../organism';
+import { buildMaterial, DOT_BLEND, LINE_HALF } from '../organism';
 import { grammar, live, setVerb, type EventVerb } from '../bridge';
 import type { Body, FrameStep } from '../body';
 import { GpuTimer, SimCompute } from './compute';
 import { chooseSide, forcedTier, TIER_N, TierController, type Tier } from './tiers';
 import { createTargets, formTexture } from './targets';
+import { MOTION } from './shaders/motion';
 import { renderVert } from './shaders/render.vert';
 import { renderFrag } from './shaders/render.frag';
 
@@ -89,7 +90,7 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
     });
     const material = new THREE.ShaderMaterial({
       uniforms, vertexShader: renderVert, fragmentShader: renderFrag,
-      transparent: true, depthWrite: false, depthTest: false,
+      transparent: true, depthWrite: false, depthTest: false, ...DOT_BLEND,
     });
     disposables.push(() => material.dispose());
     const points = new THREE.Points(geo, material);
@@ -135,6 +136,9 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
     const base0 = { 0: tg.tex[0], 2: tg.tex[2], 3: tg.tex[3], 4: tg.tex[4] };
     disposables.push(() => forms.forEach((t) => t.dispose()));
 
+    let outTex: THREE.DataTexture | null = null;
+    disposables.push(() => outTex?.dispose());
+
     geo.setDrawRange(0, shown);
     const body: Body = {
       kind: 'sim', points, geo, material, uniforms: uniforms as unknown as Body['uniforms'],
@@ -146,8 +150,11 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
         const U = compute.material.uniforms, [from, to] = SLOT[slot];
         if (U[to].value === t) return true;
         U[from].value = U[to].value; U[to].value = t; mix[slot] = instant ? 1 : 0;
+        const M = U.uM.value as number[], Mo = U.uMo.value as number[]; Mo[slot] = M[slot]; M[slot] = id ? MOTION[id] ?? 0 : 0;
         return true;
       },
+      sim: compute.material.uniforms,
+      setOut(data) { outTex?.dispose(); outTex = formTexture(data, side); compute.material.uniforms.uOut.value = outTex; },
       step(r, f) { stepBody(r, f); },
       dispose() {
         document.removeEventListener('visibilitychange', onVis);
@@ -234,7 +241,7 @@ export function createSimBody(renderer: THREE.WebGLRenderer): Body | null {
       timer.begin(0);
       compute.step({
         rows: Math.ceil(shown / side), dt, sub, snapFrom: f.reduced ? 0 : snapFrom,
-        uP: pNow, uT: U.uT.value as number,
+        uP: pNow, uT: f.reduced ? 9.4 : U.uT.value as number,
         drift: f.reduced ? 0 : levels.drift, melt: f.reduced ? 0 : meltEff, ev: evA, evT: evB,
       });
       timer.end();

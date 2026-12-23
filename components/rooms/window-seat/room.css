@@ -1,0 +1,69 @@
+[data-slug='window-seat'] { --nav-ink: #F3E9D8; overflow: hidden; }
+[data-slug='window-seat'] .room-nav { font-size: 16px; font-weight: 600; padding-top: 8px; }
+[data-slug='window-seat'] .ws { --sill: 156px; height: 100svh; min-height: 560px; display: grid; grid-template-rows: 1fr auto; padding: 52px clamp(10px, 2.2vw, 30px) 0; background: var(--wall); color: var(--ink-on-wall); font: 400 16px/1.35 var(--room-font, sans-serif); transition: background-color .6s; user-select: none; -webkit-user-select: none; }
+[data-slug='window-seat'] :focus-visible { outline: 3px solid #F2A65A; outline-offset: 2px; }
+
+/* the window: rubber seal, then a thin brass lip */
+[data-slug='window-seat'] .ws-window { position: relative; min-height: 0; border-radius: clamp(22px, 3.6vw, 52px); overflow: hidden; isolation: isolate; box-shadow: 0 0 0 7px #0e141b, 0 0 0 9px #c99a5b, 0 14px 40px 6px #0007; }
+[data-slug='window-seat'] canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+[data-slug='window-seat'] canvas[role='application'] { touch-action: none; cursor: crosshair; }
+[data-slug='window-seat'] canvas[role='application']:focus-visible { outline: 3px solid #F2A65A; outline-offset: -6px; }
+[data-slug='window-seat'] .ws-fade { pointer-events: none; opacity: 0; }
+[data-slug='window-seat'] .ws-finger { position: absolute; width: 22px; height: 22px; margin: -11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 2px #000a; pointer-events: none; }
+[data-slug='window-seat'] .ws-finger[data-down='true'] { background: #F2A65A; }
+[data-slug='window-seat'] .ws-orb { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; border-radius: 50%; border: 1.5px dashed transparent; background: none; cursor: grab; touch-action: none; transition: border-color .2s; }
+[data-slug='window-seat'] .ws-orb:hover, [data-slug='window-seat'] .ws-orb:focus-visible { border-color: #fff; }
+[data-slug='window-seat'] .ws-orb:active { cursor: grabbing; }
+
+/* the blind: ticking cloth with a leather tab */
+[data-slug='window-seat'] .ws-blind { position: absolute; top: 0; left: 0; right: 0; background: repeating-linear-gradient(90deg, #b5533f 0 26px, #a4462f 26px 30px, #e9c58f 30px 33px, #a4462f 33px 37px); box-shadow: 0 8px 18px #0006; }
+[data-slug='window-seat'] .ws-blind::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: #2b1a14; }
+[data-slug='window-seat'] .ws-blind button { position: absolute; z-index: 1; left: 50%; bottom: -38px; translate: -50% 0; width: 76px; height: 46px; padding: 8px 0 0; border: 0; background: none; cursor: ns-resize; touch-action: none; font: 600 13px var(--room-font, sans-serif); color: var(--ink-on-wall); }
+[data-slug='window-seat'] .ws-blind button::before { content: ''; position: absolute; inset: 0 14px auto; height: 8px; background: #2b1a14; }
+[data-slug='window-seat'] .ws-blind span { display: block; margin: 0 4px; padding: 5px 0; background: #2b1a14; border-radius: 4px 4px 14px 14px; }
+[data-slug='window-seat'] .ws-broken { position: absolute; inset: 40% 20px auto; text-align: center; }
+
+[data-slug='window-seat'] .ws-sill { display: grid; grid-template-columns: auto minmax(160px, 1fr) auto; grid-template-areas: 'top top top' 'weather lever tools'; align-items: end; column-gap: clamp(16px, 3vw, 44px); padding: 16px 4px max(10px, env(safe-area-inset-bottom)); }
+[data-slug='window-seat'] .ws-top { grid-area: top; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 10px; }
+[data-slug='window-seat'] p { margin: 0; }
+[data-slug='window-seat'] .ws-hint { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+[data-slug='window-seat'] .ws-board { display: flex; gap: 18px; font: 400 14px/1.3 var(--mono, monospace); color: var(--dim); white-space: nowrap; }
+[data-slug='window-seat'] .ws-board time { color: var(--ink-on-wall); font-weight: 600; }
+
+[data-slug='window-seat'] .ws-weather { grid-area: weather; display: flex; border: 0; margin: 0; padding: 0; min-width: 0; }
+[data-slug='window-seat'] .ws-weather legend { font-size: 14px; color: var(--dim); padding: 0 0 4px; }
+[data-slug='window-seat'] .ws-weather label { position: relative; cursor: pointer; }
+[data-slug='window-seat'] .ws-weather input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+[data-slug='window-seat'] .ws-weather span { display: flex; align-items: center; justify-content: center; min-width: 58px; min-height: 44px; padding: 0 10px; border-block: 1.5px solid #c99a5b; border-right: 1.5px solid #c99a5b66; font-weight: 600; transition: background-color .15s, color .15s; }
+[data-slug='window-seat'] .ws-weather label:first-of-type span { border-left: 1.5px solid #c99a5b; border-radius: 22px 0 0 22px; padding-left: 14px; }
+[data-slug='window-seat'] .ws-weather label:last-of-type span { border-right: 1.5px solid #c99a5b; border-radius: 0 22px 22px 0; padding-right: 14px; }
+[data-slug='window-seat'] .ws-weather input:checked + span { background: #F3E9D8; color: #1a2530; }
+[data-slug='window-seat'] .ws-weather input:focus-visible + span { outline: 3px solid #F2A65A; outline-offset: 2px; }
+
+[data-slug='window-seat'] .ws-lever { grid-area: lever; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--dim); min-height: 44px; }
+[data-slug='window-seat'] .ws-lever span { min-width: 58px; }
+[data-slug='window-seat'] input[type='range'] { flex: 1; min-width: 0; height: 44px; margin: 0; appearance: none; -webkit-appearance: none; background: linear-gradient(#0e141b, #0e141b) center / 100% 10px no-repeat; }
+[data-slug='window-seat'] input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 44px; border-radius: 11px; border: 0; background: linear-gradient(90deg, #8a5f2e, #f5d29b 42%, #c99a5b 60%, #7b5126); box-shadow: 0 5px 8px #0008; cursor: ew-resize; }
+[data-slug='window-seat'] input[type='range']::-moz-range-thumb { width: 22px; height: 44px; border-radius: 11px; border: 0; background: #c99a5b; }
+
+[data-slug='window-seat'] .ws-tools { grid-area: tools; display: flex; flex-wrap: wrap; gap: 0 18px; }
+[data-slug='window-seat'] .ws-tools button, [data-slug='window-seat'] .ws-help button { min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 16px var(--room-font, sans-serif); cursor: pointer; text-decoration: underline; text-decoration-color: #F2A65A; text-decoration-thickness: 2px; text-underline-offset: 6px; transition: transform .12s ease-out; }
+[data-slug='window-seat'] .ws-tools button:active { transform: scale(.96); }
+
+/* the note is a ticket */
+[data-slug='window-seat'] .ws-help { position: absolute; z-index: 20; right: clamp(16px, 2.4vw, 32px); bottom: calc(var(--sill) - 70px); width: min(400px, calc(100% - 32px)); padding: 20px 22px 6px; background: #F3E9D8; color: #1a2530; border-radius: 6px; box-shadow: 0 18px 50px #000b; font-size: 17px; line-height: 1.45; }
+
+@media (max-width: 1100px) {
+  [data-slug='window-seat'] .ws-sill { grid-template-columns: 1fr; grid-template-areas: 'top' 'weather' 'lever' 'tools'; row-gap: 4px; padding-top: 16px; }
+  [data-slug='window-seat'] .ws-top { flex-direction: column; gap: 4px; margin: 0 0 2px; }
+  [data-slug='window-seat'] .ws-hint { font-size: 17px; }
+  [data-slug='window-seat'] .ws-board { gap: 12px; font-size: 13px; white-space: normal; }
+  [data-slug='window-seat'] .ws-weather label { flex: 1; }
+  [data-slug='window-seat'] .ws-weather span { min-width: 0; padding-inline: 2px; font-size: 15px; }
+  [data-slug='window-seat'] .ws-weather label:first-of-type span { padding-left: 6px; }
+  [data-slug='window-seat'] .ws-weather label:last-of-type span { padding-right: 6px; }
+  [data-slug='window-seat'] .ws-weather legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-slug='window-seat'] .ws-tools { justify-content: space-between; gap: 0 10px; }
+  [data-slug='window-seat'] .ws-tools button { font-size: 15px; }
+  [data-slug='window-seat'] .ws-help { bottom: 60px; right: 16px; }
+}

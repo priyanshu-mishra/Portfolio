@@ -11,7 +11,7 @@ export function Side() {
         <Playground />
       </div>
       <div className="col right shelf-lead">
-        <h2 className="d">Eight of these got out of hand.</h2>
+        <h2 className="d">Sixteen of these got out of hand.</h2>
         <p className="lede">Each one is a room of its own, with its own rules.</p>
         <p className="cta"><Link href="/side">Open the whole playground</Link></p>
       </div>

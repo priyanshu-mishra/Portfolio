@@ -31,9 +31,9 @@ void main() {
   float band = mix(1., 1. - smoothstep(.07, .17, cl), uBand);
   float tone = clamp(vTone + sq * .25 * band * uBand + vEvent * .35, 0., 1.);
   float contour = 1. - sq * .4 * (1. - band);
-  vec3 col = mix(uColor, uColor2, tone);
+  float b = side_(); vec3 col = mix(mix(uColor, uColor2, tone), mix(uColorB, uColorB2, tone), b);
   col += col * (.45 * vEvent);
 
-  gl_FragColor = starlight(vec4(col, uAlpha * vFade * a * contour * (1. + .25 * vEvent)), mix(round_, min(1., 1.5 * exp(-d * d * 24.)), vStar));
+  gl_FragColor = ink(starlight(vec4(col, mix(uAlpha, uAlphaB, b) * vFade * a * contour * (1. + .25 * vEvent)), mix(round_, min(1., 1.5 * exp(-d * d * 24.)), vStar)), mix(uAdd, uAddB, b));
 }
 `;

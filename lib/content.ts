@@ -7,6 +7,8 @@ export type Project = (typeof allProjects)[number];
 export type Note = (typeof allNotes)[number];
 
 export const projectsInOrder = (): Project[] => [...allProjects].sort((a, b) => a.order - b.order);
+/** Oldest first, for the thread in Work. */
+export const projectsByDate = (): Project[] => [...allProjects].sort((a, b) => a.began.localeCompare(b.began));
 export const getProject = (slug: string) => allProjects.find((p) => p.slug === slug);
 
 /** Published notes, newest first. Drafts stay out of the hub, the sitemap and the palette. */
