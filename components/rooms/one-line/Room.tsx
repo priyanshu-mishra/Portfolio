@@ -149,7 +149,7 @@ export default function Room() {
           <button type="button" aria-expanded={help} onClick={() => { setHelp(!help); setOpen(null); }}>How it works</button>
           <span role="status">{note}</span>
         </div>
-        <p className="ol-hint">{phase === 'play' ? 'Press a player to swap its instrument. Pull the line to bend it. Draw another for an answer.' : 'Claude Opus 5.6 wrote the code that composes. No model runs while you listen. Instruments are public domain recordings and synth voices.'}</p>
+        <p className="ol-hint">{phase === 'play' ? 'Press a player to swap its instrument. Pull the line to bend it. Draw another for an answer.' : 'The music is worked out in your browser. Instruments are public domain recordings and synth voices.'}</p>
       </div>
 
       {open && (
@@ -174,7 +174,6 @@ export default function Room() {
       {help && (
         <div className="ol-help" role="note">
           <p>Height becomes pitch, the speed of your hand becomes rhythm, and a pause becomes a rest. Code picks a key and chords, writes a bass line and a second melody to fit, then keeps developing your first bar. Instruments are recordings from VSCO 2 Community Edition and the Versilian Community Sample Library, both public domain (CC0); guitars, electronic voices and the drum machine are synthesised.</p>
-          <p>Claude Opus 5.6 wrote the engine. No model runs while you listen.</p>
           <button type="button" onClick={() => setHelp(false)}>Close</button>
         </div>
       )}

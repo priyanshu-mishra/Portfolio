@@ -32,6 +32,7 @@ City photos from the internet had to go. The owner's face appears only as dots.
 - No `#` links, no generic cards, no skill bars, nothing from the old priyanshumishra.com.
 - Do not push, install packages or launch the domain without the owner's yes.
 - Last on 24 December: solid scenes for three projects, the blog moved to its own repository and site (Loose threads), and a kit section seen through a real lens (entry 16).
+- Afternoon of 24 December: the kit became a photographic desk that gathers from the site’s dots, and the blog was redesigned around one thread, with four new posts (entry 17). This replaced the lens effect of entry 16.
 - `?engine=classic`, `?camera=linear` and reduced motion must keep working.
 
 ## How the site works
@@ -52,8 +53,8 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 | Globe surface and how it answers the hand | `components/stage/globe-surface.ts`, `globe.ts` |
 | Side-quest rooms | `content/rooms.ts` (list), `components/rooms/<slug>/`, `components/side/Shelf.tsx` (the way in) |
 | Project previews | `components/hub/preview/`, recorded by `scripts/record-previews.mjs` |
-| Articles | Not here: the `loose-threads` repository. This site lists them through `lib/articles.ts`, which asks the blog for `articles.json` once an hour and falls back to `content/articles.json` (`npm run snapshot:articles` refreshes that copy) |
-| The kit section | `content/kit.ts` (words, tools, where each was used), `components/kit/`: `optics.ts`, `models.ts`, `scene.ts`, `Kit.tsx`. It has its own canvas and is not one of the stage’s worlds; `live.hold` rests the stage while it covers the screen |
+| Articles | Not here: the `loose-threads` repository. This site lists them through `lib/articles.ts`, which asks the blog for `articles.json` once an hour and falls back to `content/articles.json` (`npm run snapshot:articles` refreshes that copy). Pictures: `public/blog/`, made by `scripts/blog-prints.mjs`; a post newer than the saved list uses the blog’s own copy |
+| The kit section | `content/kit.ts` (words, tools, where each was used), `components/kit/`: `models.ts` (devices), `sample.ts`, `scene.ts` (light, averaging, dots into desk), `Kit.tsx`. Textures, lamp and plants are CC0 files from Poly Haven, listed in `public/desk/README.md`. It has its own canvas and is not one of the stage’s worlds; `live.hold` rests the stage while it covers the screen |
 | Solid objects | `work-models.ts` (projects), `toys.ts` (playground), `city-model.ts` (cities) |
 | Project controls | `components/stage/WorkDeck.tsx` |
 | Playground controls and drum machine | `components/side/` |
@@ -72,7 +73,7 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 
 ## Drafts
 
-Drafts live in the blog’s repository (`draft: true`). All fifteen posts are published. The owner should still read the five newest, because they are in his voice.
+Drafts live in the blog’s repository (`draft: true`). Nineteen posts; four of them are committed there but not published. The owner should still read the nine newest, because they are in his voice.
 
 ## Checks before a commit
 

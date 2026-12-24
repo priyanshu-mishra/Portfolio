@@ -282,7 +282,7 @@ export default function Room() {
           {msg && <p role="status" className="hum-msg">{msg}</p>}
           <details>
             <summary>How it works</summary>
-            <p>Ordinary code following rules from harmony textbooks does the composing: find the key, choose chords with real cadences, keep every instrument in its range, then vary and build the tune. Claude Opus 5.6 wrote that code; no AI model runs while you use it. The recordings are CC0, from Versilian Studios; the timpani are synthesised.</p>
+            <p>Ordinary code following rules from harmony textbooks does the composing: find the key, choose chords with real cadences, keep every instrument in its range, then vary and build the tune. All of it runs in your browser. The recordings are CC0, from Versilian Studios; the timpani are synthesised.</p>
           </details>
         </div>
       )}

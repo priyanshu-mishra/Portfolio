@@ -30,6 +30,17 @@
         "start"
       ],
       "port": 3000
+    },
+    {
+      "name": "blog",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../loose-threads",
+        "run",
+        "dev"
+      ],
+      "port": 4321
     }
   ]
 }

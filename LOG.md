@@ -202,3 +202,14 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Passed**: types, lint, 105 `smoothstep` calls, the kit check, build (48 pages), `qa:stage` on both engines, 30 pages at 1440 and 390 px with no error, no sideways overflow and no broken internal link. The kit also at 900 and 1024 px and with reduced motion, where it holds still.
 - **Not tested**: real phones, Safari, Firefox, screen readers. The kit’s speed was measured only on this Mac.
 - **Left**: the owner reads the five new posts and checks the tool list; push yes or no.
+
+## 17. A real desk, a redesigned blog (24 December 2026)
+
+- **Kit** (`#kit`): a warm wooden desk with the devices modelled from their makers’ measurements: laptop, curved ultrawide 1440p monitor, Lumix S5II, MX Master 3S and two phones. One soft light is moved between frames and the frames are averaged, which gives soft shadows. On the way in, the site’s dots gather into the desk (48,000 on a desktop, 26,000 on a phone), and they leave again before Contact. GSAP drives the camera stops, Motion the highlight in the tool list. The two-lens effect of entry 16 is gone.
+- **Assets**: wood, wall, leather, room light, lamp and two plants from Poly Haven, all CC0 (`public/desk/README.md`). No maker’s photograph is used. `motion` was added with the owner’s yes.
+- **Chosen, not confirmed by the owner**: silver laptop and iPhone, black Galaxy, a monitor with no brand, and the mug, lamp, plants and mat.
+- **Blog** (its own repository, own log): every post has a picture drawn by one thread, live on cloth. Four new posts. `/writing` and the home page now show photographs of those threads (`Cover.tsx`, `public/blog/`), made by `scripts/blog-prints.mjs`. `Swatch.tsx` and `cloth.ts` are gone, and `lib/articles.ts` no longer needs the `cloth` field, so it reads the old and the new list.
+- **Wording**: One line, Hum it and Aegis: credit no longer discuss how their code was made. The copies in the `one-line` and `hum-it` repositories still have the old lines until the rooms are exported and pushed.
+- **Passed**: types, lint, `smoothstep` rule, kit check, build (48 pages). 51 pages of the two sites at 1440 and 390 px: no error, no sideways overflow, no dead link. `qa:stage` passes all ten checks on both engines.
+- **Not tested**: real phones, Safari, Firefox, screen readers, sound by ear.
+- **Left**: the owner reads the new posts and says whether to publish the blog, then the portfolio. Publish the blog first: until then the lists here show its old fifteen posts.

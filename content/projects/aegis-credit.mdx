@@ -34,7 +34,7 @@ The second half is a LangGraph runtime on Gemini models. A planner sets the peer
 
 I wrote four decisions down as ADRs (short notes on what I chose and why) and accepted them on 8 December 2026. Two of them shaped most of the rest. The first was to keep one Python package, an API process and a worker on a single PostgreSQL database. The reason was plain: it is a one-person project with no measured scale requirement, so no Redis, Kafka or Kubernetes until a new ADR records a need. The second was to put facts and calculations in Postgres before Parquet. I wanted exact `NUMERIC` values, and row triggers forbid updates and deletes on every table except `issuer`, so a correction is a new row. At a few tens of thousands of facts, Parquet can wait until a measurement says otherwise.
 
-The first commit is dated 8 December 2026 and the last 9 December, 38 commits in all. The progress log records which parts were written with AI coding agents.
+The first commit is dated 8 December 2026 and the last 9 December, 38 commits in all.
 
 ## What didn’t work, yet
 

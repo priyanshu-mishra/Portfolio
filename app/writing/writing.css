@@ -7,11 +7,8 @@ main.room.writing ~ .hud { display: none; }
 .writing .top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px clamp(30px, 6vw, 100px); align-items: end; margin-bottom: 9vh; }
 .writing .top p { margin: 0 0 14px; max-width: 34em; font-size: 18px; }
 .writing .top a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 24px; text-underline-offset: 4px; }
-.writing ul { list-style: none; margin: 0; padding: 0; } .writing li { border-top: 1px solid var(--line); }
-.writing li a { display: grid; grid-template-columns: clamp(96px, 20vw, 280px) minmax(0, 1fr); gap: clamp(18px, 4vw, 64px); padding: 26px 0 30px; text-decoration: none; }
-.writing h2 { font: 400 clamp(28px, 3.6vw, 54px)/1.02 var(--serif); letter-spacing: -.01em; margin: 0; padding: 0; border: 0; text-wrap: balance; }
-.writing li p { margin: 12px 0 10px; max-width: 38em; } .writing li span { font-size: 15px; color: var(--dim); }
-.swatch { display: block; width: 100%; aspect-ratio: 3 / 2; transform-origin: 50% 0; transition: transform .35s var(--ease); }
-@media (hover: hover) and (pointer: fine) { .writing li a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } .writing li a:hover .swatch { transform: perspective(500px) rotateX(-16deg); } }
-@media (max-width: 720px) { .writing .top { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .swatch { transition: none; } }
+.writing ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(44px, 6vw, 88px) clamp(18px, 2.4vw, 36px); }
+/* rows of two and three, like the blog's own list */
+.writing li { grid-column: span 2; } .writing li:nth-child(5n + 1), .writing li:nth-child(5n + 2) { grid-column: span 3; }
+.writing h2 { font: 400 clamp(28px, 2.6vw, 42px)/1.06 var(--serif); letter-spacing: -.01em; margin: 20px 0 0; padding: 0; border: 0; text-wrap: balance; }
+@media (max-width: 860px) { .writing .top { grid-template-columns: 1fr; } .writing ul { grid-template-columns: minmax(0, 1fr); } .writing li:nth-child(n) { grid-column: auto; } }

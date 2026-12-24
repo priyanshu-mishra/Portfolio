@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { StageRest } from '@/components/blog/StageRest';
-import { Swatch } from '@/components/blog/Swatch';
+import { Cover } from '@/components/blog/Cover';
 import { RoomIntent } from '@/components/room/RoomIntent';
-import { articles, BLOG, facts } from '@/lib/articles';
+import { articles, BLOG } from '@/lib/articles';
 import { site } from '@/content/site';
 import './writing.css';
 
@@ -27,13 +27,13 @@ export default async function Writing() {
       <header className="top">
         <h1>Blog</h1>
         <div>
-          <p>I write about AI safety, what AI agents can really do, risk, music and the things I build. The posts live on their own site, Loose threads, where each one is woven into cloth from its own words.</p>
+          <p>I write about AI safety, what AI agents can really do, risk, music and the things I build. The posts live on their own site, Loose threads, where one long thread draws a picture for each of them.</p>
           <a href={BLOG}>Open Loose threads</a><a href={`${BLOG}feed.xml`}>RSS</a>
         </div>
       </header>
       <ul>
         {all.map((a) => (
-          <li key={a.slug}><a href={a.url}><Swatch cloth={a.cloth} topic={a.topics[0]} /><div><h2>{a.title}</h2><p>{a.summary}</p><span>{facts(a)}</span></div></a></li>
+          <li key={a.slug}><Cover a={a} as="h2" /></li>
         ))}
       </ul>
     </main>

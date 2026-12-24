@@ -17,7 +17,7 @@ Each has its own `AGENTS.md` and `LOG.md`. When you change one, write in that re
 
 - **Side quests**: one repository each, named in `content/rooms.ts`, live at `https://priyanshu-mishra.github.io/<repo>/`. The code here leads. After changing a room, run `node scripts/export-rooms.mjs <folder with the clones> <slug>`, add to that repository's log, commit and push it. Its workflow publishes the site.
 - **Tells leads itself.** The owner wants to develop it as a serious game, so work happens in the `tells` repository and the export skips it. To update the copy here, copy its `src/room` into `components/rooms/tells`, but keep `check.mts` from here.
-- **The blog leads itself.** Articles are written in the `loose-threads` repository (live at https://priyanshu-mishra.github.io/loose-threads/). Never add a post here. After a new one, `npm run snapshot:articles` refreshes the saved list.
+- **The blog leads itself.** Articles are written in the `loose-threads` repository (live at https://priyanshu-mishra.github.io/loose-threads/). Never add a post here. After a new one, `node scripts/blog-prints.mjs ../loose-threads` photographs its picture (the blog's dev server must be running), and `npm run snapshot:articles` refreshes the saved list.
 - **Projects**: aegis, agentic-credit-platform, Apex-Arena, better-with-less-demo, Kodu and Veritas. The site describes them and never holds their code.
 
 ## Never

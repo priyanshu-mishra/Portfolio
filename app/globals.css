@@ -230,13 +230,15 @@ body[data-proj][data-proj="3"], body[data-proj="3"] :is(section, header, .hud)[d
 #work .wide:has(> .notes)::after { content: ""; position: absolute; z-index: -1; inset: 4vh -50vw -14vh; background: linear-gradient(to bottom, transparent, var(--bg) 14vh, var(--bg) calc(100% - 14vh), transparent); }
 .notes { display: grid; gap: 40px clamp(40px, 7vw, 120px); padding-top: 18vh; }
 #work .notes-head h2.d { font-size: clamp(36px, 4.4vw, 68px); margin: 0; } .notes-head .cta { margin-top: 24px; }
-.notes ul { list-style: none; margin: 0; padding: 0; }
-.notes li { border-top: 1px solid var(--line); } .notes li:last-child { border-bottom: 1px solid var(--line); }
-.notes li a { display: grid; grid-template-columns: clamp(76px, 11vw, 168px) minmax(0, 1fr); gap: clamp(16px, 2vw, 30px); padding: 22px 0 24px; text-decoration: none; }
-.notes .swatch { display: block; width: 100%; aspect-ratio: 3 / 2; margin-top: 4px; }
-.notes h3 { font: 400 clamp(24px, 2vw, 32px)/1.15 var(--serif); letter-spacing: -.01em; text-wrap: balance; } .notes li p { margin: 8px 0 10px; max-width: 58ch; } .notes li span { font-size: 15px; color: var(--dim); }
-@media (hover: hover) and (pointer: fine) { .notes li a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } }
-@media (min-width: 1025px) { .notes { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } #work .wide:has(> .notes) { width: 100%; max-width: 1360px; } }
+.notes ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 4vw, 64px) clamp(18px, 2.4vw, 36px); }
+.notes li:first-child { grid-column: 1 / -1; } .notes li:first-child .cover { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(24px, 4vw, 64px); } .notes li:first-child .pic { grid-row: 1 / -1; } .notes li:first-child :is(h3, p, .facts) { grid-column: 2; } .notes li:first-child p { grid-row: 3; } .notes li:first-child .facts { grid-row: 4; } .notes li:first-child h3 { grid-row: 2; font-size: clamp(32px, 3.6vw, 58px); line-height: 1.04; margin-top: 0; }
+.notes h3 { font: 400 clamp(24px, 2vw, 32px)/1.12 var(--serif); letter-spacing: -.01em; margin-top: 18px; text-wrap: balance; }
+.cover { display: block; text-decoration: none; } .cover .pic { display: block; overflow: hidden; aspect-ratio: 5 / 4; } .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.cover p { margin: 10px 0; max-width: 46ch; } .cover .facts { font-size: 15px; color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .cover:hover :is(h2, h3) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } .cover:hover img { transform: scale(1.035); } }
+@media (max-width: 860px) { .notes ul { grid-template-columns: minmax(0, 1fr); } .notes li:first-child .cover { display: block; } .notes li:first-child h3 { font-size: clamp(30px, 8vw, 40px); margin-top: 18px; } }
+@media (prefers-reduced-motion: reduce) { .cover img { transition: none; } }
+@media (min-width: 861px) { .notes-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(24px, 4vw, 64px); align-items: end; } .notes-head .cta { grid-column: 2; } } @media (min-width: 1025px) { #work .wide:has(> .notes) { width: 100%; max-width: 1360px; } }
 
 /* ready-made first lines for an email */
 .openers { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px clamp(22px, 3vw, 44px); max-width: 980px; margin: 44px auto 0; padding: 0; }
