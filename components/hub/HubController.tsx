@@ -78,7 +78,7 @@ export function HubController() {
       const tops = sections.map((s) => s.getBoundingClientRect().top);
       for (let s = 1; s < sections.length; s++) goal += clamp01((vh * 0.95 - tops[s]) / (vh * (s === 1 ? 0.9 : 0.65)));
       // the header and the HUD take the colours of the section they are over
-      const over = (y: number) => { return zones.findLast((z) => z.getBoundingClientRect().top < y)?.dataset.world ?? 'about'; };
+      const over = (y: number) => zones.findLast((z) => z.getBoundingClientRect().top < y)?.dataset.world ?? 'about';
       if (bar) bar.dataset.world = over(34);
       if (hudEl) hudEl.dataset.world = over(vh - 70);
       live.goalP = goal;

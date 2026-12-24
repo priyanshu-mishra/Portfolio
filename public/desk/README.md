@@ -1,0 +1,2 @@
+From [Poly Haven](https://polyhaven.com), all CC0: `natural_walnut_veneer` (walnut*), `beige_wall_001` (wall-n), `fabric_leather_02` (leather-n), `lythwood_room` (room.hdr), and the models `desk_lamp_arm_01`, `potted_plant_02`, `potted_plant_04`.
+Shrunk and converted to WebP; the lamp was made less orange, and the soil was taken out of `potted_plant_02`. Every device on the desk is built in `components/kit/models.ts`.

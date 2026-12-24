@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const DIRS = ['components/stage'];
+const DIRS = ['components/stage', 'components/kit'];
 const NUM = String.raw`[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?`;
 const CALL = new RegExp(String.raw`smoothstep\s*\(\s*(${NUM})\s*,\s*(${NUM})\s*,`, 'g');
 
