@@ -20,16 +20,19 @@ import WhatTime from './spines/what-time';
 import './shelf.css';
 
 /**
- * The way into the side quests: two shelves of spines, each in its room's own paper, type and drawing
+ * The way into the side quests: shelves of spines, each in its room's own paper, type and drawing
  * (spines/<slug>.tsx). The drawings are 560 by 700 and centred on 280,330, so opening a spine uncovers more of
  * the picture instead of stretching it. They hold still until someone reaches for them.
  */
 const ART: Record<RoomSlug, ReactNode> = { 'one-line': OneLine, 'tells': Tells, 'hum': Hum, 'loud-letters': LoudLetters, 'darkroom': Darkroom, 'bank-run': BankRun, 'small-rules': SmallRules, 'window-seat': WindowSeat, 'offbeat': Offbeat, 'marbling': Marbling, 'careful': Careful, 'crease': Crease, 'the-record': TheRecord, 'slingshot': Slingshot, 'every-book': EveryBook, 'what-time': WhatTime };
-const ROW = Math.ceil(ROOMS.length / 2);
 
-export function Shelf() {
-  return [ROOMS.slice(0, ROW), ROOMS.slice(ROW)].map((row, k) => (
-    <ul key={k} className="shelf" aria-label={k ? 'Side quests, second shelf' : 'Side quests, first shelf'}>
+/** The home page shows these; /side has them all. Different kinds of thing, so six say as much as sixteen. */
+const PICKS: readonly RoomSlug[] = ['one-line', 'tells', 'hum', 'darkroom', 'careful', 'the-record'];
+
+export function Shelf({ picks = false }: { picks?: boolean }) {
+  const half = Math.ceil(ROOMS.length / 2), rows = picks ? [ROOMS.filter((r) => PICKS.includes(r.slug))] : [ROOMS.slice(0, half), ROOMS.slice(half)];
+  return rows.map((row, k) => (
+    <ul key={k} className="shelf" aria-label={picks ? 'Six side quests' : k ? 'Side quests, second shelf' : 'Side quests, first shelf'}>
       {row.map((r) => (
         <li key={r.slug} style={{ background: r.paper, color: r.ink, '--spine': r.paper } as CSSProperties}>
           <Link href={`/side/${r.slug}`} data-spine={r.slug} prefetch={false}>

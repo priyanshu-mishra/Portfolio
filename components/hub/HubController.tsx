@@ -142,7 +142,7 @@ export function HubController() {
       if (!track) return;
       const r = track.getBoundingClientRect(), vh = window.innerHeight; let i = -1;
       if (pinned.matches) { const run = r.height - vh; if (r.top < vh * 0.5 && r.bottom > vh * 0.45) i = Math.max(-1, Math.min(rows.length - 1, Math.floor((-r.top / run) * (rows.length + lead) - lead))); }
-      else i = rows.findIndex((x) => { const b = x.getBoundingClientRect(); return b.top < vh * 0.58 && b.bottom > vh * 0.3; });
+      else if (r.bottom > vh * 0.3) i = rows.findLastIndex((x) => x.getBoundingClientRect().top < vh * 0.72); // a project keeps its scene until the next one takes over
       if (i === opened) return;
       opened = i;
       rows.forEach((x, k) => { x.classList.toggle('open', k === i); x.classList.toggle('past', k < i); });

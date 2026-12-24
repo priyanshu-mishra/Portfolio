@@ -353,8 +353,8 @@ body:has(> main.room)::before { opacity: calc(var(--grid) * .3); }
 /* project rooms: the first screen is the project itself; the article slides up over it */
 body:has(> main.room[data-world="work"]) .stage.room { clip-path: none; }
 @media (max-width: 860px) {
-  .proj { min-height: 92vh; padding-top: 24vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
-  .row { padding: 10vh 0 4vh; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 14vh); }
+  .proj { padding-top: 14vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
+  .row { padding: 8vh 0 3vh; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 14vh); }
   .row h3 { font-size: clamp(36px, 10vw, 52px); line-height: 1; margin: 8px 0 18px; }
 }
 .room-head .work-deck { margin: 26px 0 0; border-bottom: 0; padding-bottom: 0; }

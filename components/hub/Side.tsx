@@ -12,10 +12,10 @@ export function Side() {
       </div>
       <div className="col right shelf-lead">
         <h2 className="d">Then I got carried away.</h2>
-        <p className="lede">Sixteen small games, instruments and tools. Nothing to install and no account to make.</p>
+        <p className="lede">Sixteen small games, instruments and tools. Here are six. Nothing to install and no account to make.</p>
         <p className="cta"><Link href="/side">See all sixteen</Link></p>
       </div>
-      <Shelf />
+      <Shelf picks />
     </section>
   );
 }

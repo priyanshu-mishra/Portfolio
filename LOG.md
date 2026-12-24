@@ -182,3 +182,12 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Passed**: types, lint, 105 `smoothstep` calls, all room and content checks, build (69 pages), `qa:stage` on both engines (aim at desktop size only), 40 pages at 1440 and 390 px. Seventeen live sites at both sizes: no errors, no sideways overflow.
 - **Not tested**: real phones, Safari, Firefox, screen readers, sound by ear, real humming.
 - **Known and open**: on a phone, a gap shows in Work before each scene arrives; four project previews replay the site's own drawing; the project page's proof sits below the first screen; the Path list is squeezed beside the globe.
+
+## 15. The owner's choices: a shorter home page and a plan for Tells (24 December 2026)
+
+- **Asked with choices, answered**: shorter Work on phones, six side quests on the home page, a plan for Tells before any building, and leave the Veritas history as it is. The question about project pages, previews, blog order and ownership lines was skipped, so nothing there was changed.
+- **Work on phones** (`globals.css`, `HubController.tsx`): less empty space before each project, and a project keeps its scene until the next one takes over. The scene used to switch off between the two.
+- **Home shelf** (`Shelf.tsx`, `Side.tsx`): One line, Tells, Hum it, Darkroom, Careful what you ask for and The record. All sixteen stay on `/side`. The phone home page went from 24.5 to 21.6 screens.
+- **Tells**: `docs/PLAN.md` in its own repository. It also names a bug found by reading: a two-player match overwrites the remembered habits. That bug is in the copy here too, and is not fixed.
+- **Passed**: types, lint, build (69 pages), `qa:stage` on both engines without the opening and aim checks, 40 pages at two sizes, and screenshots of Work and the shelf.
+- **Not tested**: real phones, Safari, Firefox, screen readers.
