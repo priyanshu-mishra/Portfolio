@@ -194,7 +194,7 @@ export default function Room() {
             <h2>Hum it</h2>
             <p className="hum-lead">Hum a few bars. An orchestra works out the rest.</p>
             <button className="hum-main" onClick={hum}>Hum a tune</button>
-            <p className="hum-small">The sound is worked out here in your browser. It is never saved to disk or sent anywhere.</p>
+            <p className="hum-small">Your humming is turned into notes here in your browser. The recording is never saved or sent anywhere.</p>
             <p className="hum-or">Rather not hum? <button onClick={() => { take({ notes: [], bpm: 96 }, 'Your typed tune'); }}>Type it on keys</button>, or borrow an opening:</p>
             <ul className="hum-openings">{OPENINGS.map((o) => <li key={o.id}><button onClick={() => take(o.tune, `${o.name}, after ${o.by}`)}><i>{o.name}</i><span>{o.by}</span></button></li>)}</ul>
             {msg && <p role="status" className="hum-msg">{msg}</p>}
@@ -282,7 +282,7 @@ export default function Room() {
           {msg && <p role="status" className="hum-msg">{msg}</p>}
           <details>
             <summary>How it works</summary>
-            <p>Rules I wrote by hand from harmony textbooks do the composing: find the key, choose chords with real cadences, keep every instrument in its range, then vary and build the tune. No AI model runs here. The recordings are CC0, from Versilian Studios; the timpani are synthesised.</p>
+            <p>Ordinary code following rules from harmony textbooks does the composing: find the key, choose chords with real cadences, keep every instrument in its range, then vary and build the tune. Claude Opus 5.6 wrote that code; no AI model runs while you use it. The recordings are CC0, from Versilian Studios; the timpani are synthesised.</p>
           </details>
         </div>
       )}

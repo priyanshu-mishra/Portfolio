@@ -29,18 +29,18 @@ export const WORK: Item[] = [
 ];
 
 export const BUILT: Item[] = [
-  { when: 'Nov 2026', title: 'Aegis: risk', where: 'Python, updated every weeknight', lens: ['risk', 'ai'],
-    lines: [{ text: 'A daily loss limit, tested on 1,712 days it had never seen. I also tried a language model that reads central-bank statements. It made the forecast worse, and the study says so.' }],
-    at: [{ label: 'Live', href: 'https://priyanshu-mishra.github.io/aegis/' }, { label: 'Code', href: 'https://github.com/priyanshu-mishra/aegis' }, { label: 'Story', href: '/work/aegis' }] },
   { when: 'Dec 2026', title: 'Aegis: credit', where: 'Python and TypeScript', lens: ['ai', 'software', 'risk'],
     lines: [{ text: 'AI agents write a credit report, plain code does the sums, and a person signs it. 9 checks on every memo, 364 tests. An early version: some benchmarks are still placeholders.' }],
     at: [{ label: 'Live', href: 'https://priyanshu-mishra.github.io/agentic-credit-platform/' }, { label: 'Code', href: 'https://github.com/priyanshu-mishra/agentic-credit-platform' }, { label: 'Story', href: '/work/aegis-credit' }] },
-  { when: 'Nov 2026', title: 'Apex Arena', where: 'Rust, in progress', lens: ['software', 'risk', 'ai'],
-    lines: [{ text: 'A practice market for AI traders that reacts to their orders and crashes on purpose. The same seed gave the same crash in 5 runs out of 5.' }],
-    at: [{ label: 'Live', href: 'https://priyanshu-mishra.github.io/Apex-Arena/' }, { label: 'Code', href: 'https://github.com/priyanshu-mishra/Apex-Arena' }, { label: 'Story', href: '/work/apex-arena' }] },
   { when: 'Nov 2026', title: 'Better with Less', where: 'Python and TypeScript, course project', lens: ['ai', 'software'],
     lines: [{ text: 'Rebuilt a paper: a model 287 times smaller reads card receipts at 94.1% against 95.8%. On the hardest ones the big model still wins, 85.7% to 78.0%.' }],
     at: [{ label: 'Live', href: 'https://priyanshu-mishra.github.io/better-with-less-demo/' }, { label: 'Code', href: 'https://github.com/priyanshu-mishra/better-with-less-demo' }, { label: 'Story', href: '/work/better-with-less' }] },
+  { when: 'Nov 2026', title: 'Apex Arena', where: 'Rust, in progress', lens: ['software', 'risk', 'ai'],
+    lines: [{ text: 'A practice market for AI traders that reacts to their orders and crashes on purpose. The same seed gave the same crash in 5 runs out of 5.' }],
+    at: [{ label: 'Live', href: 'https://priyanshu-mishra.github.io/Apex-Arena/' }, { label: 'Code', href: 'https://github.com/priyanshu-mishra/Apex-Arena' }, { label: 'Story', href: '/work/apex-arena' }] },
+  { when: 'Nov 2026', title: 'Aegis: risk', where: 'Python, updated every weeknight', lens: ['risk', 'ai'],
+    lines: [{ text: 'A daily loss limit, tested on over 1,700 days it had never seen. I also tried a language model that reads central-bank statements. It made the forecast worse, and the study says so.' }],
+    at: [{ label: 'Live', href: 'https://priyanshu-mishra.github.io/aegis/' }, { label: 'Code', href: 'https://github.com/priyanshu-mishra/aegis' }, { label: 'Story', href: '/work/aegis' }] },
   { when: '2026', title: 'This website', where: 'TypeScript, three.js, GLSL', lens: ['software'],
     lines: [{ text: 'One particle system drawn on the graphics chip, and a shelf of games, instruments and tools to go with it.' }], at: [{ label: 'How it’s made', href: '/colophon' }, { label: 'The shelf', href: '/side' }] },
 ];

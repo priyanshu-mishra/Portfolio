@@ -29,14 +29,14 @@ export default function Colophon() {
 
         <h2>One body</h2>
         <p>
-          Everything that moves is one WebGL particle system, mounted once for the whole visit. It uses between 26,000 and 262,000 points, depending on what your graphics chip can hold.
+          Everything that moves is one WebGL particle system, mounted once for the whole visit. It uses between 26,000 and 147,000 points, depending on what your graphics chip can hold.
           The same points become a network, a portrait, a globe, eight project scenes, five toys and a line. Many of these shapes are never finished: a small program on the graphics chip works out where every point should be in each frame, from the time, your pointer and the project’s own data, and a spring pulls the point there.<Sidenote>Pages never touch three.js. They write small scene intents to a shared bridge; the frame loop reads them, so nothing re-renders at 60 fps.</Sidenote>
         </p>
 
         <h2>The map in the opening</h2>
         <p>
           The network on the first screen is the site itself. Each named node is a project, place, toy or room, and each link is a thread they share.
-          A check compares it with the project files, so it cannot fall behind them.
+          Every build compares it with the project files and stops if they disagree.
         </p>
 
         <h2>Between the sections</h2>
@@ -47,7 +47,7 @@ export default function Colophon() {
         <h2>Sixteen side quests</h2>
         <p>
           Each room under <Link href="/side">side quests</Link> is its own small program with its own type and colours, loaded only when you open it. The particles sleep while one is open.
-          Most sounds are made in your browser. One line also plays recorded instruments from open libraries, credited in the room. Small rules runs on WebGPU where the browser has it, and on the processor where it does not.
+          Most sounds are made in your browser. One line and Hum it also play recorded instruments from open libraries, credited in both rooms. Small rules runs on WebGPU where the browser has it, and on the processor where it does not.
         </p>
 
         <h2>The coastline</h2>

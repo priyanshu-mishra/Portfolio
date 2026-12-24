@@ -7,6 +7,6 @@ body:has(> .side-quest) { background: var(--room-paper, #000); }
 .room-nav { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: baseline; padding: 14px clamp(16px, 2.4vw, 32px); font: 400 15px/1.4 var(--room-font, var(--sans)); pointer-events: none; }
 .room-nav a { pointer-events: auto; color: var(--nav-ink, var(--ink)); text-decoration: none; padding: 6px 0; border-bottom: 1px solid transparent; transition: border-color .2s; }
 .room-nav a:hover, .room-nav a:focus-visible { border-color: currentColor; }
-.room-nav .room-code { margin-left: 22px; }
-@media (max-width: 480px) { .room-nav .room-code { display: none; } }
+.room-nav a + a { margin-left: 22px; }
+@media (max-width: 480px) { .room-nav > a > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; } }
 @media (min-width: 2200px) and (min-height: 1200px) { .room-nav { font-size: 20px; } }

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "check-glsl": "node scripts/check-glsl.mjs",
-    "build": "node scripts/check-glsl.mjs && next build",
+    "build": "node scripts/check-glsl.mjs && npm run -s check:network && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",

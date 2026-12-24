@@ -1,6 +1,6 @@
 import { projectsInOrder, publishedNotes } from '@/lib/content';
 import { PLACES } from '@/content/path';
-import { ROOMS, type SideRoom } from '@/content/rooms';
+import { ownSite, ROOMS, type SideRoom } from '@/content/rooms';
 import { TOYS } from '@/content/side';
 import { site } from '@/content/site';
 
@@ -31,7 +31,7 @@ ${PLACES.flatMap((p) => p.entries.map((e) => `- ${e.when}, ${p.name}: ${e.title}
 
 ## Games, instruments and tools
 
-${(ROOMS as readonly SideRoom[]).map((r) => `- [${r.title}](${u(`/side/${r.slug}`)}), ${r.kind.toLowerCase()}: ${r.line}${r.repo ? ` Code: ${site.github}/${r.repo}` : ''}`).join('\n')}
+${(ROOMS as readonly SideRoom[]).map((r) => `- [${r.title}](${u(`/side/${r.slug}`)}), ${r.kind.toLowerCase()}: ${r.line}${r.repo ? ` On its own: ${ownSite(r.repo)} Code: ${site.github}/${r.repo}` : ''}`).join('\n')}
 
 ## Interests
 

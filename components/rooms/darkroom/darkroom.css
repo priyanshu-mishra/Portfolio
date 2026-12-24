@@ -69,6 +69,7 @@
 [data-slug="darkroom"] .dk-failed { display: grid; place-items: center; padding: 24px; }
 
 @media (max-width: 640px) {
+  [data-slug="darkroom"] .dk > .dk-title { display: none; } /* the bar above has no room for it */
   [data-slug="darkroom"] .dk { height: auto; grid-template-rows: 46px 62px 260px auto; }
   [data-slug="darkroom"] .dk-stage { margin: 8px 16px; }
   [data-slug="darkroom"] .dk-say { font-size: 16px; }

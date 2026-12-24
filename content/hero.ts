@@ -8,7 +8,7 @@ import type { FormId } from '@/components/stage/forms';
 export interface Glimpse { form: FormId; label: string; role: string; line: string; href: string; link: string }
 
 export const GLIMPSES: Glimpse[] = [
-  { form: 'network', label: 'Everything', role: 'builder.', line: 'This is a map of everything on the site. Point at a dot to see what it connects to.', href: '#path', link: 'Start with where I’ve been' },
+  { form: 'network', label: 'Everything', role: 'builder.', line: 'This is a map of my projects, places and interests. Point at a dot to see what it connects to.', href: '#path', link: 'Start with where I’ve been' },
   { form: 'ai', label: 'AI', role: 'AI enthusiast.', line: 'This is roughly how a model learns: each grain keeps rolling downhill. Press the ground and they find another way.', href: '/work/aegis-credit', link: 'See AI that isn’t allowed to make up numbers' },
   { form: 'safety', label: 'AI safety', role: 'AI safety advocate.', line: 'They were meant to stay in the ring. They were rewarded for staying near the light. Move the light and watch.', href: '/side/careful', link: 'Try writing the reward yourself' },
   { form: 'marbles', label: 'Risk', role: 'risk modeller.', line: 'One marble for each of 1,741 trading days, dropped where that day’s return landed. Slide the glass to set a loss limit, and the days that broke it turn red.', href: '/work/aegis', link: 'See the risk model' },

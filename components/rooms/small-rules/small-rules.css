@@ -40,7 +40,8 @@
 [data-slug="small-rules"] .sr :is(button, summary, input):focus-visible { outline: 2px solid #58d3ba; outline-offset: 2px; }
 
 /* the site's nav sits over the plate on wide screens, so keep its second link there too */
-@media (min-width: 761px) { [data-slug="small-rules"] .room-nav { right: auto; width: 340px; padding-inline: 22px; } }
+@media (min-width: 761px) { [data-slug="small-rules"] .room-nav { right: auto; width: 340px; padding-inline: 22px; }
+  [data-slug="small-rules"] .room-nav > a > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; } }
 
 @media (max-width: 760px) {
   [data-slug="small-rules"] .sr { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56dvh auto; height: auto; }

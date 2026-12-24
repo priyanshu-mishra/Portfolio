@@ -1,6 +1,6 @@
 # Build log: the-record
 
-Branch `the-record`. Newest entry last. One entry per commit: what changed, why, how it was checked, what is left.
+The one log for this repository. Newest entry last. Add an entry at every stage of work: what changed, why, how it was checked, what was not checked, what is left.
 Brief: the owner's message of 22 Dec 2026 (summarised in `docs/handoff/HANDOFF.md`). Spec: `docs/specs/2026-12-22-the-record.md`.
 
 ## 0. Prototypes (before this branch)
@@ -169,3 +169,16 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Passed**: types, lint, 105 `smoothstep` calls, all room and content checks, build (69 pages), `qa:stage` classic intro, pin, reduced, routes, terrain and overflow, and nine of ten on the new engine. `pickhold` failed once in the full run and passed three times out of three alone; the hold lasts under a second, so a stalled frame can break it. 40 pages at 1440 and 390 px: no error, no sideways overflow, no broken internal link.
 - **Left as they are**: the opening (about 7.6 s on a first visit) and the ten roles, both asked for by the owner.
 - **Not tested**: real phones, Safari, Firefox, screen readers, any sound by ear, a real person humming.
+
+## 14. Live sites for the side quests, a shorter opening, logs everywhere (24 December 2026)
+
+- **Hum it** has its own repository, `hum-it`. **Live sites**: all sixteen side quests, and the retired Sympathetic strings, are published at `https://priyanshu-mishra.github.io/<repo>/`. A push to a repository runs its checks, builds and publishes. Each room here now links to its own site and its code; `llms.txt` lists both.
+- **Tells** is marked `own: true` in `scripts/rooms-info.mjs`. Its repository leads from now on, because the owner wants to develop it as a game of its own, and the export skips it.
+- **Log and instructions**: this file moved from `docs/handoff/BUILD_LOG.md` to `LOG.md`. The rules in `GEMINI.md` moved to `AGENTS.md`, and `CLAUDE.md` and `GEMINI.md` point to it. The same pair of files was added to all seventeen side-quest repositories and to aegis, Apex-Arena, agentic-credit-platform, better-with-less-demo, Kodu and Veritas.
+- **Veritas**: `popup.js` was removed from its repository at the owner's request.
+- **Opening**: about 5.3 s from click to finished page, down from about 7.6 s. The constants are on one line in `engine.ts`.
+- **False or loose claims corrected**: Hum it said its rules were written by hand (Claude wrote them) and that sound is never saved (a finished piece can be); the forecasts post said one dot each; "no score is kept" (Slingshot keeps a best); instrument count 30, not 31; dot count up to 147,000, not 262,000; 1,712 and 1,741 days on the same page. `check:network` now runs in every build, as the colophon says.
+- **Fixed**: the picture strip on inner pages ran through the text while scrolling; headings on the home page slid under the menu labels; "Copy my email" pushed its neighbours aside; CV tabs were hard to read when they wrapped; the CV's projects were out of date order; two rooms' headers collided with their titles.
+- **Passed**: types, lint, 105 `smoothstep` calls, all room and content checks, build (69 pages), `qa:stage` on both engines (aim at desktop size only), 40 pages at 1440 and 390 px. Seventeen live sites at both sizes: no errors, no sideways overflow.
+- **Not tested**: real phones, Safari, Firefox, screen readers, sound by ear, real humming.
+- **Known and open**: on a phone, a gap shows in Work before each scene arrives; four project previews replay the site's own drawing; the project page's proof sits below the first screen; the Path list is squeezed beside the globe.

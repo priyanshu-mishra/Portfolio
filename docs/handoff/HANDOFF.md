@@ -5,10 +5,11 @@ Written 22 December 2026, updated 23 December, on branch `the-record`. For any c
 ## Where things stand
 
 - All work is local on `the-record`. Nothing is pushed. `main` is also ahead of GitHub. The repo is public, so commit nothing private.
-- The five sections and the eight project rooms are rebuilt. `BUILD_LOG.md` has one entry per step: what changed, why, what was removed and how it was checked.
+- The five sections and the eight project rooms are rebuilt. `LOG.md` has one entry per step: what changed, why, what was removed and how it was checked.
 - 23 December: a new opening, a network hero, a globe that answers the pointer, project previews, eight side-quest rooms and a blog (log entries 7 to 10). Direction: `docs/CREATIVE_DIRECTION.md`.
 - Later on 23 December: living forms, horizons between sections, Work on one dated thread, Better with Less, and nine new side-quest rooms in place of one (log entry 11). Spec: `docs/specs/2026-12-23-living-forms.md`.
 - 24 December: plain-language copy, AI and AI safety in the hero, Veritas, a public repository per side quest, publishing files (log entry 12). Fonts in a room need `preload: false`, or every room page fetches them.
+- Later on 24 December: Hum it, new hero scenes, a CV page (log entry 13), then a live site for every side quest, a shorter opening, and a log and agent instructions in every related repository (entry 14).
 - The spec for the 22 December build is `docs/specs/2026-12-22-the-record.md`. Static prototypes are in `prototypes/the-record/`.
 
 ## What the owner asked for (22 December 2026, summarised)
@@ -24,7 +25,7 @@ City photos from the internet had to go. The owner's face appears only as dots.
 
 ## Rules that must hold
 
-`GEMINI.md` has the full list and applies to every agent. The ones that bite most often:
+`AGENTS.md` has the full list and applies to every agent. The ones that bite most often:
 
 - Every number has a source in the repo. No invented facts. Never write the "what I'm looking for next" line, and never fake a CV.
 - GLSL `smoothstep(a, b, x)` has literal edges with `a < b` (`npm run check-glsl`). Never `normalize` a vector that may be zero.
@@ -93,7 +94,7 @@ Not tested so far: real phones, Safari, Firefox and screen readers.
 ## Waiting on the owner
 
 - Read the seven published posts.
-- A licence for the sixteen side-quest repositories; they have none.
+- A licence for the seventeen side-quest repositories; they have none.
 - Listen to every room that makes sound. Levels were measured, but nobody has heard them.
 - `public/cv.pdf`. The CV link appears on its own once the file exists.
 - One or more tracks in `public/audio/`, and photographs in `public/photos/`. The contact sheet appears on its own; a track still needs a player.
@@ -103,13 +104,13 @@ Not tested so far: real phones, Safari, Firefox and screen readers.
 ## Prompt to start another agent
 
 ```text
-Read docs/handoff/HANDOFF.md, then GEMINI.md, then the last two entries in docs/handoff/BUILD_LOG.md.
+Read docs/handoff/HANDOFF.md, then AGENTS.md, then the last two entries in LOG.md.
 You are on branch the-record. Do not push, install packages or switch branches.
 Task: <one task>.
 Before editing, tell me which files you will change. Afterwards run the checks in the handoff, click every
-control you touched, add a BUILD_LOG entry and commit only your files. Say plainly what you did not verify.
+control you touched, add a LOG.md entry and commit only your files. Say plainly what you did not verify.
 ```
 
 ## Coming back to Claude
 
-Ask it to read this file and the newest `BUILD_LOG.md` entries, then compare `git log` with the log before starting. Anything committed without an entry gets reviewed first.
+Ask it to read this file and the newest `LOG.md` entries, then compare `git log` with the log before starting. Anything committed without an entry gets reviewed first.

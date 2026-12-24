@@ -21,7 +21,10 @@
 .cv dl { margin: 0; } .cv dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; padding: 9px 0; border-top: var(--rule); font-size: 16px; }
 .cv dt { font-weight: 500; } .cv dd { margin: 0; color: var(--dim); }
 .cv ul li { padding: 9px 0; border-top: var(--rule); font-size: 16px; }
+/* the bar sits under its label here, because the row can wrap */
+.cv-bar .thread { padding: 10px 0; } .cv-bar .thread::before, .cv-bar .thread::after { top: auto; bottom: 0; }
 @media (max-width: 720px) {
+  .cv-bar > div > :first-child { flex-basis: 100%; }
   .cv-row { grid-template-columns: minmax(0, 1fr); } .cv-at { justify-content: flex-start; text-align: left; } .cv-at a, .cv-reach a { padding: 9px 0; }
 }
 @page { size: A4; margin: 10mm 13mm; }

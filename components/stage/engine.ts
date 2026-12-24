@@ -97,7 +97,7 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
   // gather: the camera flies through the stars toward a spiral of dust; hold: inside it, the dots link up into
   // the network; fly: light opens from its centre, night turns to paper, and a third of the dots cross to the
   // heading's letters; land: the DOM heading fades in under them; settle: they let go and the page rises.
-  const FLIGHT = 3.1, LINK = 1.5, FRONT = 1.05, NAME_AT = 0.3, LANDING = 1.25, LAND = 0.22, SETTLE = 0.85;
+  const FLIGHT = 1.9, LINK = 1.05, FRONT = 0.85, NAME_AT = 0.25, LANDING = 1.05, LAND = 0.2, SETTLE = 0.65; // about 5 s in all
   /** Distance to the heart of the spiral (chunks.ts puts it at 37). */
   const TRAVEL = 34;
   let it = 0, dpr = 1, heroDot = 1.6, heroOk = false, preparing = false;
