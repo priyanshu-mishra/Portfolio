@@ -63,11 +63,13 @@ export async function createKit(canvas: HTMLCanvasElement, log: string[], on: Ev
   put(macbook(laptop), 0, 0.003, 0.05); put(monitor(big), 0, 0.485, -0.24);
   put(mouse(), 0.29, 0.003, 0.13, -0.06); put(iphone(), 0.425, 0.0075, 0.125, -0.14, FLAT); { const h = hide.clone(); h.repeat.set(1, 1); h.needsUpdate = true; put(camera(mat('#121214', 0.8, 0, { normalMap: h, normalScale: new THREE.Vector2(1.7, 1.7) })), -0.5, 0, 0.0, 0.42); }
   put(galaxy(), -0.3, 0.0085, 0.13, 0.16, FLAT); put(pen(), -0.235, 0.0055, 0.135, 0.1, FLAT); put(cup(), 0.36, 0, -0.1, -0.7);
-  put(armLamp.scene, 0.57, 0, -0.18, Math.PI - 0.3, 0, 0.86); put(leafy.scene, -0.74, 0, -0.17, 0.5, 0, 0.62); // the lamp clamps to the back edge put(haworthia.scene, 0.64, HIGH, WALL + 0.095, 0.6, 0, 0.72);
+  put(armLamp.scene, 0.57, 0, -0.18, Math.PI - 0.3, 0, 0.86); put(leafy.scene, -0.74, 0, -0.17, 0.5, 0, 0.62); // the lamp clamps to the back edge
+  put(haworthia.scene, 0.64, HIGH, WALL + 0.095, 0.6, 0, 0.72);
   // the laptop's lead, over the back of the desk
   { const c = new THREE.CatmullRomCurve3(([[-0.178, 0.009, -0.03], [-0.23, 0.0045, -0.05], [-0.25, 0.0035, -0.16], [-0.17, 0.0035, -0.27], [-0.21, 0.0035, -0.38], [-0.21, -0.05, -0.425]] as V[]).map((v) => new THREE.Vector3(...v))); add(scene, new THREE.TubeGeometry(c, 90, 0.0019, 10), mat('#D9D4CB', 0.8)); }
   // a window out of the picture: only the shadow of its bars comes in
-  const bars = new THREE.Group(); for (const x of [-0.62, 0, 0.62]) bars.add(new THREE.Mesh(new THREE.BoxGeometry(0.045, 2, 0.03))); for (const y of [-0.75, -0.12, 0.5]) bars.add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.045, 0.03)));
+  const bars = new THREE.Group(); const bar = (w: number, h: number, x: number, y: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.03)); m.position.set(x, y, 0); bars.add(m); };
+  for (const x of [-0.62, 0, 0.62]) bar(0.045, 2, x, 0); for (const y of [-0.75, -0.12, 0.5]) bar(1.5, 0.045, 0, y);
   bars.position.set(-1.72, 1.36, 1.12); bars.lookAt(0, 0.4, -0.2); bars.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = true; m.material.colorWrite = false; m.material.depthWrite = false; } }); scene.add(bars);
 
   // the shelves: one spine a tool, wider for every place it was used
