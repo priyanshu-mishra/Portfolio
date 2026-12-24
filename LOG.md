@@ -209,10 +209,10 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Assets**: wood, wall, leather, room light, lamp and two plants from Poly Haven, all CC0 (`public/desk/README.md`). No maker’s photograph is used. `motion` was added with the owner’s yes.
 - **Chosen, not confirmed by the owner**: silver laptop and iPhone, black Galaxy, a monitor with no brand, and the mug, lamp, plants and mat.
 - **Blog** (its own repository, own log): every post has a picture drawn by one thread, live on cloth. Four new posts. `/writing` and the home page now show photographs of those threads (`Cover.tsx`, `public/blog/`), made by `scripts/blog-prints.mjs`. `Swatch.tsx` and `cloth.ts` are gone, and `lib/articles.ts` no longer needs the `cloth` field, so it reads the old and the new list.
-- **Wording**: One line, Hum it and Aegis: credit no longer discuss how their code was made. The copies in the `one-line` and `hum-it` repositories still have the old lines until the rooms are exported and pushed.
+- **Wording**: One line, Hum it and Aegis: credit no longer discuss how their code was made. The `one-line` and `hum-it` repositories were exported, tested, pushed and checked live the same evening; their READMEs take the new text from `scripts/rooms-info.mjs`.
 - **Passed**: types, lint, `smoothstep` rule, kit check, build (48 pages). 51 pages of the two sites at 1440 and 390 px: no error, no sideways overflow, no dead link. `qa:stage` passes all ten checks on both engines.
 - **Not tested**: real phones, Safari, Firefox, screen readers, sound by ear.
 - **Published**: the blog, at the owner’s request, on the evening of 24 December (`9917496`). On the live site all 63 addresses answer, and 21 pages at two sizes show no error and no sideways overflow. The saved list here was refreshed from it.
 - **Pushed**: this branch, at the owner’s request, late on 24 December, after a scan of all 48 waiting commits for keys, tokens and private files. `main` was then moved forward to the same commit, also at the owner’s request.
-- **Left**: whether to push `one-line` and `hum-it`. The description of `loose-threads` on GitHub still says “woven from its own words”.
+- **Left**: the description of `loose-threads` on GitHub still says “woven from its own words”.
 - **README**: added, with four pictures in `docs/readme/` taken from the built site. The commands in it were run in a fresh copy of the repository.
