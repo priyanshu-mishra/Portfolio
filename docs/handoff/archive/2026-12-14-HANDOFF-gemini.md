@@ -85,7 +85,7 @@ Do not add react-three-fiber, drei, postprocessing frameworks, UI kits or animat
 3. **Owner-only text:** do not write the "what I'm looking for next" line. Do not guess the email or the CV: `site.email` stays `undefined` and the CV link stays hidden until the owner supplies them.
 4. **No dead links:** never `href="#"`.
 5. **Look:** no generic SaaS cards, glassmorphism boxes, skill bars or logo walls. Do not reuse anything from the deprecated priyanshumishra.com.
-6. **Secrets:** never open any `.env` file (including the Kodu repo's committed `.env`). Never send the owner's email or tokens to external services.
+6. **Secrets:** never open any `.env` file. Never send the owner's email or tokens to external services.
 7. **Dev server:** only one `next dev` per folder, on port 3000. If it is running, reuse it. Do not run `next build` while you need the dev server's `.next` to stay stable; build at the end of a phase.
 8. **Next 16:** folders starting with `_` are private and do not route. `lib/content` must not be imported into client components; server components pass props down. React Compiler lint rejects `setState` inside effects; use `useSyncExternalStore` with a null server snapshot for browser-only state.
 9. **Static site:** no network fetches at build time from the app. Data snapshots (`npm run snapshot`) are separate scripts whose output is committed.
@@ -262,7 +262,7 @@ One landscape with six districts; the camera flies between them. Data must come 
 - **Apex Arena:** order-book canyon from the JS port in a Web Worker; order fill *splash*; "crash on cue" and "replay" printing the same hash. Confirm the JS port exists in the Apex repo before planning; if not, scope down.
 - **Naval telemetry:** synthetic sensor field, **labelled synthetic**, with a threshold control.
 - **Data-centre finance:** towers from real capital stacks (reuse `DscrWidget` maths); rate-shock slider melts DSCR breaches.
-- **Kodu:** two rails and a bridge; balanced debits and credits as *links*. Never open Kodu's `.env`.
+- **Kodu:** two rails and a bridge; balanced debits and credits as *links*.
 - **Aegis: credit, the Verification Chamber (v2 §4.3):** pipeline as a tracking shot, the repair loop, verifier rings that *scan*. Facts from `docs/research/credit-and-aegis-facts.md` only.
 - Swarm (boids) becomes real here for "agents at work".
 - Acceptance: each district has a DOM text equivalent; numbers match their source scripts; perf within budget at T1.

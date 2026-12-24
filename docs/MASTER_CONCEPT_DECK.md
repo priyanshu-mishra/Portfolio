@@ -21,7 +21,6 @@ This deck is the output of Stages 0 to 4 of your brief. No production code has b
 - **Apex-Arena, pinned first on your GitHub and pushed today, is not in your brief.** I have treated it as a second flagship.
 - **Nine factual conflicts** exist between your brief, the old site and your repositories, including a lab name, the capstone's method and a job description. None is resolved in the copy until you rule on it (Section B4).
 - **The creative 25% has no assets anywhere yet.** No photographs, audio or video exist in any repository.
-- **One repository (`Kodu`) has a committed `.env` file.** I did not open it. Worth checking today, independent of this project.
 
 **One thing I changed in my own work.** Two design skills installed on your machine list the looks that AI tools produce by default. My first draft of Direction 1 matched one of them. I rebuilt it on a more specific reference before putting it in front of you (Section D).
 
@@ -275,7 +274,6 @@ The seven edges I would hand-author as explicit connections, each with the sente
 
 These are outside the website but inside the funnel, since GitHub is one click from the hero.
 
-- **`Kodu` has a committed `.env` file.** Its contents were not opened. Check it, and rotate anything real.
 - **No profile README and an empty bio.** The profile's website field points to the old site.
 - **Pinned repositories** include the old `priyanshumishra.com` and `Capstone-2023` (which has no code). Aegis and Apex-Arena deserve the first two slots; the rest need a decision.
 - **`Portfolio-test`** has an unresolved merge-conflict marker in its README, and `Ad-Recommendation-System` still says `yourusername` in its clone command.
