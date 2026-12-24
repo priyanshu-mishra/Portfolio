@@ -188,9 +188,9 @@ vec4 reader(vec4 q, float r) {
   float u = fract(uT * .105 + q.w * .3333 + r * .06), a, bad = q.w > 1.5 ? 1. : 0.;
   if (uFeed < 7.) u = clamp(.4 + (uFeed - q.w * .5 - r * .5) * .11, .39, .95); // sent through on request
   // rest, dive into the cube, rest again as the answer
-  if (u < .40) return vec4(q.xyz, -.12);
+  if (u < .40) return vec4(q.xyz, -1.); // the paper card (work-scenes.ts) shows it; dots only while it is on its way
   if (u < .56) { a = (u - .40) / .16; float e = a * a * (3. - 2. * a); vec3 c = vec3(0.), p = e < .5 ? mix(q.xyz, c, pow(e * 2., 1.4)) : mix(c, o.xyz, 1. - pow(1. - (e * 2. - 1.), 1.8)); p.yz += .06 * vec2(sin(r * 40.), cos(r * 40.)) * sin(e * PI); return vec4(p, .5); }
-  if (u < .96) return vec4(o.xyz, bad > .5 ? 1. : .12);
+  if (u < .96) return vec4(o.xyz, -1.);
   return vec4(q.xyz, -1.);
 }
 

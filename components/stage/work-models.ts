@@ -1,11 +1,12 @@
 /**
  * The solid half of each project: lit models that stand inside the particle shapes and are built from the
  * same data (form-data.ts). WorkDeck's controls and the project rooms drive them through live.workCtrl.
- * 2 a ship, 3 capital stacks, 4 ledgers, 5 evidence tree, 7 five pages (2 and 7 are in work-solids.ts). The other scenes are all dots (motion.ts).
+ * 2 a ship, 3 capital stacks, 4 ledgers, 5 evidence tree, 7 five pages (2 and 7 are in work-solids.ts); 0 the risk vessel, 1 the arena,
+ * 6 the receipt reader (work-scenes.ts). Every project has one, so none is empty when the dots fall back to the simpler engine.
  */
 import * as THREE from 'three';
 import { live, setWorkCtrl, verb } from './bridge';
-import { creditGraph } from './forms';
+import { apexRecord, creditGraph, varRecord } from './forms';
 import { creditTree, stacks } from './form-data';
 import type { HeroState } from './living-drive';
 
@@ -119,7 +120,7 @@ function rootsModel(G: Graph): Model {
 
 export function createWorkModels(parent: THREE.Object3D) {
   const root = new THREE.Group(); parent.add(root);
-  const make: ((() => Promise<Model>) | null)[] = [null, null, async () => (await import('./work-solids')).shipModel(), async () => stacksModel(), async () => railsModel(), async () => rootsModel(await creditGraph() as Graph), null, async () => (await import('./work-solids')).pagesModel()];
+  const make: ((() => Promise<Model>) | null)[] = [async () => (await import('./work-scenes')).vesselModel(await varRecord()), async () => (await import('./work-scenes')).arenaModel(await apexRecord()), async () => (await import('./work-solids')).shipModel(), async () => stacksModel(), async () => railsModel(), async () => rootsModel(await creditGraph() as Graph), async () => (await import('./work-scenes')).readerModel(), async () => (await import('./work-solids')).pagesModel()];
   const models: (Model | null)[] = make.map(() => null), asked = new Set<number>(), vis = make.map(() => 0); let dead = false;
   const want = (i: number) => { const f = make[i]; if (!f || asked.has(i)) return; asked.add(i); f().then((m) => { if (dead) { m.dispose(); return; } m.root.visible = false; root.add(m.root); models[i] = m; }).catch(() => { asked.delete(i); }); };
   return {

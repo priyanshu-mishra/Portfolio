@@ -110,9 +110,9 @@ export const veritasSeeds = (n: number) => seeds(n, (put, _n, room) => {
 });
 
 /** What the project's own demo shows: three real test receipts from it, and what the 1.72M model answered. The last answer is wrong. */
-const RECEIPTS = [['WMT * NBR3341 AR', 'Walmart'], ['AUTO DBT NFLX * 8Q7N', 'Netflix'], ['SWVC EXP 991 TX', 'Southwest Airlines']];
+export const RECEIPTS = [['WMT * NBR3341 AR', 'Walmart'], ['AUTO DBT NFLX * 8Q7N', 'Netflix'], ['SWVC EXP 991 TX', 'Southwest Airlines']];
 /** 494 million parameters against 1.72 million: the cube root of their ratio is the ratio of the cubes' sides. */
-const SMALL = 0.24, BIG = SMALL * Math.cbrt(494.03 / 1.72);
+export const SMALL = 0.24, BIG = SMALL * Math.cbrt(494.03 / 1.72);
 export function readerSeeds(n: number) {
   const W = 900, H = 110, cv = typeof OffscreenCanvas === 'undefined' ? Object.assign(document.createElement('canvas'), { width: W, height: H }) : new OffscreenCanvas(W, H), x = cv.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D | null;
   if (!x) throw new Error('no 2d canvas');

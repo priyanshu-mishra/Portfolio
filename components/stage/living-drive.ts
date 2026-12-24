@@ -20,7 +20,7 @@ const PLAY = 17, REST = 3;
 const tex = (t: { w: number; h: number; d: Float32Array }, format: THREE.PixelFormat) => { const x = new THREE.DataTexture(t.d as Float32Array<ArrayBuffer>, t.w, t.h, format, THREE.FloatType); x.minFilter = x.magFilter = THREE.NearestFilter; x.needsUpdate = true; return x; };
 
 /** What the solid objects (hero-models.ts, work-solids.ts) need to know: the loss limit in basis points and along the shelf, the focus and opening of the lens, the chimes. */
-export interface HeroState { limit: number; limitX: number; focal: number; aper: number; chimes: ReturnType<typeof createChimes>; /** Which Veritas page is being read, or -1. */ pick: number }
+export interface HeroState { limit: number; limitX: number; focal: number; aper: number; chimes: ReturnType<typeof createChimes>; /** Which Veritas page is being read, or -1. */ pick: number; /** How far through its recording the arena is, or -1 when this engine does not play it. */ head: number }
 
 export function createLivingDrive(body: Body) {
   const U = body.sim, made: THREE.Texture[] = [], asked = new Set<string>();
@@ -33,7 +33,7 @@ export function createLivingDrive(body: Body) {
   const atlas = new Float32Array(SIM_W * SIM_H * 4), simTex = tex({ w: SIM_W, h: SIM_H, d: atlas }, THREE.RGBAFormat);
   if (U) U.uSim.value = simTex;
   const flock = createFlock(), market = createMarket(), board = createBoard(), press = { x: 0, z: 0, depth: 0 }, flat = { x: 0, z: 0, depth: 0 }, a0 = new THREE.Vector3(), a1 = new THREE.Vector3();
-  const hero: HeroState = { limit: -225, limitX: marbleX(-225), focal: 0.5, aper: 0.2, chimes: createChimes(CHIMES, CHIME_TOP), pick: -1 };
+  const hero: HeroState = { limit: -225, limitX: marbleX(-225), focal: 0.5, aper: 0.2, chimes: createChimes(CHIMES, CHIME_TOP), pick: -1, head: -1 };
   let settled = '', D: ReturnType<typeof marbles> | null = null;
 
   return {
@@ -109,7 +109,7 @@ export function createLivingDrive(body: Body) {
         if (!wasArena) { wasArena = true; head = 0.12; }
         if (apexSeq !== w.apexSeq) { apexSeq = w.apexSeq; if (w.apexAction === 'crash') { head = 146 / 299; verb('splash', { strength: 0.9 }); } else if (w.apexAction === 'replay') head = 0; else { U.uJolt.value = 1; verb('splash', { strength: 0.35 }); } }
         head = reduced ? 0.6 : head + dt / PLAY; if (head > 1 + REST / PLAY) head = 0.02;
-        U.uHead.value = Math.min(1, head);
+        U.uHead.value = hero.head = Math.min(1, head);
       } else wasArena = false;
       U.uJolt.value = Math.max(0, U.uJolt.value - dt * 0.8);
       if (readSeq !== w.readSeq) { readSeq = w.readSeq; feed = 0; }
