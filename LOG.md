@@ -215,3 +215,4 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Published**: the blog, at the owner’s request, on the evening of 24 December (`9917496`). On the live site all 63 addresses answer, and 21 pages at two sizes show no error and no sideways overflow. The saved list here was refreshed from it.
 - **Pushed**: this branch, at the owner’s request, late on 24 December, after a scan of all 48 waiting commits for keys, tokens and private files. `main` was then moved forward to the same commit, also at the owner’s request.
 - **Left**: whether to push `one-line` and `hum-it`. The description of `loose-threads` on GitHub still says “woven from its own words”.
+- **README**: added, with four pictures in `docs/readme/` taken from the built site. The commands in it were run in a fresh copy of the repository.
