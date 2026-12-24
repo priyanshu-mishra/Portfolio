@@ -8,7 +8,7 @@ import { applyStoredPrefs, reducedMotion } from '@/lib/prefs';
 import { PALETTE_OPEN } from './palette-events';
 
 export interface PaletteProject { title: string; slug: string; index: number; about: string }
-export interface PaletteNote { title: string; slug: string; date: string }
+export interface PaletteNote { title: string; url: string; date: string }
 
 const PaletteBody = lazy(() => import('./PaletteBody'));
 

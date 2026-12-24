@@ -78,7 +78,7 @@ export function SinceLastVisit({ changes, commitDays }: { changes: SinceChange[]
 
   const parts: { key: string; href: string; text: string }[] = [];
   if (logs.length) parts.push({ key: 'log', href: '/now', text: plural(logs.length, 'log entry', 'log entries') });
-  if (notes.length) parts.push({ key: 'note', href: notes.length === 1 ? notes[0].href : '/writing', text: plural(notes.length, 'note', 'notes') });
+  if (notes.length) parts.push({ key: 'note', href: notes.length === 1 ? notes[0].href : '/writing', text: plural(notes.length, 'blog post', 'blog posts') });
   if (projects.length) parts.push({ key: 'project', href: projects.length === 1 ? projects[0].href : '/#work', text: plural(projects.length, 'project', 'projects') });
   if (commits) parts.push({ key: 'commits', href: '/now', text: plural(commits, 'public commit', 'public commits') });
   if (!parts.length) return null;

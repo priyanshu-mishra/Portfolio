@@ -1,19 +1,21 @@
 import Link from 'next/link';
-import { publishedNotes } from '@/lib/content';
-import { longDate } from '@/components/writing/date';
-import { threadAttr } from '@/lib/threads';
+import { Swatch } from '@/components/blog/Swatch';
+import { articles, BLOG, facts } from '@/lib/articles';
 
-/** The blog on the home page: the newest four posts. With none published, renders nothing. */
-export function WritingPreview() {
-  const notes = publishedNotes();
-  if (!notes.length) return null;
+/** The blog on the home page: the newest four posts, each with its own cloth. */
+export async function WritingPreview() {
+  const all = await articles();
   return (
     <div className="notes" id="blog">
-      <div className="notes-head"><h2 className="d">From the blog</h2><p className="lede">Longer notes on risk, AI and music, with links to where the facts come from.</p><p className="cta"><Link href="/writing">All {notes.length} posts</Link></p></div>
+      <div className="notes-head">
+        <h2 className="d">From the blog</h2>
+        <p className="lede">Longer notes on AI safety, agents, risk and music, with a source for every claim that needs one. Each post is woven from its own words: a stitch for every word, a bright one for every source.</p>
+        <p className="cta"><a href={BLOG}>Open the blog</a><Link href="/writing">All {all.length} posts</Link></p>
+      </div>
       <ul>
-        {notes.slice(0, 4).map((n) => (
-          <li key={n.slug} data-threads={threadAttr(n.threads)}>
-            <Link href={`/writing/${n.slug}`}><h3>{n.title}</h3><p>{n.summary}</p><span>{longDate(n.date)}, {n.minutes} min read</span></Link>
+        {all.slice(0, 4).map((a) => (
+          <li key={a.slug}>
+            <a href={a.url}><Swatch cloth={a.cloth} topic={a.topics[0]} /><div><h3>{a.title}</h3><p>{a.summary}</p><span>{facts(a)}</span></div></a>
           </li>
         ))}
       </ul>

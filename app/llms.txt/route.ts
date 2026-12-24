@@ -1,4 +1,5 @@
-import { projectsInOrder, publishedNotes } from '@/lib/content';
+import { articles, BLOG } from '@/lib/articles';
+import { projectsInOrder } from '@/lib/content';
 import { PLACES } from '@/content/path';
 import { ownSite, ROOMS, type SideRoom } from '@/content/rooms';
 import { TOYS } from '@/content/side';
@@ -7,7 +8,8 @@ import { site } from '@/content/site';
 export const dynamic = 'force-static';
 
 /** llmstxt.org: a plain summary for language models, built from the same content as the pages, so it cannot drift. */
-export function GET() {
+export async function GET() {
+  const posts = await articles();
   const u = (p: string) => `${site.url}${p}`;
   const text = `# ${site.name}
 
@@ -23,7 +25,7 @@ ${projectsInOrder().map((p) => `- [${p.title}](${u(`/work/${p.slug}`)}): ${p.sum
 
 ## Blog
 
-${publishedNotes().map((n) => `- [${n.title}](${u(`/writing/${n.slug}`)}): ${n.summary} (${n.date})`).join('\n')}
+${posts.map((n) => `- [${n.title}](${n.url}): ${n.summary} (${n.date})`).join('\n')}
 
 ## Study and work
 
@@ -42,7 +44,7 @@ ${TOYS.map((t) => `- ${t.title}: ${t.line}`).join('\n')}
 - [CV](${u('/cv')})
 - [How the site is made](${u('/colophon')})
 - [What he is working on now](${u('/now')})
-- [RSS feed](${u('/feed.xml')})
+- [RSS feed](${BLOG}feed.xml)
 - [Sitemap](${u('/sitemap.xml')})
 `;
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

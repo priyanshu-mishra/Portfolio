@@ -191,3 +191,14 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Tells**: `docs/PLAN.md` in its own repository. It also names a bug found by reading: a two-player match overwrites the remembered habits. That bug is in the copy here too, and is not fixed.
 - **Passed**: types, lint, build (69 pages), `qa:stage` on both engines without the opening and aim checks, 40 pages at two sizes, and screenshots of Work and the shelf.
 - **Not tested**: real phones, Safari, Firefox, screen readers.
+
+## 16. Three solid scenes, a separate blog, a kit section (24 December 2026)
+
+- **Work**: Aegis: risk, Apex Arena and Better with Less had only the shared thread on the right. Each now has a solid scene, in both engines (commit `ba2340f`).
+- **Blog**: moved to its own repository, `loose-threads`, and its own site. Fifteen posts: ten moved, five new (AI safety experiments, reading a model’s reasoning, agents, where models improve, the making of this site). Post pages, their components and the feed were removed here. Old post addresses and `/feed.xml` redirect. `/writing`, the home page, search, `llms.txt` and the sitemap list the posts from the blog’s `articles.json`.
+- **Kit** (`#kit`, before Contact): devices, coding setup and 50 tools in six groups, each tool with where it was used. Behind the text is a desk drawn as his 50mm f/1.8 would see it: many renders from points across the lens opening, averaged. Press anything to focus on it, turn the focus ring, change the lens, pick a tool to slide its spine out. The laptop shows this repository’s own history. Drawing stops once the picture has settled.
+- **Device facts** come from the makers’ pages. Memory, storage and colours are not stated, because the owner has not given them.
+- **Two bugs worth remembering**: an average of hundreds of frames needs a 32-bit target, and bending a square of sample points into a disc leaves streaks in blurred edges (`optics.ts` says why).
+- **Passed**: types, lint, 105 `smoothstep` calls, the kit check, build (48 pages), `qa:stage` on both engines, 30 pages at 1440 and 390 px with no error, no sideways overflow and no broken internal link. The kit also at 900 and 1024 px and with reduced motion, where it holds still.
+- **Not tested**: real phones, Safari, Firefox, screen readers. The kit’s speed was measured only on this Mac.
+- **Left**: the owner reads the five new posts and checks the tool list; push yes or no.

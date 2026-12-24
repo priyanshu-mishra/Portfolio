@@ -8,7 +8,7 @@
 import path from 'node:path';
 import {
   parseArgs, outDir, launch, newPage, gotoStage, waitStage, engineOf, sleep, scrollToSection, waitP,
-  loadPlaces, allWritingSlugs, firstWritingSlug, diffFrac, inkFrac, iou, runCheck, writeJson, url, BASE,
+  loadPlaces, diffFrac, inkFrac, iou, runCheck, writeJson, url, BASE,
 } from './qa/lib.mjs';
 
 const args = parseArgs();
@@ -328,13 +328,12 @@ async function checkReduced({ browser, mode, check, info, data }) {
 // ── inner routes ──
 const ONLY_CANVAS = 'body *{opacity:0!important;transition:none!important}body canvas.stage{opacity:1!important}';
 async function checkRoutes({ browser, mode, check, info, data }) {
-  const slug = firstWritingSlug();
-  const routes = ['/colophon', ...(slug ? [`/writing/${slug}`] : []), '/work/aegis'];
+  const routes = ['/colophon', '/writing', '/work/aegis'];
   for (const route of routes) {
     const page = await newPage(browser);
     await gotoStage(page, route, mode);
     await page.waitForFunction(() => window.__stage.live.roomK > 0.99, null, { timeout: 8000, polling: 100 }).catch(() => {});
-    if (route.startsWith('/writing/')) { // reading pages hide the stage on purpose, and it must also stop drawing
+    if (route === '/writing') { // reading pages hide the stage on purpose, and it must also stop drawing
       const s = await page.evaluate(() => ({ vis: getComputedStyle(document.querySelector('canvas.stage')).visibility, hold: window.__stage.live.hold }));
       data[route] = s;
       check(s.vis === 'hidden' && s.hold === true, `${route}: stage should be hidden and asleep (${JSON.stringify(s)})`);
@@ -410,7 +409,7 @@ async function checkTerrain({ browser, mode, check, info, data }) {
 
 // ── hydration / console ──
 async function checkConsole({ browser, mode, check, info, data }) {
-  const routes = ['/', '/cv', '/now', '/colophon', '/work/aegis-credit', ...(await allWritingSlugs()).map((s) => `/writing/${s}`)];
+  const routes = ['/', '/cv', '/now', '/colophon', '/work/aegis-credit', '/writing'];
   for (const route of routes) {
     const page = await newPage(browser);
     await gotoStage(page, route, mode, { noWait: true });

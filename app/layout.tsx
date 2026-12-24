@@ -9,7 +9,8 @@ import { StageControls } from '@/components/chrome/StageControls';
 import { TrailerModal } from '@/components/chrome/TrailerModal';
 import { Cursor } from '@/components/chrome/Cursor';
 import { Intro } from '@/components/chrome/Intro';
-import { projectsInOrder, publishedNotes } from '@/lib/content';
+import { saved } from '@/lib/articles';
+import { projectsInOrder } from '@/lib/content';
 import { site } from '@/content/site';
 import './globals.css';
 
@@ -43,7 +44,7 @@ export const viewport: Viewport = { themeColor: '#FFFFFF' };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   const projects = projectsInOrder().map((p) => ({ title: p.title, slug: p.slug, index: p.terrainIndex, about: `${p.summary} ${p.label} ${p.ribbon} ${p.caveat}` }));
-  const notes = publishedNotes().map((n) => ({ title: n.title, slug: n.slug, date: n.date }));
+  const notes = saved.map((n) => ({ title: n.title, url: n.url, date: n.date }));
   return (
     <html lang="en" className={`${serif.variable} ${archivo.variable} ${geist.variable} ${geistMono.variable}`}>
       <body data-world="about">

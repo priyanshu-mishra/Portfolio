@@ -13,6 +13,7 @@ export const RAIL = [
   { id: 'work', label: 'Work' },
   { id: 'blog', label: 'Blog' },
   { id: 'side', label: 'Side quests' },
+  { id: 'kit', label: 'Kit' },
   { id: 'contact', label: 'Contact' },
 ] as const;
 

@@ -15,6 +15,7 @@ const SECTIONS = [
   { label: 'Path: work and study', id: 'path' },
   { label: 'Work', id: 'work' },
   { label: 'Side quests', id: 'side' },
+  { label: 'Kit', id: 'kit', more: 'tools stack libraries camera laptop phone setup uses gear' },
   { label: 'Contact', id: 'contact', more: 'email hire hiring job reach linkedin' },
 ];
 
@@ -98,7 +99,7 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
             {notes.length > 0 && (
               <Command.Group heading="Blog">
                 {notes.map((n) => (
-                  <Command.Item key={n.slug} value={`${n.title} note writing`} onSelect={() => goHref(`/writing/${n.slug}`)}>
+                  <Command.Item key={n.url} value={`${n.title} note writing blog`} onSelect={() => window.location.assign(n.url)}>
                     <span>{n.title}</span><span className="mono">{n.date}</span>
                   </Command.Item>
                 ))}

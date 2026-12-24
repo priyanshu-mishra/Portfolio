@@ -1,23 +1,13 @@
-import { allNotes, allProjects } from 'content-collections';
-import { SHOW_DRAFTS } from '@/lib/drafts';
+import { allProjects } from 'content-collections';
 import { PLACES, type Place } from '@/content/path';
 import { THREADS, type ThreadId } from '@/lib/threads';
 
 export type Project = (typeof allProjects)[number];
-export type Note = (typeof allNotes)[number];
 
 export const projectsInOrder = (): Project[] => [...allProjects].sort((a, b) => a.order - b.order);
 /** Oldest first, for the thread in Work. */
 export const projectsByDate = (): Project[] => [...allProjects].sort((a, b) => b.began.localeCompare(a.began));
 export const getProject = (slug: string) => allProjects.find((p) => p.slug === slug);
-
-/** Published notes, newest first. Drafts stay out of the hub, the sitemap and the palette. */
-export const publishedNotes = (): Note[] => allNotes.filter((n) => !n.draft).sort((a, b) => b.date.localeCompare(a.date));
-/** Placeholder notes, listed on /writing and labelled there. Empty in a production build. */
-export const draftNotes = (): Note[] => (SHOW_DRAFTS ? allNotes.filter((n) => n.draft).sort((a, b) => b.date.localeCompare(a.date)) : []);
-/** Everything a reader can open here: published notes, plus drafts outside production. Newest first. */
-export const visibleNotes = (): Note[] => [...publishedNotes(), ...draftNotes()].sort((a, b) => b.date.localeCompare(a.date));
-export const getNote = (slug: string) => visibleNotes().find((n) => n.slug === slug);
 
 export const threadLabel = (id: ThreadId) => THREADS.find((t) => t.id === id)?.label ?? id;
 

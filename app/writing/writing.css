@@ -1,0 +1,17 @@
+/* The list of blog posts. Reading happens on the blog's own site. */
+main.room.writing { padding-top: clamp(130px, 19vh, 190px); }
+body:has(> main.writing) .stage { visibility: hidden; }
+body:has(> main.writing) header.bar { background: linear-gradient(to bottom, var(--bg) 82%, transparent); }
+main.room.writing ~ .hud { display: none; }
+.writing h1 { font: 400 clamp(56px, 9vw, 140px)/.92 var(--serif); letter-spacing: -.02em; margin: 0; }
+.writing .top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px clamp(30px, 6vw, 100px); align-items: end; margin-bottom: 9vh; }
+.writing .top p { margin: 0 0 14px; max-width: 34em; font-size: 18px; }
+.writing .top a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 24px; text-underline-offset: 4px; }
+.writing ul { list-style: none; margin: 0; padding: 0; } .writing li { border-top: 1px solid var(--line); }
+.writing li a { display: grid; grid-template-columns: clamp(96px, 20vw, 280px) minmax(0, 1fr); gap: clamp(18px, 4vw, 64px); padding: 26px 0 30px; text-decoration: none; }
+.writing h2 { font: 400 clamp(28px, 3.6vw, 54px)/1.02 var(--serif); letter-spacing: -.01em; margin: 0; padding: 0; border: 0; text-wrap: balance; }
+.writing li p { margin: 12px 0 10px; max-width: 38em; } .writing li span { font-size: 15px; color: var(--dim); }
+.swatch { display: block; width: 100%; aspect-ratio: 3 / 2; transform-origin: 50% 0; transition: transform .35s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .writing li a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } .writing li a:hover .swatch { transform: perspective(500px) rotateX(-16deg); } }
+@media (max-width: 720px) { .writing .top { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .swatch { transition: none; } }

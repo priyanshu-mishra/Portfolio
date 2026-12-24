@@ -32,7 +32,7 @@ export const NOW: NowVersion[] = [
       { text: 'Leading a group of 30 people learning about AI safety at Lens Academy', href: '/side/careful', source: 'content/side.ts' },
       { text: 'Aegis: credit at v0.1.0; Apex Arena in progress; Kodu paused', href: '/work/aegis-credit', source: 'content/projects/aegis-credit.mdx; content/projects/apex-arena.mdx; content/projects/kodu.mdx' },
       { text: 'Aegis: risk refreshes every weeknight', href: '/work/aegis', source: 'content/projects/aegis.mdx' },
-      { text: 'Writing about AI, risk and what they can learn from each other', href: '/writing', source: 'content/writing' },
+      { text: 'Writing about AI, risk and what they can learn from each other', href: '/writing', source: 'content/articles.json' },
     ],
   },
   {
@@ -54,6 +54,7 @@ export const NOW: NowVersion[] = [
 
 /** Newest first; a partial date sorts as its first day. */
 export const LOG: LogEntry[] = [
+  { date: '2026-12-24', kind: 'site', text: 'Moved the blog to its own site, Loose threads, and added a section on the tools I use', href: '/writing', source: 'content/articles.json; content/kit.ts', added: '2026-12-24' },
   { date: '2026-12-23', kind: 'site', text: 'Added Veritas and Better with Less, and opened the blog', href: '/writing', source: 'content/projects/veritas.mdx; content/projects/better-with-less.mdx', added: '2026-12-23' },
   { date: '2026-12-14', kind: 'site', text: 'Added the Aegis: credit case study; renamed Aegis to Aegis: risk', href: '/work/aegis-credit', source: 'content/projects/aegis-credit.mdx; git f5a3ea1', added: '2026-12-14' },
   { date: '2026-12-13', kind: 'site', text: 'Made this site’s repository public', href: 'https://github.com/priyanshu-mishra/Portfolio', source: 'https://github.com/priyanshu-mishra/Portfolio', added: '2026-12-13' },

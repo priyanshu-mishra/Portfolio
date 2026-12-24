@@ -57,7 +57,7 @@ export default function NotFound() {
           </ul>
           <p className="mono">Elsewhere</p>
           <ul>
-            <li><Link href="/writing">Writing</Link></li>
+            <li><Link href="/writing">Blog</Link></li>
             <li><Link href="/side">Side quests</Link></li>
           </ul>
         </nav>

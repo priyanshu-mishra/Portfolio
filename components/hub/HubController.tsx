@@ -41,6 +41,7 @@ export function HubController() {
   useGSAP(() => {
     const reduced = reducedMotion();
     const sections = [...document.querySelectorAll<HTMLElement>('main section[data-stage]')];
+    const zones = [...document.querySelectorAll<HTMLElement>('main > section[data-world]')]; // the stage's sections, and the kit
     const work = document.getElementById('work'), track = document.querySelector<HTMLElement>('.work-track');
     const rows = [...document.querySelectorAll<HTMLElement>('.row[data-proj]')];
     const bar = document.querySelector<HTMLElement>('header.bar'), hudEl = document.getElementById('hud');
@@ -77,7 +78,7 @@ export function HubController() {
       const tops = sections.map((s) => s.getBoundingClientRect().top);
       for (let s = 1; s < sections.length; s++) goal += clamp01((vh * 0.95 - tops[s]) / (vh * (s === 1 ? 0.9 : 0.65)));
       // the header and the HUD take the colours of the section they are over
-      const over = (y: number) => { let k = 0; tops.forEach((t, s) => { if (t < y) k = s; }); return sections[k]?.dataset.world ?? 'about'; };
+      const over = (y: number) => { return zones.findLast((z) => z.getBoundingClientRect().top < y)?.dataset.world ?? 'about'; };
       if (bar) bar.dataset.world = over(34);
       if (hudEl) hudEl.dataset.world = over(vh - 70);
       live.goalP = goal;
@@ -100,6 +101,8 @@ export function HubController() {
       trigger: sec, start: 'top 55%', end: 'bottom 55%',
       onToggle: (self) => { if (self.isActive) setWorld(sec); },
     }));
+    const kit = document.getElementById('kit'); // not one of the stage's worlds: only the rail changes
+    if (kit) ScrollTrigger.create({ trigger: kit, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => { if (self.isActive) rail.forEach((a) => a.classList.toggle('on', a.dataset.for === 'kit')); else rail.forEach((a) => a.classList.toggle('on', a.dataset.for === (self.direction > 0 ? 'contact' : 'side'))); } });
     if (rail[0] && !rail.some((a) => a.classList.contains('on'))) rail[0].classList.add('on');
 
     // reveals. While the opening sequence plays (components/chrome/Intro.tsx), the first section's

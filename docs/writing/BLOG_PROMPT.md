@@ -41,7 +41,7 @@ Open with the thing itself, not with a preamble. Headings say what the section s
 At least one, built from real or computed numbers. Say which in the caption, name the source and date, and say what the figure cannot show. Prefer one comparison a reader sees at a glance. Label directly instead of using a legend; never rely on colour alone; text must be readable at 350 px wide. No figure that only decorates. Deliver it as a React server component in `components/writing/figures/figures.tsx` using the `Plate` wrapper (SVG viewBox 360 wide, `var(--fg)`, `var(--dim)`, `var(--acc2)`, `var(--line)`), put any calculation in `figures/math.ts`, add an assert to `components/writing/check.mjs`, and register the component in `components/writing/mdx.tsx`.
 
 ## Format
-One file, `content/writing/<slug>.mdx`:
+Since 24 December 2026 posts live in the `loose-threads` repository; its README has the current fields and commands. The original form was one file, `content/writing/<slug>.mdx`:
 
 ```mdx
 ---

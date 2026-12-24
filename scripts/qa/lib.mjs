@@ -116,14 +116,6 @@ export function loadPlaces() {
   return out;
 }
 
-/** Notes this server actually shows. Drafts exist in development and are left out of a production build. */
-const NOTES = fs.readdirSync(path.join(ROOT, 'content/writing')).filter((x) => x.endsWith('.mdx') && !x.startsWith('_')).sort()
-  .map((x) => ({ slug: x.replace(/\.mdx$/, ''), draft: /^draft:\s*true/m.test(fs.readFileSync(path.join(ROOT, 'content/writing', x), 'utf8')) }));
-export async function allWritingSlugs() {
-  const d = NOTES.find((n) => n.draft), shown = d && (await fetch(`${BASE}/writing/${d.slug}`)).ok;
-  return NOTES.filter((n) => shown || !n.draft).map((n) => n.slug);
-}
-export const firstWritingSlug = () => NOTES.find((n) => !n.draft)?.slug ?? null;
 
 // ── images (sharp decodes PNG; no browser round trip) ──
 async function raw(buf) {

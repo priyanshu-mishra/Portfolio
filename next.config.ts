@@ -16,7 +16,9 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_AUDIO_SRC: audio[0] ? `/audio/${audio[0]}` : '',
   },
   poweredByHeader: false,
-  async redirects() { return [{ source: '/side/sympathetic', destination: '/side/hum', permanent: true }]; },
+  async redirects() { return [{ source: '/side/sympathetic', destination: '/side/hum', permanent: true },
+    // the blog moved to its own site
+    { source: '/writing/:slug', destination: 'https://priyanshu-mishra.github.io/loose-threads/:slug/', permanent: false }, { source: '/feed.xml', destination: 'https://priyanshu-mishra.github.io/loose-threads/feed.xml', permanent: false }]; },
   async headers() {
     const keep = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
     return [

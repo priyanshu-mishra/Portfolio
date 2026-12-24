@@ -1,6 +1,6 @@
 # Handoff
 
-Written 22 December 2026, updated 23 December, on branch `the-record`. For any coding agent (Claude, Gemini or other) or a human. It replaces the 14 December handoff, kept in `archive/` for history.
+Written 22 December 2026, updated 24 December, on branch `the-record`. For any coding agent (Claude, Gemini or other) or a human. It replaces the 14 December handoff, kept in `archive/` for history.
 
 ## Where things stand
 
@@ -31,6 +31,7 @@ City photos from the internet had to go. The owner's face appears only as dots.
 - GLSL `smoothstep(a, b, x)` has literal edges with `a < b` (`npm run check-glsl`). Never `normalize` a vector that may be zero.
 - No `#` links, no generic cards, no skill bars, nothing from the old priyanshumishra.com.
 - Do not push, install packages or launch the domain without the owner's yes.
+- Last on 24 December: solid scenes for three projects, the blog moved to its own repository and site (Loose threads), and a kit section seen through a real lens (entry 16).
 - `?engine=classic`, `?camera=linear` and reduced motion must keep working.
 
 ## How the site works
@@ -51,7 +52,8 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 | Globe surface and how it answers the hand | `components/stage/globe-surface.ts`, `globe.ts` |
 | Side-quest rooms | `content/rooms.ts` (list), `components/rooms/<slug>/`, `components/side/Shelf.tsx` (the way in) |
 | Project previews | `components/hub/preview/`, recorded by `scripts/record-previews.mjs` |
-| Writing | `content/writing/`, `components/writing/`; start from `docs/writing/BLOG_PROMPT.md` |
+| Articles | Not here: the `loose-threads` repository. This site lists them through `lib/articles.ts`, which asks the blog for `articles.json` once an hour and falls back to `content/articles.json` (`npm run snapshot:articles` refreshes that copy) |
+| The kit section | `content/kit.ts` (words, tools, where each was used), `components/kit/`: `optics.ts`, `models.ts`, `scene.ts`, `Kit.tsx`. It has its own canvas and is not one of the stage’s worlds; `live.hold` rests the stage while it covers the screen |
 | Solid objects | `work-models.ts` (projects), `toys.ts` (playground), `city-model.ts` (cities) |
 | Project controls | `components/stage/WorkDeck.tsx` |
 | Playground controls and drum machine | `components/side/` |
@@ -70,9 +72,7 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 
 ## Drafts
 
-Placeholder writing shows in development and is left out of production builds (`lib/drafts.ts`). Set `NEXT_PUBLIC_SHOW_DRAFTS=1` to include it.
-
-- Nothing is a draft now. All seven posts are published, and the owner should still read them, because they are in his voice.
+Drafts live in the blog’s repository (`draft: true`). All fifteen posts are published. The owner should still read the five newest, because they are in his voice.
 
 ## Checks before a commit
 

@@ -232,7 +232,8 @@ body[data-proj][data-proj="3"], body[data-proj="3"] :is(section, header, .hud)[d
 #work .notes-head h2.d { font-size: clamp(36px, 4.4vw, 68px); margin: 0; } .notes-head .cta { margin-top: 24px; }
 .notes ul { list-style: none; margin: 0; padding: 0; }
 .notes li { border-top: 1px solid var(--line); } .notes li:last-child { border-bottom: 1px solid var(--line); }
-.notes li a { display: block; padding: 22px 0 24px; text-decoration: none; }
+.notes li a { display: grid; grid-template-columns: clamp(76px, 11vw, 168px) minmax(0, 1fr); gap: clamp(16px, 2vw, 30px); padding: 22px 0 24px; text-decoration: none; }
+.notes .swatch { display: block; width: 100%; aspect-ratio: 3 / 2; margin-top: 4px; }
 .notes h3 { font: 400 clamp(24px, 2vw, 32px)/1.15 var(--serif); letter-spacing: -.01em; text-wrap: balance; } .notes li p { margin: 8px 0 10px; max-width: 58ch; } .notes li span { font-size: 15px; color: var(--dim); }
 @media (hover: hover) and (pointer: fine) { .notes li a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } }
 @media (min-width: 1025px) { .notes { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } #work .wide:has(> .notes) { width: 100%; max-width: 1360px; } }

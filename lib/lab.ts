@@ -4,14 +4,15 @@
  */
 import activity from '@/content/data/activity.json';
 import { LOG } from '@/content/now';
-import { projectsInOrder, publishedNotes } from '@/lib/content';
+import { saved } from '@/lib/articles';
+import { projectsInOrder } from '@/lib/content';
 
 export type LabChange = { kind: 'log' | 'note' | 'project'; added: string; title: string; href: string };
 
 export function labChanges(): LabChange[] {
   return [
     ...LOG.map((e): LabChange => ({ kind: 'log', added: e.added, title: e.text, href: '/now' })),
-    ...publishedNotes().map((n): LabChange => ({ kind: 'note', added: n.date, title: n.title, href: `/writing/${n.slug}` })),
+    ...saved.map((n): LabChange => ({ kind: 'note', added: n.date, title: n.title, href: n.url })),
     ...projectsInOrder().flatMap((p): LabChange[] => (p.added ? [{ kind: 'project', added: p.added, title: p.title, href: `/work/${p.slug}` }] : [])),
   ];
 }

@@ -35,20 +35,4 @@ export const projectSchema = z.object({
   content: z.string(),
 });
 
-export const noteSchema = z.object({
-  title: z.string().min(1),
-  date: z.iso.date(),
-  summary: z.string().min(1),
-  threads: z.array(thread).default([]),
-  draft: z.boolean().default(false),
-  /** Date of the last substantive change, if any. */
-  updated: z.iso.date().optional(),
-  /** Numbered in this order at the foot of the piece; cite in the body with <Cite id="..." />. */
-  sources: z
-    .array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), title: z.string().min(1), author: z.string().min(1), year: z.number().int(), url: z.url() }))
-    .default([]),
-  content: z.string(),
-});
-
 export type ProjectFrontmatter = z.infer<typeof projectSchema>;
-export type NoteFrontmatter = z.infer<typeof noteSchema>;
