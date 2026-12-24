@@ -225,4 +225,5 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **README**: a moving tour of the site, every project with its links, and the sixteen side quests as pictures you can press. With reduced motion the tour is a still.
 - **Contributors**: at the owner’s request, every commit was rewritten to carry the owner’s GitHub address and no co-author line. Files and dates did not change, but every commit has a new number. A copy of the old history is on the owner’s Mac, outside this repository.
 - **Passed, on the export**: types, lint, 30 pages at 1440 and 390 px, 32 links and 10 share pictures, with no error and no sideways overflow.
+- **Passed, live**: the same 30 pages at both sizes, 73 links and 10 share pictures. `qa:stage` passes on both engines on the normal build.
 - **Not tested**: real phones, Safari, Firefox, screen readers.
