@@ -119,14 +119,14 @@ Next step: Start Phase 5 (`docs/handoff/HANDOFF.md` §8): plan Side rooms (darkr
 ## 2026-12-14 05:27 CET · Antigravity (Gemini) · Phase 3 complete (local)
 
 Done:
-- Pushed Phase 2 (`fe070ef..fbb5d12 main -> main`). Kept all Phase 3 commits local (`d572433`..`a3602b1`), not pushed.
-- `d572433` (Blueprint): wrote `docs/research/phase3-blueprint.md`.
-- `1b0fed6` (P0): snapshotted 1,250 Natural Earth 1:50m cities (`content/data/cities.json`, `scripts/snapshot-cities.mjs`), set up `.venv` + `requirements.txt` (`torch` 2.15.0, `transformers` 5.27.1, `pillow` 13.0.0) + `scripts/depth.py` (`Depth-Anything-V2-Small-hf`), ignored `.venv/` in `.gitignore` & `eslint.config.mjs`, added `components/stage/sets.ts`, `Detour` validation in `shots.ts`, `cityFrom`/`camSpeed`/`shotsMode` (`?shots=legacy`) in `bridge.ts`, and `?camera=linear` integer-knot filter + `setDetour` in `camera.ts`.
-- `57119fd` (P1): built `components/stage/depth.ts` (`sampleDepth`, `proceduralRelief`, `loadDepthAsset` manifest), `components/stage/diorama.ts` (Shot 4 tangent city reliefs), Shot 0 relief scatter into `aFrom` (`intro.ts`), mounted diorama in `globe.ts`.
-- `4c231d3` (P2): built `components/stage/atmosphere.ts` (Rayleigh rim shell) and `components/stage/city-lights.ts` (1,250 Natural Earth night-side lights), added bounded (<= 0.016 rad) Shot 5 Frankfurt orbit in `camera.ts`.
-- `35a8b85` (P3): built `components/stage/trails.ts` (Shot 3 great-circle flight comets + real `trails` verb), wired into `globe.ts` and `engine.ts`.
-- `c9db471` (P4): added role-change `verb('splash')` in `RoleRotator.tsx`, `p=0.55` crane & `p=1.55` dive knots in `shots.json`, updated `scripts/check-camera.mjs`, added Shot 6 `diveMelt` in `sim/index.ts`.
-- `a3602b1` (P5): added `uCamVel` motion-blur stretch & event-only (`scan`/`splash`) bloom in `sim/shaders/render.*` + `--grain-boost` in `engine.ts`/`app/globals.css`, plus `<a className="skip" href="#main-content">Skip to text</a>` in `app/layout.tsx` targeting `#main-content` across all `<main>` pages.
+- Pushed Phase 2 (`9ea4a74..e790f0a main -> main`). Kept all Phase 3 commits local (`8ba708c`..`28d6779`), not pushed.
+- `8ba708c` (Blueprint): wrote `docs/research/phase3-blueprint.md`.
+- `a4479f2` (P0): snapshotted 1,250 Natural Earth 1:50m cities (`content/data/cities.json`, `scripts/snapshot-cities.mjs`), set up `.venv` + `requirements.txt` (`torch` 2.15.0, `transformers` 5.27.1, `pillow` 13.0.0) + `scripts/depth.py` (`Depth-Anything-V2-Small-hf`), ignored `.venv/` in `.gitignore` & `eslint.config.mjs`, added `components/stage/sets.ts`, `Detour` validation in `shots.ts`, `cityFrom`/`camSpeed`/`shotsMode` (`?shots=legacy`) in `bridge.ts`, and `?camera=linear` integer-knot filter + `setDetour` in `camera.ts`.
+- `228a6ff` (P1): built `components/stage/depth.ts` (`sampleDepth`, `proceduralRelief`, `loadDepthAsset` manifest), `components/stage/diorama.ts` (Shot 4 tangent city reliefs), Shot 0 relief scatter into `aFrom` (`intro.ts`), mounted diorama in `globe.ts`.
+- `bf339d6` (P2): built `components/stage/atmosphere.ts` (Rayleigh rim shell) and `components/stage/city-lights.ts` (1,250 Natural Earth night-side lights), added bounded (<= 0.016 rad) Shot 5 Frankfurt orbit in `camera.ts`.
+- `96e09a5` (P3): built `components/stage/trails.ts` (Shot 3 great-circle flight comets + real `trails` verb), wired into `globe.ts` and `engine.ts`.
+- `d76a3c1` (P4): added role-change `verb('splash')` in `RoleRotator.tsx`, `p=0.55` crane & `p=1.55` dive knots in `shots.json`, updated `scripts/check-camera.mjs`, added Shot 6 `diveMelt` in `sim/index.ts`.
+- `28d6779` (P5): added `uCamVel` motion-blur stretch & event-only (`scan`/`splash`) bloom in `sim/shaders/render.*` + `--grain-boost` in `engine.ts`/`app/globals.css`, plus `<a className="skip" href="#main-content">Skip to text</a>` in `app/layout.tsx` targeting `#main-content` across all `<main>` pages.
 
 Verified:
 - Static checks: `tsc --noEmit`, `eslint` (0 warnings/errors), `check-glsl` (42 smoothsteps in 35 files), `check:camera` (16/16; segment speed uniformity worst 0.25% cam / 0.74% look), `check:var`, `check:now` all passed.
@@ -148,10 +148,10 @@ Next step: Start Phase 4 (Work districts with real data, `docs/handoff/HANDOFF.m
 ## 2026-12-14 04:54 CET · Antigravity (Gemini) · Phase 2 finish
 
 Done:
-- `81b3025` (P4): updated `scripts/qa/lib.mjs`, `scripts/qa-stage.mjs` (0 lint warnings, added 320 px overflow check), `scripts/perf-stage.mjs` (added `simMsP50 <= 1` ms budget), and recorded `docs/research/phase2-baseline.json`.
-- `7235fdc` (P1): reviewed, verified, and committed `components/stage/sim/**`. Kept `introPending -> 256` cap in `components/stage/sim/tiers.ts` (`384²` setup at 6× CPU throttle measured 437.9 ms > 80 ms budget).
-- `476a1c0` (P3): isolated director panel CSS classes (`.d-row`, `.d-grid`, `.d-knots`, `.d-err`, `.d-hint`) in `components/stage/director/panel.ts`.
-- `fbb5d12` (Stage C): flipped `DEFAULT_ENGINE = 'sim'` in `components/stage/body.ts` and added `overflow-wrap: anywhere` to `.tufte code` in `app/globals.css` (fixing 320 px overflow on `/work/aegis-credit`).
+- `c5f906f` (P4): updated `scripts/qa/lib.mjs`, `scripts/qa-stage.mjs` (0 lint warnings, added 320 px overflow check), `scripts/perf-stage.mjs` (added `simMsP50 <= 1` ms budget), and recorded `docs/research/phase2-baseline.json`.
+- `88661af` (P1): reviewed, verified, and committed `components/stage/sim/**`. Kept `introPending -> 256` cap in `components/stage/sim/tiers.ts` (`384²` setup at 6× CPU throttle measured 437.9 ms > 80 ms budget).
+- `63ac211` (P3): isolated director panel CSS classes (`.d-row`, `.d-grid`, `.d-knots`, `.d-err`, `.d-hint`) in `components/stage/director/panel.ts`.
+- `e790f0a` (Stage C): flipped `DEFAULT_ENGINE = 'sim'` in `components/stage/body.ts` and added `overflow-wrap: anywhere` to `.tufte code` in `app/globals.css` (fixing 320 px overflow on `/work/aegis-credit`).
 - All commits kept local; not pushed; handoff pack (`GEMINI.md`, `docs/handoff/`, `.agents/`, `.agent/`) left untracked.
 
 Verified:
@@ -177,8 +177,8 @@ Next step: Start Phase 3 by writing `docs/research/phase3-blueprint.md` per `doc
 ## 2026-12-14 03:59 CET · Claude Code (Opus 5.5 orchestrator, Sonnet workers) · handoff to Gemini
 
 Done:
-- Phase 1 shipped and pushed (`bd40513`, `fe070ef`).
-- Phase 2: P0 seams (`d98be78`) and P2 camera spline and P3 director mode (`8e97276`), both committed locally, not pushed.
+- Phase 1 shipped and pushed (`2fbeb71`, `9ea4a74`).
+- Phase 2: P0 seams (`449f17e`) and P2 camera spline and P3 director mode (`5834df1`), both committed locally, not pushed.
 - P1 (GPU sim) and P4 (QA harness) were partly written and then stopped on purpose; their files are uncommitted drafts.
 - This handoff pack (`docs/handoff/`, `GEMINI.md`, `.agents/skills/`, `.agent/workflows/`) is uncommitted. The owner asked to keep everything local for now.
 

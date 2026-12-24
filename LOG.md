@@ -156,7 +156,7 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Lighthouse** (accessibility, best practices, SEO): home 95/100/100, a post 96/100/100, a project 100/100/100, before two small fixes. The contrast warnings on the home page are false: the tool cannot see the canvas behind the text.
 - **Passed**: types, lint, 96 `smoothstep` calls, all content and room checks, build (47 pages), `qa:stage` new engine all ten checks, classic intro, reduced, routes, terrain, console and overflow. No broken internal link.
 - **Not tested**: real phones, a real gamepad, Safari, Firefox, screen readers, any sound by ear.
-- **History**: the internet city photos, a plain portrait photo and the first trailer were removed from all local commits; none had been pushed. Commit ids after `476a1c0` changed, so older notes in `docs/` name ids that no longer exist. Full backup: `Portfolio-before-photo-cleanup-2026-12-24.bundle`, one folder up.
+- **History**: the internet city photos, a plain portrait photo and the first trailer were removed from all local commits; none had been pushed. Commit ids after `63ac211` changed, so older notes in `docs/` name ids that no longer exist. Full backup: `Portfolio-before-photo-cleanup-2026-12-24.bundle`, one folder up.
 
 ## 13. Hum it, new hero scenes, previews for every project, a CV page (24 December 2026)
 
@@ -194,7 +194,7 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 
 ## 16. Three solid scenes, a separate blog, a kit section (24 December 2026)
 
-- **Work**: Aegis: risk, Apex Arena and Better with Less had only the shared thread on the right. Each now has a solid scene, in both engines (commit `ba2340f`).
+- **Work**: Aegis: risk, Apex Arena and Better with Less had only the shared thread on the right. Each now has a solid scene, in both engines (commit `fef555d`).
 - **Blog**: moved to its own repository, `loose-threads`, and its own site. Fifteen posts: ten moved, five new (AI safety experiments, reading a model’s reasoning, agents, where models improve, the making of this site). Post pages, their components and the feed were removed here. Old post addresses and `/feed.xml` redirect. `/writing`, the home page, search, `llms.txt` and the sitemap list the posts from the blog’s `articles.json`.
 - **Kit** (`#kit`, before Contact): devices, coding setup and 50 tools in six groups, each tool with where it was used. Behind the text is a desk drawn as his 50mm f/1.8 would see it: many renders from points across the lens opening, averaged. Press anything to focus on it, turn the focus ring, change the lens, pick a tool to slide its spine out. The laptop shows this repository’s own history. Drawing stops once the picture has settled.
 - **Device facts** come from the makers’ pages. Memory, storage and colours are not stated, because the owner has not given them.

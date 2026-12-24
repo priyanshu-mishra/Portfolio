@@ -1,6 +1,6 @@
 # Phase 3 blueprint: the first 30 seconds (shots 0 to 6, atmosphere, dioramas, trails, optics, accessibility)
 
-Everything here comes from read-only inspection of the codebase at commit `fbb5d12` (`main`).
+Everything here comes from read-only inspection of the codebase at commit `e790f0a` (`main`).
 
 ## What the code allows (findings that change the plan)
 

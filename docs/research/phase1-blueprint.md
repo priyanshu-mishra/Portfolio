@@ -43,7 +43,7 @@ All public activity therefore falls between August 2025 and December 2026.
 
 **5. The particle hook already exists.** In `components/stage/shaders/particles.vert.ts` (lines 89–94), shape 4 (the "line") already has a travelling ripple driven by `uRipX`/`uRipAge`. `/writing/*` and `/colophon` hold shape 4, and today only the Contact pointer fires the ripple (`engine.ts` lines 133–139). So a "splash" needs about 8 lines of TypeScript and no shader change.
 
-**6. The site's git history starts on 2026-12-13** (bc70186), and `f5a3ea1` (14 Dec) added Aegis: credit. Those are the only real "added on site" dates that exist.
+**6. The site's git history starts on 2026-12-13** (51ce1db), and `85f7d61` (14 Dec) added Aegis: credit. Those are the only real "added on site" dates that exist.
 
 **7. Bundling trap.** `lib/content.ts` pulls content-collections (including compiled MDX) into whatever imports it. Never import it from a client component. Have server components pass small props instead.
 
@@ -121,7 +121,7 @@ Six packages. No file is touched by two packages.
 
 | date (end) | kind | fact | source |
 |---|---|---|---|
-| 2026-12-14 | site | Added the Aegis: credit case study; renamed Aegis to Aegis: risk | `content/projects/aegis-credit.mdx`, git f5a3ea1 |
+| 2026-12-14 | site | Added the Aegis: credit case study; renamed Aegis to Aegis: risk | `content/projects/aegis-credit.mdx`, git 85f7d61 |
 | 2026-12-13 | site | Made this site's repository public | gh (Portfolio created 2026-12-13) |
 | 2026-12-08 (2026-12-09) | build | Built Aegis: credit v0.1.0 (first to last commit about 39 hours) | `docs/research/credit-and-aegis-facts.md` §1.6 |
 | 2026-11-12 (2026-11-16) | build | Started Apex Arena, a deterministic market in Rust; in progress | `apex-arena.mdx` and commits |

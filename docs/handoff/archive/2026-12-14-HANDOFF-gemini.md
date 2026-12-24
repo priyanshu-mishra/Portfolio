@@ -1,6 +1,6 @@
 # Handoff: Portfolio revamp, from Claude Code to Gemini 4 Neon in Antigravity
 
-Written 14 December 2026, at commit `8e97276` on `main`. Read this file once in full before doing anything. It is the single source of truth for finishing the work: what exists, what is half-done, what is left, how to build it, and how to prove it works.
+Written 14 December 2026, at commit `5834df1` on `main`. Read this file once in full before doing anything. It is the single source of truth for finishing the work: what exists, what is half-done, what is left, how to build it, and how to prove it works.
 
 Companion files (all in the repo):
 
@@ -159,14 +159,14 @@ QA URLs: add `?qa` to expose `window.__stage` in production builds. `?engine=cla
 
 | Commit | What |
 |---|---|
-| `bc70186` | Base site: stage, intro, hub, case studies, SEO |
-| `2db421c` | `docs/REVAMP_PROPOSALS_V2.md` |
-| `f5a3ea1`, `727c21c` | "Aegis: risk" / "Aegis: credit" naming, credit case study, sixth terrain, `splashAt` |
-| `bd40513`, `fe070ef` | Phase 1: `/now` lab notebook, activity seismograph, since-last-visit, VaR essay with four widgets, audit fixes (pushed to origin) |
-| `d98be78` | Phase 2 P0: engine seams, classic/sim flag, grammar API, `window.__stage`, Playwright pinned |
-| `8e97276` | Phase 2 P2 + P3: spline camera, `shots.json`, lens keyframes, spring; dev-only director mode |
+| `51ce1db` | Base site: stage, intro, hub, case studies, SEO |
+| `7fe7622` | `docs/REVAMP_PROPOSALS_V2.md` |
+| `85f7d61`, `65d50f8` | "Aegis: risk" / "Aegis: credit" naming, credit case study, sixth terrain, `splashAt` |
+| `2fbeb71`, `9ea4a74` | Phase 1: `/now` lab notebook, activity seismograph, since-last-visit, VaR essay with four widgets, audit fixes (pushed to origin) |
+| `449f17e` | Phase 2 P0: engine seams, classic/sim flag, grammar API, `window.__stage`, Playwright pinned |
+| `5834df1` | Phase 2 P2 + P3: spline camera, `shots.json`, lens keyframes, spring; dev-only director mode |
 
-`d98be78` and `8e97276` are **local only, not pushed**.
+`449f17e` and `5834df1` are **local only, not pushed**.
 
 ### Stopped mid-way when Claude handed off (uncommitted)
 
