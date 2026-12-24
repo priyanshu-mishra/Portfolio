@@ -73,7 +73,7 @@ One canvas stays mounted for the whole visit. Scroll position becomes `p` from 0
 
 ## Drafts
 
-Drafts live in the blog’s repository (`draft: true`). Nineteen posts; four of them are committed there but not published. The owner should still read the nine newest, because they are in his voice.
+Drafts live in the blog’s repository (`draft: true`). Nineteen posts, all published. The owner should still read the nine newest, because they are in his voice.
 
 ## Checks before a commit
 

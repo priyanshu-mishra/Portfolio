@@ -212,4 +212,5 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Wording**: One line, Hum it and Aegis: credit no longer discuss how their code was made. The copies in the `one-line` and `hum-it` repositories still have the old lines until the rooms are exported and pushed.
 - **Passed**: types, lint, `smoothstep` rule, kit check, build (48 pages). 51 pages of the two sites at 1440 and 390 px: no error, no sideways overflow, no dead link. `qa:stage` passes all ten checks on both engines.
 - **Not tested**: real phones, Safari, Firefox, screen readers, sound by ear.
-- **Left**: the owner reads the new posts and says whether to publish the blog, then the portfolio. Publish the blog first: until then the lists here show its old fifteen posts.
+- **Published**: the blog, at the owner’s request, on the evening of 24 December (`9917496`). On the live site all 63 addresses answer, and 21 pages at two sizes show no error and no sideways overflow. The saved list here was refreshed from it.
+- **Left**: push yes or no for this repository, and for `one-line` and `hum-it`. The description of `loose-threads` on GitHub still says “woven from its own words”.
