@@ -17,7 +17,7 @@ export const PROJECT_COLORS = [
 
 /** Some of the hero's forms bring their own ink. */
 const HERO_LOOK: Partial<Record<FormId, readonly [string, string]>> = {
-  ai: ['#1B2A6B', '#E4560A'], safety: ['#14151C', '#E2341A'], flare: ['#3A1E14', '#E62410'], tides: ['#1238B8', '#E4571B'], focus: ['#151A36', '#E8820C'], portrait: ['#7A808C', '#7A808C'], plate: ['#241A3E', '#D23A1C'],
+  ai: ['#1B2A6B', '#E4560A'], safety: ['#14151C', '#E2341A'], marbles: ['#1A1D2B', '#D9200F'], tides: ['#1238B8', '#E4571B'], lens: ['#6E90FF', '#FFB040'], portrait: ['#7A808C', '#7A808C'], chimes: ['#2E8C96', '#F0A020'],
 };
 
 /** Each toy in the playground brings its own two colours; `add` is for dark pages, where dots glow. */

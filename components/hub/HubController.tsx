@@ -119,7 +119,7 @@ export function HubController() {
         const name = introPlayed ? el.querySelector('.hero-name') : null;
         if (name) [...(name.parentElement?.children ?? [])].forEach((c) => { if (c !== name) rise(c, 0.15 + j * 0.08); });
         else rise(el, 0.15 + j * 0.08);
-      } else gsap.from(el, { y: 44, autoAlpha: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+      } else gsap.from(el, { y: 44, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
     }));
     const releaseIntro = () => { held.splice(0).forEach((tw) => tw.play()); };
     if (introPending) {

@@ -13,9 +13,6 @@ import { WorkDeck } from '@/components/stage/WorkDeck';
 import { site } from '@/content/site';
 import '@/components/room/room.css';
 
-/** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
-const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: builder and MSc FinTech student at Frankfurt School` };
-
 export const dynamicParams = false; // unknown slugs are a real 404
 
 export function generateStaticParams() {
@@ -30,8 +27,8 @@ export async function generateMetadata({ params }: PageProps<'/work/[slug]'>): P
     title: p.title,
     description: p.thesis,
     alternates: { canonical: url },
-    openGraph: { type: 'article', siteName: site.name, locale: 'en_GB', url, title: `${p.title} · ${site.name}`, description: p.thesis, authors: [site.name], images: [shareImage] },
-    twitter: { card: 'summary_large_image', title: `${p.title} · ${site.name}`, description: p.thesis, images: [shareImage] },
+    openGraph: { type: 'article', siteName: site.name, locale: 'en_GB', url, title: `${p.title} · ${site.name}`, description: p.thesis, authors: [site.name] },
+    twitter: { card: 'summary_large_image', title: `${p.title} · ${site.name}`, description: p.thesis },
   };
 }
 
@@ -47,7 +44,7 @@ export default async function Room({ params }: PageProps<'/work/[slug]'>) {
       <Shade />
       <article className="tufte"><MarginStacker /><div className="flow">
         <header className="room-head">
-          <p className="mono">Work · {String(p.order).padStart(2, '0')} · {p.label}</p>
+          <p className="mono">Work · {p.label}</p>
           <h1 className="d">{p.title}</h1>
           <p className="thesis">{p.thesis}</p>
           <p className="ribbon mono">{p.ribbon}</p>
@@ -68,7 +65,7 @@ export default async function Room({ params }: PageProps<'/work/[slug]'>) {
           <ul>
             {rooms.map(({ project: o, threads }) => (
               <li key={o.slug}>
-                <Link href={`/work/${o.slug}`}><b>{o.title}</b></Link> <span className="mono">room · {threads.map(threadLabel).join(', ')}</span>
+                <Link href={`/work/${o.slug}`}><b>{o.title}</b></Link> <span className="mono">project · {threads.map(threadLabel).join(', ')}</span>
               </li>
             ))}
             {places.map(({ place, entry, threads }) => (

@@ -21,10 +21,17 @@ export function Glimpses({ children }: { children: React.ReactNode }) {
   const [auto, setAuto] = useState(false);
   const [ready, setReady] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLUListElement>(null);
   const g = GLIMPSES[i];
 
   useEffect(() => { live.heroForm = GLIMPSES[i].form; }, [i]);
   useEffect(() => () => { live.heroForm = 'network'; }, []);
+
+  // phones: the row scrolls sideways, so it follows the word that is on
+  useEffect(() => {
+    const ul = row.current, b = ul?.children[i] as HTMLElement | undefined;
+    if (ul && b && ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: b.offsetLeft - ul.offsetLeft - 20, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [i]);
 
   // the walk starts once the opening is over
   useEffect(() => {
@@ -60,14 +67,13 @@ export function Glimpses({ children }: { children: React.ReactNode }) {
         </h1>
         {children}
       </div>
-      <NetworkMap on={g.form === 'network'} onUse={() => setAuto(false)} />
       <div className="glimpses rv">
         <p className="glimpse" aria-live={auto ? 'off' : 'polite'}>
           <span key={i} className="glimpse-in">{g.line} {g.href.startsWith('#') ? <a href={g.href}>{g.link}</a> : <Link href={g.href}>{g.link}</Link>}</span>
           <span id="form-note" className="mono" aria-hidden="true" />
         </p>
         <div className="glimpse-row">
-          <ul aria-label="Interests: each one reshapes the particles">
+          <ul ref={row} aria-label="Interests: each one reshapes the particles">
             {GLIMPSES.map((x, k) => (
               <li key={x.label}>
                 <button type="button" aria-pressed={k === i} data-run={auto && k === i ? '' : undefined} style={{ '--dwell': `${dwell(k)}ms` } as React.CSSProperties}
@@ -80,6 +86,7 @@ export function Glimpses({ children }: { children: React.ReactNode }) {
           <button type="button" className="glimpse-auto" onClick={() => setAuto((a) => !a)}>{auto ? 'Pause' : 'Play'}<span className="sr-only"> the walk through interests</span></button>
         </div>
       </div>
+      <NetworkMap on={g.form === 'network'} onUse={() => setAuto(false)} />
     </div>
   );
 }

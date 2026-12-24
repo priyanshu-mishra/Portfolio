@@ -30,7 +30,7 @@ export function Header() {
         ))}
       </nav>
       <div className="mono clockwrap">
-        <span><SoundToggle /><SearchButton /> Frankfurt <Clock /></span>
+        <span><SoundToggle /><SearchButton /><span className="at"> Frankfurt <Clock /></span></span>
         <SinceLastVisit changes={labChanges()} commitDays={commitDays()} />
       </div>
     </header>

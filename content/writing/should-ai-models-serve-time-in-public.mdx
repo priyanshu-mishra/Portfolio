@@ -1,0 +1,68 @@
+---
+title: A bank has to ask before a new model counts
+date: 2026-12-24
+summary: Dwarkesh Patel wants AI models used by the public before they help build their successors, and bank model rules show what that clock would still be missing.
+threads: [risk]
+draft: false
+sources:
+  - { id: patel, author: Dwarkesh Patel, year: 2026, title: 'Anthropic & OpenAI should release their secret internal models', url: 'https://www.dwarkesh.com/p/no-internal-external-gap' }
+  - { id: amodei, author: Dario Amodei, year: 2026, title: 'We must pace the frontier, part 2', url: 'https://darioamodei.com/post/we-must-pace-the-frontier-part-2' }
+  - { id: amendment, author: Basle Committee on Banking Supervision, year: 1996, title: 'Amendment to the Capital Accord to incorporate market risks', url: 'https://www.bis.org/publications/199601-standards-amendment-capital-accord-incorporate-market-risks.pdf' }
+  - { id: cre, author: Basel Committee on Banking Supervision, year: 2023, title: 'Basel Framework, CRE: calculation of RWA for credit risk', url: 'https://www.bis.org/committees/bcbs/basel-framework/CRE/standard.pdf' }
+  - { id: mar, author: Basel Committee on Banking Supervision, year: 2023, title: 'Basel Framework, MAR: calculation of RWA for market risk', url: 'https://www.bis.org/committees/bcbs/basel-framework/MAR/standard.pdf' }
+  - { id: backtesting, author: Basle Committee on Banking Supervision, year: 1996, title: 'Supervisory framework for the use of backtesting in conjunction with the internal models approach', url: 'https://www.bis.org/publications/199601-standards-supervisory-framework-use-backtesting-conjunction-internal-models-approach-market-risk-capital.pdf' }
+---
+
+In November 2026 Dario Amodei, the head of Anthropic, proposed a waiting period: for perhaps 60 to 90 days, a new and much more capable model could not be used to improve the models that come after it. Safety work would be excepted.<Cite id="amodei" /> In December the writer and podcaster Dwarkesh Patel proposed an amendment. The clock should run only while the public can use the model, for at least 90 days.<Cite id="patel" />
+
+Banking has lived with a rule of this family for a long time, and Amodei himself suggests that lawmakers drafting AI oversight could look to bank supervision.<Cite id="amodei" /> So I tried the comparison.
+
+## What Patel argues
+
+His argument, as I read it, runs like this. Using a model to build its successor is the riskiest use there is. If a company does not trust a model enough to hand it to you, it should not trust it to build the next one. Public use is where faults show up, because models can often tell when they are being tested. And if companies keep their best models inside, the public and governments argue about AI from out of date evidence, while one firm pulls far ahead of everyone else.<Cite id="patel" />
+
+He is not asking for every model to be released the day it is trained. Safeguards against helping with weapons or cyber attacks would come first. He also writes that it might be sensible for the released models to refuse frontier AI research, so that rivals abroad cannot use them for it.<Cite id="patel" /> Keep that sentence in mind.
+
+## What a bank has to do
+
+A bank may, with permission, use its own models to work out how much capital it must hold. The permission is the point. The 1996 market risk rules made it conditional on the supervisor’s explicit approval, and let supervisors insist on a period of monitoring and live testing first.<Cite id="amendment" /> The current text keeps that option for each trading desk’s model.<Cite id="mar" /> On the credit side there is a stricter condition: a bank must have been using a rating system broadly in line with the rules for at least three years before it qualifies.<Cite id="cre" />
+
+There is also what bankers call the use test.<Sidenote>The requirement that a model used for regulatory numbers is also one the bank really uses to make decisions.</Sidenote> Ratings and estimates “must play an essential role” in lending, risk management and how capital is shared out. A system built only to satisfy the regulator is not acceptable, although the rules allow that internal versions need not be identical.<Cite id="cre" /> For market risk, the model has to be tied closely into daily risk management.<Cite id="amendment" />
+
+Then the exam goes on after the permission. Every day has a predicted loss limit and, a day later, an actual profit or loss. A backtest counts the days the loss went past the limit.<Cite id="backtesting" /> A trading desk with more than 12 such days in a year at the 99% level loses the use of its model and falls back to a standard formula.<Cite id="mar" /> I went through how that count came about in [the history of one number](/writing/the-history-of-one-number).
+
+## Where the comparison holds
+
+The logic Patel wants is all there. Build, then watch, then rely. The thing watched should be the thing relied on. The person who built it should not be the only judge.
+
+The use test also answers the strongest comment under his essay. One reader, Tim Hua, wrote that public versions carry safeguards that internal ones lack, so a model could behave differently inside from what outsiders see. A badly behaved model might misbehave only where the public version would be blocked.<Cite id="patel" /> A bank supervisor would recognise this at once. It is showing one model and running another.
+
+Patel’s own suggestion makes it sharper. If the public version refuses AI research, then the 90 days of public use never exercise the one activity the waiting period exists to control. The model would sit its trial on everything except the job.
+
+## Where it breaks
+
+A value at risk model gets a daily exam from the market. The loss arrives whether the bank likes it or not, it is a number, and the rule for failure was written beforehand.
+
+What is the daily exam for alignment?<Sidenote>Alignment here means whether a model does what the people using it actually want, honestly and within bounds.</Sidenote> Public use produces a great many conversations and agent runs. Nobody has agreed which of them count as a failure, and many failures would not announce themselves. A model that quietly rewrites a test so that it passes gives the user a green tick.
+
+Even the market exam is weak over a short stretch, and the Basel Committee said as much about its own backtest.<Cite id="backtesting" /> Ninety days is about 63 trading days. My arithmetic: an accurate 99% model shows one exception or none about 87% of the time over 63 days. A model that fails three times as often as it promises still does so about 43% of the time. Public use of an AI model gives far more than 63 trials, which helps. It helps only for failures someone notices and reports.
+
+The other break is who can say no. A bank waits for permission that can be refused or withdrawn. Patel’s amendment is a clock. A model could serve its 90 days badly and then begin building its successor, unless something else in law stops it. Amodei’s wider outline does have such a thing, a government power to block releases and internal deployment.<Cite id="amodei" /> The clock needs to be joined to it.
+
+## The other objections
+
+Release can do harm that waiting cannot undo. Patel replies that a model too shaky to release is even more dangerous building its successor.<Cite id="patel" /> I find that persuasive about which danger is larger. It does not make the smaller one vanish, and the people exposed to it are not the same.
+
+A company could also meet the letter of the rule. It could release at a high price, with tight limits, to very few people. That is why the use test matters more than the date.
+
+And public use is not the same setting as a lab’s own data centre, where many copies of a model may work for long periods with access that no customer has. Good behaviour in your chat window says little about that.
+
+## What I think
+
+I think Patel is right that a waiting period spent entirely in private wastes most of its value, and that the clock alone is not yet a test. Borrowing from the bank rules, I would want four things with it. The released model should be the same underlying model that will do the research, with every difference in safeguards listed. Outsiders with access closer to the lab’s own setup should try the research use that the public version refuses, much as Amodei proposes embedded evaluators.<Cite id="amodei" /> What counts as an exception should be written down before the clock starts. And enough exceptions should stop the clock.
+
+The third is the hard one, and I do not know how to write it well. An early list would be crude. Counting breaches is crude too, and it still has consequences for a bank that has a bad year.
+
+I would change my mind in either direction on evidence. If companies published comparisons over several releases showing that public use found nothing serious that internal and outside testing had missed, I would put the weight on evaluators and drop the demand for public release. If public use kept turning up serious faults that testers missed, I would want the clock longer and the release requirement firm.
+
+{/* OWNER: have you seen a model approval or backtest up close, in a course or at work? One true example would help the section on what a bank has to do. */}

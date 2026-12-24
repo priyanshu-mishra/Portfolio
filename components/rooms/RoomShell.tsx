@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, type ComponentType } from 'react';
-import { ROOMS, type RoomSlug } from '@/content/rooms';
+import { ROOMS, type RoomSlug, type SideRoom } from '@/content/rooms';
 import { site } from '@/content/site';
 import { live } from '@/components/stage/bridge';
 import './shell.css';
@@ -12,7 +12,7 @@ import './shell.css';
 const LOAD: Record<RoomSlug, ComponentType> = {
   'one-line': dynamic(() => import('./one-line/Room'), { ssr: false }),
   'tells': dynamic(() => import('./tells/Room'), { ssr: false }),
-  'sympathetic': dynamic(() => import('./sympathetic/Room'), { ssr: false }),
+  'hum': dynamic(() => import('./hum/Room'), { ssr: false }),
   'loud-letters': dynamic(() => import('./loud-letters/Room'), { ssr: false }),
   'darkroom': dynamic(() => import('./darkroom/Room'), { ssr: false }),
   'bank-run': dynamic(() => import('./bank-run/Room'), { ssr: false }),
@@ -30,14 +30,14 @@ const LOAD: Record<RoomSlug, ComponentType> = {
 
 /** The thin frame every room shares: a way back, a way on, and the site's own stage put to sleep. */
 export function RoomShell({ slug }: { slug: RoomSlug }) {
-  const i = ROOMS.findIndex((r) => r.slug === slug), next = ROOMS[(i + 1) % ROOMS.length], Room = LOAD[slug];
+  const i = ROOMS.findIndex((r) => r.slug === slug), room: SideRoom = ROOMS[i], next = ROOMS[(i + 1) % ROOMS.length], Room = LOAD[slug];
   useEffect(() => {
     document.body.dataset.room = slug; live.hold = true;
     return () => { delete document.body.dataset.room; live.hold = false; };
   }, [slug]);
   return (
     <>
-      <nav className="room-nav" aria-label="Side quests"><span><Link href="/side">Side quests</Link><a className="room-code" href={`${site.github}/${ROOMS[i].repo}`}>Code</a></span><Link href={`/side/${next.slug}`}>Next: {next.title}</Link></nav>
+      <nav className="room-nav" aria-label="Side quests"><span><Link href="/side">Side quests</Link>{room.repo && <a className="room-code" href={`${site.github}/${room.repo}`}>Code</a>}</span><Link href={`/side/${next.slug}`}>Next: {next.title}</Link></nav>
       <Room />
     </>
   );

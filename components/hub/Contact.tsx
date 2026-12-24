@@ -1,4 +1,5 @@
-import { hasCv, site } from '@/content/site';
+import Link from 'next/link';
+import { site } from '@/content/site';
 import { EmailAction } from './EmailAction';
 import { Openers } from './Openers';
 import { StressButton } from './StressButton';
@@ -12,7 +13,7 @@ export function Contact() {
       <Openers />
       <p className="cta rv">
         {site.email && <EmailAction email={site.email} label="Copy my email" />}
-        {hasCv && <a href={site.cvPath} download>CV</a>}
+        <Link href="/cv">CV</Link>
         <a href={site.github}>GitHub</a>
         <a href={site.linkedin}>LinkedIn</a>
         <TrailerButton variant="cta" label="Watch the 30-second film" />

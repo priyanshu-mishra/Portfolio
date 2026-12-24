@@ -10,13 +10,13 @@
 import { PLACES } from '@/content/path';
 import { EDGES, NODES, NODE_R, WEB, edgePoint, netLayout } from '@/content/network';
 import { isLand } from './land';
-import { aiSeeds, arenaSeeds, flareSeeds, focusSeeds, layoutSeeds, plateSeeds, readerSeeds, safetySeeds, signalSeeds, threadSeeds, tideSeeds, veritasSeeds, vesselSeeds } from './living';
+import { aiSeeds, arenaSeeds, chimeSeeds, layoutSeeds, lensSeeds, marbleSeeds, readerSeeds, safetySeeds, signalSeeds, threadSeeds, tideSeeds, veritasSeeds, vesselSeeds } from './living';
 import { RECORD_ROWS as METHODS, creditTree, stacks, type ApexRecord, type CreditGraph, type P3 } from './form-data';
 
 export type FormId =
   | 'network' | 'portrait' | 'stacks' | 'rails' | 'roots' | 'earth'
   | 'waves' | 'iris' | 'table' | 'pages' | 'frame' | 'line'
-  | 'ai' | 'safety' | 'flare' | 'tides' | 'focus' | 'plate' | 'layout' | 'signal' | 'vessel' | 'arena' | 'reader' | 'thread' | 'veritas';
+  | 'ai' | 'safety' | 'marbles' | 'tides' | 'lens' | 'chimes' | 'layout' | 'signal' | 'vessel' | 'arena' | 'reader' | 'thread' | 'veritas';
 
 export interface VarRecord { dates: string[]; r: number[]; levels: Record<'95' | '99', { var: Record<string, number[]>; breach: Record<string, string> }> }
 
@@ -209,8 +209,8 @@ function frame(n: number) {
 /** Seeds for forms that move are in living.ts; 'reader' also carries where each dot comes out (`out`). */
 const BUILD: Record<Exclude<FormId, 'reader'>, (n: number) => Float32Array | Promise<Float32Array>> = {
   network, portrait, stacks: capital, rails, roots, earth, waves, iris, table, pages, frame, line,
-  ai: aiSeeds, safety: safetySeeds, flare: async (n) => flareSeeds(await varRecord())(n), tides: tideSeeds,
-  focus: async (n) => focusSeeds(await data('/forms/cities/frankfurt.json'))(n), plate: plateSeeds, layout: layoutSeeds, signal: signalSeeds,
+  ai: aiSeeds, safety: safetySeeds, marbles: async (n) => marbleSeeds(await varRecord())(n), tides: tideSeeds,
+  lens: async (n) => lensSeeds(await data('/forms/cities/frankfurt.json'))(n), chimes: chimeSeeds, layout: layoutSeeds, signal: signalSeeds,
   vessel: async (n) => vesselSeeds(await varRecord())(n), arena: arenaSeeds, thread: threadSeeds, veritas: veritasSeeds,
 };
 

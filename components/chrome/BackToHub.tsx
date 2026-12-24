@@ -7,5 +7,5 @@ import { usePathname } from 'next/navigation';
 export function BackToHub() {
   const pathname = usePathname();
   if (pathname === '/') return null;
-  return <Link className="back mono" href="/">← Back to hub</Link>;
+  return <Link className="back mono" href="/">← Home</Link>;
 }

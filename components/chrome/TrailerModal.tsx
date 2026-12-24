@@ -42,7 +42,7 @@ export function TrailerModal() {
       }}
     >
       <div className="trailer-head mono">
-        <span>30 s site film · silent WebGL stage capture</span>
+        <span>A 30-second film of this site, no sound</span>
         <button type="button" className="linkish" onClick={hide} aria-label="Close site film">
           Close
         </button>

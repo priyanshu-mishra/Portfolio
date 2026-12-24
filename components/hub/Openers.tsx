@@ -2,8 +2,8 @@ import { site } from '@/content/site';
 
 /** Ready-made first lines: each opens an email with the subject filled in. */
 const OPENERS = [
-  { label: 'I have a strange idea', subject: 'I have a strange idea' },
   { label: 'We’re hiring', subject: 'We’re hiring, and thought of you' },
+  { label: 'I have a strange idea', subject: 'I have a strange idea' },
   { label: 'Your model is wrong', subject: 'Your model is wrong, and here’s why' },
   { label: 'I beat your fighting game', subject: 'I beat your fighting game' },
   { label: 'Let’s argue about AI', subject: 'Let’s argue about AI' },

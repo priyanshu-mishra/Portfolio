@@ -1,0 +1,62 @@
+---
+title: Why a two month gap in AI can be small or enormous
+date: 2026-12-22
+summary: If AI starts to speed up the building of AI, the same delay before the public gets a model can hide far more progress than it does now.
+threads: [risk]
+draft: false
+sources:
+  - { id: patel, author: Dwarkesh Patel, year: 2026, title: 'Anthropic & OpenAI should release their secret internal models', url: 'https://www.dwarkesh.com/p/no-internal-external-gap' }
+  - { id: amodei, author: Dario Amodei, year: 2026, title: 'We must pace the frontier, part 2', url: 'https://darioamodei.com/post/we-must-pace-the-frontier-part-2' }
+  - { id: horizon, author: 'Thomas Kwa and others, METR', year: 2025, title: 'Measuring AI ability to complete long tasks', url: 'https://arxiv.org/abs/2503.14499' }
+  - { id: th11, author: METR, year: 2026, title: Time Horizon 1.1, url: 'https://metr.org/blog/2026-1-29-time-horizon-1-1/' }
+  - { id: rct, author: Joel Becker and others, year: 2025, title: Measuring the impact of early-2025 AI on experienced open-source developer productivity, url: 'https://arxiv.org/abs/2507.09089' }
+  - { id: uplift, author: METR, year: 2026, title: We are changing our developer productivity experiment design, url: 'https://metr.org/blog/2026-02-24-uplift-update/' }
+  - { id: gpt4, author: OpenAI, year: 2023, title: GPT-4 technical report, url: 'https://arxiv.org/abs/2303.08774' }
+  - { id: o1, author: OpenAI, year: 2024, title: Introducing OpenAI o1-preview, url: 'https://openai.com/index/introducing-openai-o1-preview/' }
+---
+
+AI companies now use AI to help build AI. The worry that follows has a clumsy name, recursive self-improvement, and a simple shape. A model helps make the next model. The next one is better at helping, so the one after arrives sooner. Dario Amodei, who runs Anthropic, defines it as using AI models to improve the next generation, and stresses that it is a range.<Cite id="amodei" /> At one end a model writes some code that filters training data. At the other it builds its successor with no person involved or able to follow. He writes that AI cannot yet do that second thing, that it may be able to soon, and that doing it would be dangerous.<Cite id="amodei" />
+
+This post is about one small piece of that: the time between a company having a model and you having it.
+
+## The same two months
+
+Suppose the public gets each model two months after the company does. Today that means you are two months of progress behind. Now suppose progress runs ten times faster than it used to. Two months on the calendar now holds what once took twenty months.
+
+The writer and podcaster Dwarkesh Patel makes this point in a footnote to a recent essay. In his example, a two month lag at ten times the historical rate would be a gap as large as the one from GPT-4 to o1.<Cite id="patel" /> For scale, OpenAI published its GPT-4 report in March 2023 and announced o1-preview in September 2024, eighteen months later.<Cite id="gpt4" /><Cite id="o1" />
+
+The “ten times” is an if. Nobody has measured it, because it has not happened.
+
+The reason to care is what you can argue about. A voter, a journalist or a lawmaker can only try the public model. If it is close to what the company has, their picture is roughly right. If a great deal fits into the gap, they are discussing last year’s machine while the company works with this year’s. Patel’s essay presses this point hard, and it holds whether or not you share his other views.<Cite id="patel" />
+
+## Move it yourself
+
+The drawing below has two curves. The solid one is the newest model inside a company. The dashed one is the model the public can use, which is the same curve shifted later. One slider sets the delay. The other sets how quickly the pace itself speeds up.
+
+<RsiGap />
+
+Leave the pace unchanged and the gap is exactly the delay, however long you wait. Let the pace double each year, and a three month delay at the end of two years holds about eleven months of progress at today’s rate. The delay did not change. What fits inside it did.
+
+The drawing leaves out a lot. Progress is not one number. A model can be much better at mathematics and no better at booking a train. Speeding up can also stall, for want of computer chips, data, money or ideas.
+
+## What is known
+
+Some things are on the record. Amodei writes that Anthropic and other companies have used AI for years on ordinary parts of their own work.<Cite id="amodei" /> In the same essay he says Anthropic will, as an experiment, wait 14 days after training a frontier model before using it for research meant to improve future models. He proposes a legal waiting period of perhaps 60 to 90 days.<Cite id="amodei" /> Patel wants at least 90, counted only while the public can use the model.<Cite id="patel" /> I look at that idea in [a bank has to ask before a new model counts](/writing/should-ai-models-serve-time-in-public).
+
+## What is estimated
+
+The research group METR measures the length of task, timed by how long it takes a skilled person, that an AI model can finish half the time.<Sidenote>This is a measure of how hard a task is, not of how long a model can keep working. The tasks are mostly software, machine learning and security.</Sidenote> In 2025 it reported that this length had been doubling about every seven months since 2019.<Cite id="horizon" /> Its January 2026 revision, using only models since 2023, put the doubling at about 131 days, with a range of 107 to 161.<Cite id="th11" />
+
+That is a fast trend in what models can do. It is not a measure of how much they speed up AI research.
+
+## What is guessed
+
+Here the evidence gets thin. In a trial run in early 2025, METR gave experienced programmers tasks on their own projects, with AI tools allowed on some and not others. With the tools they took 19% longer, although afterwards they believed they had been 20% faster.<Cite id="rct" /> By February 2026 METR thought developers were probably being sped up by the newer tools, but said its follow-up could not measure by how much. Too many people did not want to take part if it meant working without AI.<Cite id="uplift" />
+
+Those are programmers, not AI researchers, and both studies are about tools that have since changed. Still, it shows how hard the basic question is. People’s sense of their own speed was wrong in the trial.
+
+So when you read that AI will soon make AI progress many times faster, treat the number as a guess by someone who may know a great deal. It may be right. I would not plan as if it were settled, and I would not plan as if it were nonsense.
+
+## What to watch
+
+Two numbers would tell you more than any forecast. One is the delay: how long between a company starting to use a model and everyone else getting it. The other is the pace: how much gets done inside that delay. The first can be published today. The second is hard, and I think that is the reason to publish the first.

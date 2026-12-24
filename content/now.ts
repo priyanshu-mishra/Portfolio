@@ -25,6 +25,17 @@ export interface NowVersion {
 /** Newest first. Old versions are never edited, only superseded. */
 export const NOW: NowVersion[] = [
   {
+    asOf: '2026-12-24',
+    headline: 'MSc FinTech at Frankfurt School. A whitepaper on data-centre finance, with the University of Stuttgart, is in progress.',
+    lines: [
+      { text: 'MSc Financial Technology (Risk Management), Frankfurt School, 2025–27', source: 'content/path.ts' },
+      { text: 'Leading a group of 30 people learning about AI safety at Lens Academy', href: '/side/careful', source: 'content/side.ts' },
+      { text: 'Aegis: credit at v0.1.0; Apex Arena in progress; Kodu paused', href: '/work/aegis-credit', source: 'content/projects/aegis-credit.mdx; content/projects/apex-arena.mdx; content/projects/kodu.mdx' },
+      { text: 'Aegis: risk refreshes every weeknight', href: '/work/aegis', source: 'content/projects/aegis.mdx' },
+      { text: 'Writing about AI, risk and what they can learn from each other', href: '/writing', source: 'content/writing' },
+    ],
+  },
+  {
     asOf: '2026-12-14',
     headline: 'MSc FinTech at Frankfurt School. FLAP-D whitepaper with Stuttgart in progress.',
     lines: [
@@ -51,7 +62,7 @@ export const LOG: LogEntry[] = [
   { date: '2026-11-12', end: '2026-11-16', kind: 'build', text: 'Started Apex Arena, a deterministic market in Rust; in progress', href: '/work/apex-arena', source: 'content/projects/apex-arena.mdx; https://github.com/priyanshu-mishra/Apex-Arena/commits/main', added: '2026-12-14', threads: ['realtime', 'risk', 'interfaces'] },
   { date: '2026-11-02', end: '2026-11-04', kind: 'build', text: 'Published Aegis: risk, a walk-forward VaR study that refreshes every weeknight', href: '/work/aegis', source: 'content/projects/aegis.mdx; docs/research/credit-and-aegis-facts.md §2.1', added: '2026-12-14', threads: ['risk', 'interfaces'] },
   { date: '2026-07', kind: 'study', text: 'Back in New York for the ARPM Quant Bootcamp, 40 hours', source: 'content/path.ts', added: '2026-12-14', threads: ['risk'] },
-  { date: '2026-04', end: '2026-10', kind: 'research', text: 'Quant research assistant on FLAP-D data-centre debt: 13 financings, stress-tested at +100 to +200bp', href: '/work/data-centre-finance', source: 'content/projects/data-centre-finance.mdx', added: '2026-12-14', threads: ['risk', 'networks'] },
+  { date: '2026-04', end: '2026-10', kind: 'research', text: 'Quant research assistant on data-centre debt: 13 financings, stress-tested at +100 to +200bp', href: '/work/data-centre-finance', source: 'content/projects/data-centre-finance.mdx', added: '2026-12-14', threads: ['risk', 'networks'] },
   { date: '2026', kind: 'talk', text: 'Presented the data-centre work at Klima Tag 2026 (88+ slides)', href: '/work/data-centre-finance', source: 'content/projects/data-centre-finance.mdx', added: '2026-12-14', threads: ['risk', 'networks'] },
   { date: '2025-08', end: '2025-10', kind: 'build', text: 'Built Kodu, payments on one double-entry ledger; now paused', href: '/work/kodu', source: 'content/projects/kodu.mdx; https://github.com/priyanshu-mishra/Kodu/commits/main', added: '2026-12-14', threads: ['realtime', 'interfaces'] },
   { date: '2025', kind: 'study', text: 'Started the MSc FinTech (Risk Management), FIRM Scholarship', source: 'content/path.ts', added: '2026-12-14', threads: ['risk'] },

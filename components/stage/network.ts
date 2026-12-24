@@ -55,14 +55,14 @@ export function createNetwork(rig: THREE.Group, shared: { uWipe: THREE.IUniform;
   const root = new THREE.Group(); root.add(webMesh, lineMesh, nodeMesh); root.visible = false; rig.add(root);
 
   // ── the page's links ──
-  let els: (HTMLElement | null)[] = [], wide: number[] = [], host: HTMLElement | null = null, hover = -1, lastHover = -2;
+  let els: (HTMLElement | null)[] = [], wide: number[] = [], host: HTMLElement | null = null, text: Element | null = null, copy = { left: 0, right: -1, top: 0, bottom: -1 }, hover = -1, lastHover = -2;
   const near = EDGES.reduce<number[][]>((a, [i, j]) => { a[i].push(j); a[j].push(i); return a; }, NODES.map(() => []));
   const over = (e: Event) => { const n = (e.target as Element).closest<HTMLElement>('[data-node]'); hover = n ? Number(n.dataset.node) : -1; };
   const out = () => { hover = -1; };
   const bind = () => {
     const h = document.querySelector<HTMLElement>('.net');
     if (h === host) return;
-    host = h; els = NODES.map((_, i) => h?.querySelector<HTMLElement>(`[data-node="${i}"]`) ?? null); wide = els.map((e) => e?.offsetWidth ?? 0);
+    host = h; text = document.querySelector('.hero > .col'); els = NODES.map((_, i) => h?.querySelector<HTMLElement>(`[data-node="${i}"]`) ?? null); wide = els.map((e) => e?.offsetWidth ?? 0);
     h?.addEventListener('pointerover', over); h?.addEventListener('focusin', over); h?.addEventListener('pointerleave', out); h?.addEventListener('focusout', out);
   };
   const p = new THREE.Vector3(), shown = new Float32Array(N), sx = new Float32Array(N), sy = new Float32Array(N), sd = new Float32Array(N), free = new Uint8Array(N).fill(1), flip = new Uint8Array(N);
@@ -73,6 +73,7 @@ export function createNetwork(rig: THREE.Group, shared: { uWipe: THREE.IUniform;
   /** Whether name i, on its current side, clears every name already placed. */
   const fits = (i: number, q: number) => {
     const x0 = sx[i] - (flip[i] ? wide[i] : 0), pad = free[i] ? 0 : 7;
+    if (x0 < copy.right + pad && x0 + wide[i] > copy.left && sy[i] > copy.top - 12 && sy[i] < copy.bottom + 12) return false; // never on the introduction
     for (let r = 0; r < q; r++) { const j = order[r]; if (!free[j]) continue; const y0 = sx[j] - (flip[j] ? wide[j] : 0); if (Math.abs(sy[i] - sy[j]) < 19 + pad && x0 < y0 + wide[j] + pad && y0 < x0 + wide[i] + pad) return false; }
     return true;
   };
@@ -94,6 +95,7 @@ export function createNetwork(rig: THREE.Group, shared: { uWipe: THREE.IUniform;
         lines.getAttribute('aHot').needsUpdate = true; nodes.getAttribute('aHot').needsUpdate = true;
       }
       root.updateWorldMatrix(true, false);
+      copy = text?.getBoundingClientRect() ?? copy;
       const mx = (live.px + 0.5) * width, my = (live.py + 0.5) * height;
       for (let i = 0; i < N; i++) {
         p.set(L[i * 3], L[i * 3 + 1], L[i * 3 + 2]).applyMatrix4(root.matrixWorld);

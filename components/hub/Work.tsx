@@ -6,19 +6,19 @@ import { HoverPreview } from './preview/HoverPreview';
 import { InlinePreview } from './preview/InlinePreview';
 
 /**
- * Eight projects on one thread, oldest first. On a wide screen the list stays put and scrolling opens one project at
+ * Eight projects on one thread, newest first. On a wide screen the list stays put and scrolling opens one project at
  * a time (HubController.tsx); on a phone each project is its own stretch of the page. The scene beside it is built
  * from what that project produced.
  */
 export function Work() {
   const projects = projectsByDate();
-  const previews = projects.flatMap((p) => (p.live ? [{ slug: p.slug, title: p.title, live: p.live }] : []));
+  const previews = projects.map((p) => ({ slug: p.slug, title: p.title, live: p.live }));
   return (
     <section id="work" data-world="work" data-stage>
       <div className="work-track" style={{ '--n': projects.length } as React.CSSProperties}>
         <div className="wide work-pane">
           <h2 className="d rv">Things I’ve built,<br /> and what broke.</h2>
-          <p className="lede work-lede">Eight projects, oldest first. Each one says what it does in plain words, and what doesn’t work yet.</p>
+          <p className="lede work-lede">Eight projects, newest first. Each one says what it does in plain words, and what doesn’t work yet.</p>
           <ol className="projs">
             {projects.map((p) => (
               <li key={p.slug} id={`work-${p.slug}`} className="proj" data-threads={threadAttr(p.threads)}>
@@ -31,7 +31,7 @@ export function Work() {
                     <span className="enter">Read how it works</span>
                   </div></div>
                 </Link>
-                {p.live && <InlinePreview item={{ slug: p.slug, title: p.title, live: p.live }} />}
+                <InlinePreview item={{ slug: p.slug, title: p.title, live: p.live }} />
               </li>
             ))}
           </ol>

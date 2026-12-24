@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
-import { address, attachVideo, recordedOn, type Preview } from './media';
+import { attachVideo, caption, recordedOn, type Preview } from './media';
 import './preview.css';
 
 type Layer = { slug: string; key: number; wipe: '' | 'down' | 'up' };
@@ -32,7 +32,7 @@ export function HoverPreview({ items }: { items: Preview[] }) {
       el.style.setProperty('--w', `${Math.round(w)}px`);
       const h = el.offsetHeight || w * 0.7, clampY = (v: number) => Math.max(92, Math.min(window.innerHeight - h - 80, v));
       if (fixed) return { x: window.innerWidth - w - 40, y: clampY((window.innerHeight - h) / 2) };
-      return { x: col.right + 24 + Math.max(0, Math.min(1, mx / col.right)) * (free - w), y: clampY(my - h * 0.45) };
+      return { x: col.right + 24 + Math.max(0, Math.min(1, mx / col.right)) * (free - w), y: clampY(Math.max(my - h * 0.45, window.innerHeight * 0.52)) }; // low enough that the scene above it stays in view
     };
 
     const place = () => {
@@ -93,7 +93,6 @@ export function HoverPreview({ items }: { items: Preview[] }) {
     const slugOf = (t: EventTarget | Element | null) => {
       const el = t instanceof Element ? t.closest<HTMLElement>('#work .row[data-proj]') : null;
       const slug = el?.getAttribute('href')?.replace(/^\/work\//, '') ?? '';
-      // a project without a recording keeps its scene in full view
       return el && items.some((i) => i.slug === slug) ? { el, slug } : null;
     };
     const under = (el: Element | null) => {
@@ -147,7 +146,7 @@ export function HoverPreview({ items }: { items: Preview[] }) {
               {// eslint-disable-next-line @next/next/no-img-element -- a ready-made 960px webp, loaded only on hover
                 still ? <img src={`/previews/${p.slug}.webp`} alt="" />
                 : <video ref={attachVideo} data-src={`/previews/${p.slug}.mp4`} poster={`/previews/${p.slug}.webp`} loop muted playsInline preload="auto" />}
-              <figcaption><span>{address(p.live)}</span><span>recorded {recordedOn(p.slug)}</span></figcaption>
+              <figcaption><span>{caption(p)}</span><span>recorded {recordedOn(p.slug)}</span></figcaption>
             </figure>
           );
         })}

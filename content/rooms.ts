@@ -4,15 +4,15 @@ import type { ToyId } from './side';
 /**
  * The side quests: finished things, one page each at /side/<slug>. Every room has its own look, type and
  * canvas (components/rooms/<slug>/). `paper` and `ink` are the room's first paint, so a page never flashes.
- * `repo` is its own repository on GitHub, made by scripts/export-rooms.mjs.
+ * `repo` is its own repository on GitHub, made by scripts/export-rooms.mjs; absent until there is one.
  * `toy` (or `thread`) is the interest it grew from, for the hero's network.
  */
-export interface SideRoom { slug: string; title: string; kind: string; line: string; paper: string; ink: string; acc: string; repo: string; toy?: ToyId; thread?: ThreadId }
+export interface SideRoom { slug: string; title: string; kind: string; line: string; paper: string; ink: string; acc: string; repo?: string; toy?: ToyId; thread?: ThreadId }
 
 export const ROOMS = [
   { slug: 'one-line', title: 'One line', kind: 'Music generator', line: 'Draw a line and a band plays it.', paper: '#0B1038', ink: '#F5EFE0', acc: '#FF9EC7', repo: 'one-line', toy: 'music' },
   { slug: 'tells', title: 'Tells', kind: 'Fighting game', line: 'A fighting game where your opponent learns your habits.', paper: '#FF6A1A', ink: '#140A06', acc: '#FFF1DC', repo: 'tells', toy: 'teaching' },
-  { slug: 'sympathetic', title: 'Sympathetic', kind: 'Instrument', line: 'Pluck one string and the ones related to it hum along.', paper: '#1A0D0A', ink: '#F3DFC1', acc: '#D9902F', repo: 'sympathetic-strings', toy: 'music' },
+  { slug: 'hum', title: 'Hum it', kind: 'Orchestra', line: 'Hum a few bars. An orchestra works out the rest.', paper: '#F4F6F5', ink: '#101114', acc: '#D00F3C', toy: 'music' },
   { slug: 'loud-letters', title: 'Loud letters', kind: 'Type tool', line: 'Type a word, make it move, keep the poster.', paper: '#FFFFFF', ink: '#0A0A0A', acc: '#0038FF', repo: 'loud-letters', toy: 'interfaces' },
   { slug: 'darkroom', title: 'Darkroom', kind: 'Photography', line: 'Take a photo, then develop it by hand under a red light.', paper: '#120202', ink: '#FFB4A2', acc: '#FF2A12', repo: 'darkroom-simulator', toy: 'photography' },
   { slug: 'bank-run', title: 'Bank run', kind: 'Strategy game', line: 'One bank fails and the rest start to wobble. You can only save a few.', paper: '#E7D9E8', ink: '#2A1240', acc: '#B3124F', repo: 'bank-run', thread: 'networks' },

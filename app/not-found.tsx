@@ -6,7 +6,7 @@ import './not-found.css';
 
 export const metadata: Metadata = {
   title: 'Not found',
-  description: 'This address is not part of the site. The start, the five project rooms, writing and side rooms are linked from here.',
+  description: 'This address is not part of the site. The start, the projects, the blog and the side quests are linked from here.',
   robots: { index: false, follow: true },
 };
 

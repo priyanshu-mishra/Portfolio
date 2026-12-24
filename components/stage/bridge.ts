@@ -202,6 +202,8 @@ type Events = {
   intro: IntroPhase;
   /** A discrete stage grammar event fired. */
   verb: VerbEvent;
+  /** A chime in the hero was struck: its pitch and how hard, 0..1. */
+  chime: { hz: number; force: number };
   /** Melt level changed. */
   melt: number;
 };

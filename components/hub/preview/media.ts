@@ -1,8 +1,13 @@
 import recorded from './recorded.json';
 
-export type Preview = { slug: string; title: string; live: string };
+/** `live` is the project's own address; without one the recording is of the scene on its page here, and the caption says so. */
+export type Preview = { slug: string; title: string; live?: string };
 
-export const address = (url: string) => url.replace(/^https:\/\//, '').replace(/\/$/, '');
+const SCENE: Record<string, string> = {
+  veritas: 'An invented story, told five ways', 'naval-telemetry': 'A made-up ship and made-up readings',
+  kodu: 'Made-up transfers between two ledgers', 'data-centre-finance': 'Thirteen made-up financings',
+};
+export const caption = (p: Preview) => p.live?.replace(/^https:\/\//, '').replace(/\/$/, '') ?? SCENE[p.slug];
 export const recordedOn = (slug: string) => (recorded as Record<string, string>)[slug];
 
 /**

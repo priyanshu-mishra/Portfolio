@@ -5,8 +5,8 @@
  */
 
 // atlas layout: width 128. Rows 0..95 descent paths (x, z per step); 96..98 agents (x, y, dx, dy); 99 the light;
-// row 100 the price tape; row 101 the market now and the large order; 102 and 103 the interface blocks
-export const SIM_W = 128, SIM_H = 104, PATHS = 96, AGENTS = 220, AGENT_ROW = 96, LIGHT_ROW = 99, TAPE_ROW = 100, MARKET_ROW = 101, BOARD_ROW = 102;
+// row 100 the price tape; row 101 the market now and the large order; 102 and 103 the interface blocks; 104 the chimes (x, z, how loud, how long ago)
+export const SIM_W = 128, SIM_H = 105, PATHS = 96, AGENTS = 220, AGENT_ROW = 96, LIGHT_ROW = 99, TAPE_ROW = 100, MARKET_ROW = 101, BOARD_ROW = 102, CHIME_ROW = 104;
 export const RING = 1.08;
 
 // ── AI: the loss surface. Gaussians [x, z, height, sharpness] on a shallow bowl; the deep one is the basin ──
@@ -135,5 +135,37 @@ export function createBoard() {
       }
     },
     write(out: Float32Array) { for (let i = 0; i < 6; i++) { out.set(at[i], (BOARD_ROW * SIM_W + i) * 4); out[((BOARD_ROW + 1) * SIM_W + i) * 4] = lift[i]; } },
+  };
+}
+
+// ── Sound: chimes that swing when something passes through them, and ring as hard as they were hit ──
+export function createChimes(CHIMES: { x: number; z: number; len: number }[], CHIME_TOP: number) {
+  const N = CHIMES.length, ax = new Float32Array(N), az = new Float32Array(N), vx = new Float32Array(N), vz = new Float32Array(N), loud = new Float32Array(N), age = new Float32Array(N).fill(9);
+  let px = 0, held = false, breeze = 0.6, walk = 0;
+  const hit = (i: number, v: number) => { vx[i] += v * 0.55; vz[i] += Math.abs(v) * 0.22; loud[i] = Math.min(1, Math.max(loud[i], 0.22 + Math.abs(v) * 0.13)); age[i] = 0; };
+  return {
+    ax, az, loud,
+    /** Where the pointer is, or null. Returns the chimes it struck, with how hard. */
+    step(dt: number, hand: { x: number; y: number } | null) {
+      const struck: { i: number; force: number }[] = [];
+      if (hand && held) {
+        const v = Math.max(-7, Math.min(7, (hand.x - px) / Math.max(dt, 1e-3)));
+        if (Math.abs(v) > 0.15) CHIMES.forEach((c, i) => {
+          // the far ones look closer to the middle than they are
+          const x = (c.x * 6.2) / (6.2 - c.z); if ((x - px) * (x - hand.x) > 0 || age[i] < 0.09 || hand.y > CHIME_TOP + 0.15 || hand.y < CHIME_TOP - c.len - 0.15) return;
+          hit(i, v); struck.push({ i, force: loud[i] });
+        });
+      }
+      held = !!hand; if (hand) px = hand.x;
+      // left alone, a draught moves up and down the scale
+      breeze -= dt; if (!hand && breeze < 0) { breeze = 0.42 + 0.5 * ((walk * 0.618) % 1); walk++; hit(Math.round((N - 1) * (0.5 + 0.46 * Math.sin(walk * 0.7) * Math.cos(walk * 0.23))), walk % 2 ? 0.9 : -0.9); }
+      for (let i = 0; i < N; i++) {
+        const k = 26 / (0.4 + CHIMES[i].len); // short ones swing faster
+        vx[i] += (-k * ax[i] - 1.1 * vx[i]) * dt; vz[i] += (-k * az[i] - 1.1 * vz[i]) * dt; ax[i] = Math.max(-0.5, Math.min(0.5, ax[i] + vx[i] * dt)); az[i] = Math.max(-0.4, Math.min(0.4, az[i] + vz[i] * dt));
+        age[i] += dt; loud[i] *= Math.exp(-dt * (0.55 + i * 0.03));
+      }
+      return struck;
+    },
+    write(out: Float32Array) { CHIMES.forEach((c, i) => out.set([c.x, c.z, loud[i], age[i]], (CHIME_ROW * SIM_W + i) * 4)); },
   };
 }

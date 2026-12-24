@@ -13,9 +13,6 @@ import { longDate } from '@/components/writing/date';
 import { site } from '@/content/site';
 import '@/components/writing/writing.css';
 
-/** Child segments that set openGraph/twitter replace the parent's, so the root share image is restated. */
-const shareImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: builder and MSc FinTech student at Frankfurt School` };
-
 /** Cache Components needs at least one param; with no notes yet, a placeholder that 404s. */
 export function generateStaticParams() {
   const notes = visibleNotes();
@@ -32,8 +29,8 @@ export async function generateMetadata({ params }: PageProps<'/writing/[slug]'>)
     description: n.summary,
     ...(n.draft && { robots: { index: false, follow: false } }),
     alternates: { canonical: url, types: { 'application/rss+xml': '/feed.xml' } },
-    openGraph: { type: 'article', siteName: site.name, locale: 'en_GB', url, title: `${n.title} · ${site.name}`, description: n.summary, publishedTime: n.date, modifiedTime: n.updated, authors: [site.name], tags: n.threads.map(threadLabel), images: [shareImage] },
-    twitter: { card: 'summary_large_image', title: `${n.title} · ${site.name}`, description: n.summary, images: [shareImage] },
+    openGraph: { type: 'article', siteName: site.name, locale: 'en_GB', url, title: `${n.title} · ${site.name}`, description: n.summary, publishedTime: n.date, modifiedTime: n.updated, authors: [site.name], tags: n.threads.map(threadLabel) },
+    twitter: { card: 'summary_large_image', title: `${n.title} · ${site.name}`, description: n.summary },
   };
 }
 
@@ -53,7 +50,7 @@ export default async function Note({ params }: PageProps<'/writing/[slug]'>) {
     dateModified: n.updated ?? n.date,
     author: { '@type': 'Person', name: site.name, url: site.url },
     mainEntityOfPage: url,
-    image: `${site.url}${shareImage.url}`,
+    image: `${site.url}/writing/${n.slug}/opengraph-image`,
     citation: n.sources.map((s) => s.url),
   };
   return (

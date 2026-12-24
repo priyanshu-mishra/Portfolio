@@ -15,7 +15,7 @@ const SECTIONS = [
   { label: 'Path: work and study', id: 'path' },
   { label: 'Work', id: 'work' },
   { label: 'Side quests', id: 'side' },
-  { label: 'Contact', id: 'contact' },
+  { label: 'Contact', id: 'contact', more: 'email hire hiring job reach linkedin' },
 ];
 
 interface Props {
@@ -26,6 +26,13 @@ interface Props {
   goHref: (href: string) => void;
   close: () => void;
 }
+
+/** Every word typed must start a word of the entry; an entry that begins with it comes first. */
+const match = (value: string, search: string) => {
+  const v = value.toLowerCase(), q = search.toLowerCase().trim().split(/\s+/);
+  if (!q.every((w) => ` ${v}`.split(/[^\p{L}\p{N}]+/u).some((x) => x.startsWith(w.replace(/[^\p{L}\p{N}]/gu, ''))))) return 0;
+  return v.startsWith(q[0]) ? 1 : 0.5;
+};
 
 /** The cmdk list, loaded on first open so it stays out of the initial bundle. */
 export default function PaletteBody({ projects, notes, goSection, goPlace, goHref, close }: Props) {
@@ -55,8 +62,8 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
   const trailer = () => { close(); window.dispatchEvent(new Event('stage:trailer')); };
 
   return (
-    <Command label="Search" loop shouldFilter={!debugAsked}>
-      <Command.Input value={query} onValueChange={setQuery} placeholder="Jump to a room, city or section, or run an action" aria-label="Search" autoFocus />
+    <Command label="Search" loop filter={match} shouldFilter={!debugAsked}>
+      <Command.Input value={query} onValueChange={setQuery} placeholder="Search projects, places and posts" aria-label="Search" autoFocus />
       <Command.List>
         <Command.Empty className="mono">Nothing matches.</Command.Empty>
         {debugAsked ? (
@@ -69,21 +76,21 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
           <>
             <Command.Group heading="Sections">
               {SECTIONS.map((s) => (
-                <Command.Item key={s.id} value={`${s.label} section`} onSelect={() => goSection(s.id)}>
+                <Command.Item key={s.id} value={`${s.label} section ${'more' in s ? s.more : ''}`} onSelect={() => goSection(s.id)}>
                   <span>{s.label}</span><span className="mono">section</span>
                 </Command.Item>
               ))}
             </Command.Group>
-            <Command.Group heading="Rooms">
+            <Command.Group heading="Projects">
               {projects.map((p) => (
-                <Command.Item key={p.slug} value={`${p.title} room project work`} onSelect={() => goHref(`/work/${p.slug}`)}>
-                  <span>{p.title}</span><span className="mono">room</span>
+                <Command.Item key={p.slug} value={`${p.title} project work ${p.about}`} onSelect={() => goHref(`/work/${p.slug}`)}>
+                  <span>{p.title}</span><span className="mono">project</span>
                 </Command.Item>
               ))}
             </Command.Group>
             <Command.Group heading="Places">
               {PLACES.map((p, i) => (
-                <Command.Item key={p.id} value={`${p.name} ${p.country} ${p.tier === 'orbit' ? 'field' : 'city'}`} onSelect={() => goPlace(i)}>
+                <Command.Item key={p.id} value={`${p.name} ${p.country} ${p.tier === 'orbit' ? 'field' : 'city'} ${p.entries.map((e) => `${e.title} ${e.text}`).join(' ')}`} onSelect={() => goPlace(i)}>
                   <span>{p.name}</span><span className="mono">{p.tier === 'orbit' ? 'field' : 'city'} · {p.when}</span>
                 </Command.Item>
               ))}
@@ -110,6 +117,9 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
                   <span>{r.title}</span><span className="mono">toy</span>
                 </Command.Item>
               ))}
+              <Command.Item value="cv resume curriculum vitae experience education" onSelect={() => goHref('/cv')}>
+                <span>CV</span><span className="mono">page</span>
+              </Command.Item>
               <Command.Item value="now lab notebook log dated versions" onSelect={() => goHref('/now')}>
                 <span>Now, lab notebook</span><span className="mono">page</span>
               </Command.Item>
@@ -119,7 +129,7 @@ export default function PaletteBody({ projects, notes, goSection, goPlace, goHre
             </Command.Group>
             <Command.Group heading="Actions">
               {site.email && (
-                <Command.Item value="copy email address" onSelect={copyEmail}>
+                <Command.Item value="email copy address contact" onSelect={copyEmail}>
                   <span>Copy email</span><span className="mono">{site.email}</span>
                 </Command.Item>
               )}

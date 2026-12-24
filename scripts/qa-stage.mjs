@@ -410,7 +410,7 @@ async function checkTerrain({ browser, mode, check, info, data }) {
 
 // ── hydration / console ──
 async function checkConsole({ browser, mode, check, info, data }) {
-  const routes = ['/', '/now', '/colophon', '/work/aegis-credit', ...(await allWritingSlugs()).map((s) => `/writing/${s}`)];
+  const routes = ['/', '/cv', '/now', '/colophon', '/work/aegis-credit', ...(await allWritingSlugs()).map((s) => `/writing/${s}`)];
   for (const route of routes) {
     const page = await newPage(browser);
     await gotoStage(page, route, mode, { noWait: true });

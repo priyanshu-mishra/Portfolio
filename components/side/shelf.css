@@ -1,5 +1,5 @@
 /* Title faces hold only the letters of their own title: 1 to 4 KB each (all SIL OFL). */
-@font-face { font-family: 'spine-sympathetic'; src: url('/fonts/spines/sympathetic.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'spine-hum'; src: url('/fonts/spines/hum.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-offbeat'; src: url('/fonts/spines/offbeat.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-the-record'; src: url('/fonts/spines/the-record.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-darkroom'; src: url('/fonts/spines/darkroom.woff2') format('woff2'); font-display: swap; }
@@ -16,7 +16,7 @@
 @font-face { font-family: 'spine-what-time'; src: url('/fonts/spines/what-time.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'spine-crease'; src: url('/fonts/spines/crease.woff2') format('woff2'); font-display: swap; }
 [data-spine='crease'] b { font-family: 'spine-crease', var(--sans); }
-[data-spine='sympathetic'] b { font-family: 'spine-sympathetic', var(--sans); }
+[data-spine='hum'] b { font-family: 'spine-hum', Didot, var(--serif); font-style: italic; }
 [data-spine='offbeat'] b { font-family: 'spine-offbeat', var(--sans); }
 [data-spine='the-record'] b { font-family: 'spine-the-record', var(--sans); }
 [data-spine='darkroom'] b { font-family: 'spine-darkroom', var(--sans); }
@@ -42,7 +42,7 @@
 .spine-text b { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: normal; font-size: clamp(36px, 3.5vw, 56px); line-height: 1; margin: 0; }
 .spine-text > span { width: 24ch; flex: none; font-size: 18px; line-height: 1.35; opacity: 0; transition: opacity .2s; }
 .shelf li:is(:hover, :focus-within) .spine-text > span { opacity: 1; transition: opacity .4s .22s; }
-[data-spine='sympathetic'] b { font-size: clamp(44px, 4.2vw, 66px); } [data-spine='every-book'] b { font-size: clamp(42px, 4vw, 64px); } [data-spine='the-record'] b { font-size: clamp(54px, 5.4vw, 86px); }
+[data-spine='hum'] b { font-size: clamp(44px, 4.2vw, 66px); } [data-spine='every-book'] b { font-size: clamp(42px, 4vw, 64px); } [data-spine='the-record'] b { font-size: clamp(54px, 5.4vw, 86px); }
 [data-spine='slingshot'] b { font-size: clamp(30px, 2.9vw, 46px); } [data-spine='tells'] b, [data-spine='one-line'] b { font-size: clamp(52px, 5vw, 80px); }
 [data-spine='small-rules'] b, [data-spine='darkroom'] b { font-size: clamp(36px, 3.6vw, 56px); letter-spacing: -.02em; } [data-spine='careful'] b { font-size: clamp(28px, 2.35vw, 37px); }
 

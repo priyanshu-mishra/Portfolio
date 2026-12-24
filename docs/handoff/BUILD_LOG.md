@@ -157,3 +157,15 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Passed**: types, lint, 96 `smoothstep` calls, all content and room checks, build (47 pages), `qa:stage` new engine all ten checks, classic intro, reduced, routes, terrain, console and overflow. No broken internal link.
 - **Not tested**: real phones, a real gamepad, Safari, Firefox, screen readers, any sound by ear.
 - **History**: the internet city photos, a plain portrait photo and the first trailer were removed from all local commits; none had been pushed. Commit ids after `476a1c0` changed, so older notes in `docs/` name ids that no longer exist. Full backup: `Portfolio-before-photo-cleanup-2026-12-24.bundle`, one folder up.
+
+## 13. Hum it, new hero scenes, previews for every project, a CV page (24 December 2026)
+
+- **Hero**: Risk is 1,741 marbles, one per trading day, falling on a glass loss limit; Sound is brass chimes cut to their notes; Photography is a lens taken apart. Lit objects come from `gloss.ts` and `hero-models.ts`.
+- **Work**: newest first. Naval telemetry and Veritas have solid scenes (`work-solids.ts`), and all eight projects have a hover preview. `record-previews.mjs` records the scene itself for projects with no public demo. The order on the thread lives in `ON_THREAD` (`living-drive.ts`) and must match `projectsByDate`.
+- **Hum it** (`/side/hum`) replaces Sympathetic, which now redirects. No repository of its own yet. It imports One line's sample table, so an export has to copy that file.
+- **CV** (`/cv`, text in `content/cv.ts`): facts already on the site only; `?for=risk|software|ai` gives a tailored version; prints on one A4 page.
+- **Blog**: three posts on AI release rules, tests that are noticed, and the gap between private and public models.
+- **Review fixes**: name, search and sound in the phone header of inner pages; the hero strip follows its walk and has Pause on phones; Path is reachable by keyboard; search matches whole word starts; network names stay off the introduction; share image for each project and post; the page reads without JavaScript; larger touch targets; wording slips.
+- **Passed**: types, lint, 105 `smoothstep` calls, all room and content checks, build (69 pages), `qa:stage` classic intro, pin, reduced, routes, terrain and overflow, and nine of ten on the new engine. `pickhold` failed once in the full run and passed three times out of three alone; the hold lasts under a second, so a stalled frame can break it. 40 pages at 1440 and 390 px: no error, no sideways overflow, no broken internal link.
+- **Left as they are**: the opening (about 7.6 s on a first visit) and the ten roles, both asked for by the owner.
+- **Not tested**: real phones, Safari, Firefox, screen readers, any sound by ear, a real person humming.

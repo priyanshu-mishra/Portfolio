@@ -1,4 +1,4 @@
-# Recordings used by the One line room
+# Recordings used by the One line and Hum it rooms
 
 Every file in this folder is a shortened, mono, level-matched MP3 made from a recording in one of two libraries by Versilian Studios. Both are released under CC0 1.0 Universal (public domain dedication); the LICENSE file of each repository was read before use. Attribution is not required and is given anyway.
 

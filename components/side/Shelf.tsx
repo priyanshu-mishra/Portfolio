@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ROOMS, type RoomSlug } from '@/content/rooms';
 import OneLine from './spines/one-line';
 import Tells from './spines/tells';
-import Sympathetic from './spines/sympathetic';
+import Hum from './spines/hum';
 import LoudLetters from './spines/loud-letters';
 import Darkroom from './spines/darkroom';
 import BankRun from './spines/bank-run';
@@ -24,7 +24,7 @@ import './shelf.css';
  * (spines/<slug>.tsx). The drawings are 560 by 700 and centred on 280,330, so opening a spine uncovers more of
  * the picture instead of stretching it. They hold still until someone reaches for them.
  */
-const ART: Record<RoomSlug, ReactNode> = { 'one-line': OneLine, 'tells': Tells, 'sympathetic': Sympathetic, 'loud-letters': LoudLetters, 'darkroom': Darkroom, 'bank-run': BankRun, 'small-rules': SmallRules, 'window-seat': WindowSeat, 'offbeat': Offbeat, 'marbling': Marbling, 'careful': Careful, 'crease': Crease, 'the-record': TheRecord, 'slingshot': Slingshot, 'every-book': EveryBook, 'what-time': WhatTime };
+const ART: Record<RoomSlug, ReactNode> = { 'one-line': OneLine, 'tells': Tells, 'hum': Hum, 'loud-letters': LoudLetters, 'darkroom': Darkroom, 'bank-run': BankRun, 'small-rules': SmallRules, 'window-seat': WindowSeat, 'offbeat': Offbeat, 'marbling': Marbling, 'careful': Careful, 'crease': Crease, 'the-record': TheRecord, 'slingshot': Slingshot, 'every-book': EveryBook, 'what-time': WhatTime };
 const ROW = Math.ceil(ROOMS.length / 2);
 
 export function Shelf() {

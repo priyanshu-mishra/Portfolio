@@ -1,6 +1,7 @@
 import { isValidElement, type ReactNode } from 'react';
 import { mdxComponents } from '@/components/mdx/components';
 import { BaselZones, HiddenLoss, PromptRates, SwingMs, TailMeasures } from './figures/figures';
+import { RsiGap } from './figures/RsiGap';
 import { slugify } from './text';
 
 const textOf = (n: ReactNode): string =>
@@ -17,5 +18,5 @@ export function noteComponents(sources: readonly { id: string }[]) {
     const n = sources.findIndex((s) => s.id === id) + 1;
     return <sup className="cite"><a id={`cite-${id}-${k}`} href={`#src-${id}`} aria-label={`Source ${n}`}>{n}</a></sup>;
   }
-  return { ...mdxComponents, h2: H2, Cite, BaselZones, TailMeasures, PromptRates, HiddenLoss, SwingMs };
+  return { ...mdxComponents, h2: H2, Cite, BaselZones, TailMeasures, PromptRates, HiddenLoss, SwingMs, RsiGap };
 }

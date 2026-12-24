@@ -2,7 +2,7 @@
  * Seeds for the living forms (sim/shaders/motion.ts moves them) and the small textures they read:
  * the published forecasts and the recorded order book.
  */
-import { RECORD_ROWS, type ApexRecord } from './form-data';
+import { MARBLE, RECORD_ROWS, marbleX, marbles, type ApexRecord } from './form-data';
 import type { VarRecord } from './forms';
 import { AGENTS, loss, PATHS } from './living-sim';
 
@@ -16,25 +16,17 @@ function seeds(n: number, draw: (put: Put, n: number, room: () => number) => voi
   return a;
 }
 
-// ── Risk: a sun of real trading days ──
-/**
- * Scale: a day's plume starts at radius FLARE_R0 and grows FLARE_K units per basis point lost, so the worst day in
- * public/data/aegis-var.json (6 March 2020, −7.86%) reaches 0.36 + 786 × 0.002 = 1.93. Gains draw no plume.
- */
-export const FLARE_R0 = 0.36, FLARE_K = 0.002;
-export const flareSeeds = (V: VarRecord) => {
-  const T = V.r.length, loss = V.r.map((r) => Math.max(0, -r));
-  // dots in proportion to the area of each plume: a longer one is also a wider one
-  const cum = new Float64Array(T); let S = 0; loss.forEach((l, i) => { S += 8 + l * 0.6 + l * l * 0.02; cum[i] = S; });
-  return (n: number) => seeds(n, (put, _n, room) => {
-    const m = Math.floor(n * 0.82); let day = 0;
-    for (let i = 0; i < m; i++) { const at = ((i + 0.5) / m) * S; while (day < T - 1 && cum[day] < at) day++; put((day + 0.5) / T, R(), R() * 2 - 1, loss[day]); }
-    const ring = Math.floor(n * 0.08); for (let i = 0; i < ring; i++) put(R(), R(), R() * 2 - 1, -1); // the limit
-    const k = room(); for (let i = 0; i < k; i++) put(R(), R(), R() * 2 - 1, -2); // the surface the days stand on
+// ── Risk: what a bell curve would have expected, drawn over the marbles (hero-models.ts) ──
+/** w: 0 the hill, 1 the limit, 2 the shelf and its marks at every whole per cent. */
+export const marbleSeeds = (V: VarRecord) => (n: number) => {
+  const { bell } = marbles(V.r), deep = (MARBLE.d * (MARBLE.rows + 1)) / 2;
+  return seeds(n, (put, _n, room) => {
+    const line = Math.floor(n * 0.3); for (let i = 0; i < line; i++) { const bp = -420 + 850 * ((i + R()) / line); put(marbleX(bp) + (R() - 0.5) * 0.006, MARBLE.floor + bell(bp) + (R() - 0.5) * 0.014, (i % 2 ? 1 : -1) * deep, 0); }
+    const hoops = Math.floor(n * 0.16); for (let i = 0; i < hoops; i++) { const bp = -300 + (i % 25) * 25; put(marbleX(bp), MARBLE.floor + bell(bp), (R() * 2 - 1) * deep, 0); }
+    const gate = Math.floor(n * 0.1); for (let i = 0; i < gate; i++) put(R(), R() * 2 - 1, i % 4, 1);
+    const k = room(); for (let i = 0; i < k; i++) { const e = i % 3; put(marbleX(e ? -800 + 1350 * R() : Math.round(-8 + 13 * R()) * 100), MARBLE.floor, e ? (i % 2 ? 1 : -1) * deep : (R() * 2 - 1) * deep * 1.35, 2); }
   });
 };
-/** Days worse than x (basis points), for the caption under the pointer. */
-export const daysPast = (V: VarRecord, bp: number) => V.r.reduce((a, r) => a + (r < bp ? 1 : 0), 0);
 
 // ── AI, AI safety, Markets: seeds say what a dot is; the state they follow is in living-sim.ts ──
 export const aiSeeds = (n: number) => seeds(n, (put, _n, room) => {
@@ -62,23 +54,26 @@ export const tideSeeds = (n: number) => seeds(n, (put, _n, room) => {
   const k = room(); for (let i = 0; i < k; i++) put(R(), R(), R(), 3); // the large order
 });
 
-// ── Photography: the skyline from the river side, from the same OpenStreetMap footprints as the city model ──
-/** x, y: a point on a building's face; z: how far back that building stands, 0 near to 1 far; w: 1 if its lights are warm. */
-export const focusSeeds = (J: { r: number; b: number[][] }) => {
-  const s = 1.85 / 520, B = J.b.map(([h, m, ...f]) => { let a = 1e9, b = -1e9, y = 0; for (let i = 0; i < f.length; i += 2) { a = Math.min(a, f[i]); b = Math.max(b, f[i]); y += f[i + 1]; } return { a, b, h, m, depth: Math.max(0, Math.min(1, (y / (f.length / 2) + 420) / 840)) }; }).filter((k) => k.b > -520 && k.a < 520 && k.h > 14);
+// ── Photography: Frankfurt from the same OpenStreetMap footprints as the city model, and the light it sends through the lens ──
+/** w: 0 the city itself (street, height), 1 its picture on the sensor, 2 light on its way (which window, how far along, which way through the glass). */
+export const lensSeeds = (J: { r: number; b: number[][] }) => {
+  const s = 1.85 / 520, B = J.b.map(([h, m, ...f]) => { let a = 1e9, b = -1e9; for (let i = 0; i < f.length; i += 2) { a = Math.min(a, f[i]); b = Math.max(b, f[i]); } return { a, b, h, m }; }).filter((k) => k.b > -520 && k.a < 520 && k.h > 14);
   const area = B.map((k) => (Math.min(520, k.b) - Math.max(-520, k.a)) * (k.h - k.m) * (k.h > 90 ? 1.6 : k.h > 40 ? 0.7 : 0.25)), cum: number[] = []; let S = 0; area.forEach((v) => { S += v; cum.push(S); });
-  return (n: number) => seeds(n, (put) => {
-    for (let i = 0; i < n; i++) {
+  return (n: number) => seeds(n, (put, _n, room) => {
+    const city = Math.floor(n * 0.24), image = Math.floor(n * 0.46);
+    for (let i = 0; i < city + image; i++) {
       let lo = 0, hi = cum.length - 1; const t = R() * S; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < t) lo = m + 1; else hi = m; }
       const k = B[lo], e = R(), a = Math.max(-520, k.a), b = Math.min(520, k.b), x = e < 0.14 ? a : e < 0.28 ? b : a + R() * (b - a), y = e > 0.9 ? k.h : k.m + R() * (k.h - k.m);
-      // edges and roof, then rows of lit windows
-      put(x * s, (e > 0.28 && e < 0.9 ? Math.round(y / 11) * 11 : y) * s * 1.5 - 0.8, k.depth, lo % 3 === 0 ? 1 : 0);
+      // edges and roof, then rows of lit windows; z says whether that light is warm
+      put(x * s, (e > 0.28 && e < 0.9 ? Math.round(y / 11) * 11 : y) * s * 1.7 - 0.62, lo % 3 === 0 || (e > 0.28 && e < 0.9 && lo % 2) ? 1 : 0, i < city ? 0 : 1);
     }
+    const k = room(); for (let i = 0; i < k; i++) put(i % 7, R(), Math.floor(R() * 12), 2);
   });
 };
 
 // ── Sound, Interfaces ──
-export const plateSeeds = (n: number) => { const k = Math.ceil(Math.sqrt(n)); return seeds(n, (put) => { for (let i = 0; i < n; i++) if (i % 26 === 0) { const e = (R() - 0.5) * 3.16, s = R() < 0.5 ? -1.58 : 1.58, y = (R() - 0.5) * 0.05; if (R() < 0.5) put(e, y, s, 1); else put(s, y, e, 1); } else put(((i % k + R()) / k - 0.5) * 3, 0, ((Math.floor(i / k) + R()) / k - 0.5) * 3, 0); }); };
+/** The floor under the chimes: rings of dots that take up whatever is ringing above them. */
+export const chimeSeeds = (n: number) => seeds(n, (put) => { for (let i = 0; i < n; i++) { const k = i % 64, r = 0.12 + (k / 63) * 2.05, a = (Math.floor(i / 64) + R()) * 2.39996; put(r * Math.cos(a), 0, r * Math.sin(a) * 0.62 - 0.05, 0); } });
 export const layoutSeeds = (n: number) => seeds(n, (put, _n, room) => {
   const m = Math.floor(n * 0.95 / 6);
   for (let p = 0; p < 6; p++) for (let i = 0; i < m; i++) {

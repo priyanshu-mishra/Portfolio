@@ -51,3 +51,35 @@ export const RECORD_ROWS = ['gaussian', 'hist', 'garch', 'gjr', 'fhs', 'split', 
 
 // ── Naval telemetry: 28 made-up readings (the client's data is not public) ──
 export const READINGS = Array.from({ length: 28 }, (_, i) => 0.16 + (((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1) * 0.78);
+
+// ── Risk: one marble for each trading day, in the column of what that day returned ──
+/** Marble width, marbles from front to back, basis points per column, and the left end of the scale. */
+export const MARBLE = { d: 0.07, rows: 9, bin: 25, from: -800, floor: -1.02, rise: 0.0574 } as const;
+/** Where a return in basis points sits along the shelf. The middle of the scale is −125 bp. */
+export const marbleX = (bp: number) => ((bp + 125) / MARBLE.bin) * MARBLE.d;
+export const marbleBp = (x: number) => (x / MARBLE.d) * MARBLE.bin - 125;
+export function marbles(r: number[]) {
+  const n = r.length, mean = r.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / n), fill = new Map<number, number>();
+  const at = r.map((v, i): P3 => {
+    const col = Math.floor((v - MARBLE.from) / MARBLE.bin), k = fill.get(col) ?? 0, layer = Math.floor(k / MARBLE.rows), row = (k * 4) % MARBLE.rows; fill.set(col, k + 1);
+    return [marbleX(MARBLE.from + (col + 0.5) * MARBLE.bin) + 0.006 * Math.sin(i * 7.1), MARBLE.floor + MARBLE.d / 2 + layer * MARBLE.rise, (row - (MARBLE.rows - 1) / 2 + (layer % 2 ? 0.25 : -0.25)) * MARBLE.d];
+  });
+  /** How high the pile would be at this return if the days followed a bell curve with the same average and spread. */
+  const bell = (bp: number) => (((n * MARBLE.bin) / (sd * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * ((bp - mean) / sd) ** 2) / MARBLE.rows) * MARBLE.rise;
+  /** Days worse than a loss of bp, counted and as the bell curve expects them. */
+  const worse = (bp: number) => {
+    const z = (-bp - mean) / sd, t = 1 / (1 + 0.2316419 * Math.abs(z)), tail = 0.3989423 * Math.exp((-z * z) / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return { real: r.reduce((a, v) => a + (v < -bp ? 1 : 0), 0), expected: n * (z < 0 ? tail : 1 - tail) };
+  };
+  return { at, mean, sd, bell, worse };
+}
+
+// ── Sound: tubular chimes. A tube's pitch goes with one over the square of its length, so each is cut to its note ──
+export const CHIMES = Array.from({ length: 21 }, (_, i) => {
+  const hz = 146.83 * 2 ** (Math.floor(i / 5) + [0, 2, 4, 7, 9][i % 5] / 12), a = -1.28 + (2.56 * i) / 20;
+  return { x: 1.72 * Math.sin(a), z: 0.55 - 1.15 * Math.cos(a), hz, len: 2.2 * Math.sqrt(146.83 / hz) };
+});
+export const CHIME_TOP = 1.32, POOL = -1.28;
+
+// ── Photography: a lens taken apart. Along x: the city, the glass, the iris at 0, and the sensor ──
+export const LENS = { city: -1.85, sensor: 1.75, small: 0.3, up: 1.25 } as const;

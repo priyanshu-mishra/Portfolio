@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { live, on, setWorkCtrl, verb } from './bridge';
+import { TELLINGS } from '@/content/tellings';
 import { READINGS, stacks } from './form-data';
 
 const NAMES = ['Aegis: risk', 'Apex Arena', 'Naval telemetry', 'Data-centre finance', 'Kodu', 'Aegis: credit', 'Better with Less', 'Veritas'] as const;
-const TELLINGS = ['Left', 'Centre-left', 'Centre', 'Centre-right', 'Right'] as const;
 const VAR_METHODS: { id: 'aci' | 'dtaci' | 'gaussian' | 'garch' | 'hist'; label: string }[] = [
   { id: 'aci', label: 'ACI' },
   { id: 'dtaci', label: 'DtACI' },
@@ -107,7 +107,7 @@ export function WorkDeck({ proj }: { proj: number }) {
 
       {active === 2 && (
         <>
-          <p className="mono wd-note">These 28 readings are made up. The client’s data is not public. What stands above the threshold lights up.</p>
+          <p className="mono wd-note">The ship and its 28 readings are made up, because the client’s are not public. Each mast is one reading. What stands above the threshold turns red.</p>
           <label className="mono slider wd-slider">
             Threshold <b>{wc.navalThreshold.toFixed(2)}</b>
             <input type="range" min={0.20} max={0.90} step={0.02} value={wc.navalThreshold}
@@ -161,9 +161,9 @@ export function WorkDeck({ proj }: { proj: number }) {
 
       {active === 7 && (
         <>
-          <p className="mono wd-note">One story goes in, five tellings come out. Pick one to read it on its own.</p>
+          <p className="mono wd-note">One story goes in, five tellings come out. The story and the headlines are invented. Pick one to read it on its own, with the words that carry an opinion marked.</p>
           <div className="wd-bar">
-            {TELLINGS.map((name, k) => (
+            {TELLINGS.map(({ side: name }, k) => (
               <button key={name} type="button" className="thread" aria-pressed={wc.veritasPick === k} onClick={() => setWorkCtrl({ veritasPick: wc.veritasPick === k ? -1 : k })}>{name}</button>
             ))}
           </div>

@@ -23,22 +23,22 @@ export const INTRO_DIST = 3.2;
 
 /**
  * How each form sits in front of the camera: pitch, yaw, how far it sways, and whether it turns.
- * `k` shrinks the wide ones so they sit beside the copy. Used by the hero and the Side section; Work rooms have their own angles below.
+ * `k` shrinks the wide ones so they sit beside the copy; `phone` is the size and lift where the copy sits below. Used by the hero and the Side section; Work rooms have their own angles below.
  */
-const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number; k?: number; x?: number }> = {
+const POSE: Record<FormId, { rx: number; ry: number; sway: number; spin?: number; k?: number; x?: number; phone?: [k: number, up: number] }> = {
   network: { rx: 0.04, ry: -0.12, sway: 0.2, x: 0.3 }, portrait: { rx: 0, ry: -0.06, sway: 0.2, k: 0.78, x: 0.5 },   stacks: { rx: 0.4, ry: 0.5, sway: 0.1 }, rails: { rx: 0.4, ry: 0.6, sway: 0.1 }, roots: { rx: 0.05, ry: 0.2, sway: 0.2 }, earth: { rx: 0, ry: 0, sway: 0.34 },
   waves: { rx: 0.95, ry: 0, sway: 0, spin: 0.05, k: 0.82 }, iris: { rx: -0.08, ry: 0.5, sway: 0.22, k: 0.86 }, table: { rx: 0.62, ry: 0, sway: 0, spin: 0.08, k: 0.74 },
   pages: { rx: 0.72, ry: 0.35, sway: 0.12, k: 0.76 }, frame: { rx: 0.08, ry: -0.5, sway: 0.16, k: 0.78 }, line: { rx: 0, ry: 0, sway: 0 },
-  ai: { rx: 0.66, ry: -0.35, sway: 0.08, k: 0.74, x: 0.62 }, safety: { rx: 0, ry: 0, sway: 0.03, k: 0.92, x: 0.7 }, flare: { rx: 0, ry: 0, sway: 0.03, k: 0.9, x: 0.85 },
-  tides: { rx: 0.02, ry: -0.06, sway: 0.05, k: 0.82, x: 0.65 }, focus: { rx: 0.03, ry: -0.16, sway: 0.06, k: 0.9, x: 0.55 }, plate: { rx: 0.98, ry: 0.5, sway: 0.1, k: 0.86, x: 0.35 }, layout: { rx: 0.06, ry: -0.2, sway: 0.05, k: 0.82, x: 0.35 },
+  ai: { rx: 0.66, ry: -0.35, sway: 0.08, k: 0.74, x: 0.62 }, safety: { rx: 0, ry: 0, sway: 0.03, k: 0.92, x: 0.7 }, marbles: { rx: 0.24, ry: -0.36, sway: 0.08, k: 0.78, x: 0.33, phone: [0.7, 0.62] },
+  tides: { rx: 0.02, ry: -0.06, sway: 0.05, k: 0.82, x: 0.65 }, lens: { rx: 0.2, ry: 0.66, sway: 0.1, k: 0.88, x: 0.3, phone: [0.66, 0.42] }, chimes: { rx: 0.14, ry: -0.2, sway: 0.08, k: 0.76, x: 0.33, phone: [0.68, 0.32] }, layout: { rx: 0.06, ry: -0.2, sway: 0.05, k: 0.82, x: 0.35 },
   signal: { rx: 0.2, ry: 0, sway: 0.1 }, vessel: { rx: 0.2, ry: -0.6, sway: 0.1 }, arena: { rx: 0.6, ry: 0.2, sway: 0.1 }, reader: { rx: 0, ry: 0, sway: 0.1 }, veritas: { rx: 0, ry: 0, sway: 0.06 }, thread: { rx: 0.1, ry: 0, sway: 0.1 },
 };
 
 /** Work on the hub: each project's model has its own angle, height and size beside the copy. */
 const WORK_POSE = [
-  { rx: 0.12, ry: -0.9, y: -0.1, k: 0.8 }, { rx: 0.3, ry: -0.5, y: -0.1, k: 0.68 }, { rx: 0.12, ry: -0.75, y: 0, k: 0.8 },
+  { rx: 0.12, ry: -0.9, y: -0.1, k: 0.8 }, { rx: 0.3, ry: -0.5, y: -0.1, k: 0.68 }, { rx: 0.12, ry: -0.75, y: 0.05, k: 0.88 },
   { rx: 0.0, ry: 0.75, y: -0.28, k: 0.88 }, { rx: 0.0, ry: 0.9, y: -0.3, k: 0.74 }, { rx: -0.3, ry: 0.1, y: -0.3, k: 0.8 },
-  { rx: 0, ry: -0.5, y: -0.15, k: 0.72 }, { rx: 0, ry: -0.42, y: -0.15, k: 0.66 },
+  { rx: 0, ry: -0.5, y: -0.15, k: 0.72 }, { rx: 0, ry: -0.42, y: -0.1, k: 0.8 },
 ];
 /** Project rooms open on a full-screen scene; scrolling flies the camera from the first view to the second. */
 const ROOM_SHOT: { from: V3; at: V3; to: V3; at2: V3; fov: number }[] = [
@@ -49,7 +49,7 @@ const ROOM_SHOT: { from: V3; at: V3; to: V3; at2: V3; fov: number }[] = [
   { from: [-3.3, 1.25, 4.3], at: [-0.45, -0.25, 0], to: [-2.6, -0.1, 0.25], at2: [1.5, -0.05, 0], fov: 44 },
   { from: [1.1, 1.0, 4.7], at: [0, 0.05, 0], to: [1.3, -0.7, 2.3], at2: [0, -0.8, 0], fov: 40 },
   { from: [0.9, 0.7, 5.6], at: [0.2, 0, 0], to: [-0.5, 0.15, 2.0], at2: [0.3, 0, 0], fov: 40 },
-  { from: [0.9, 0.5, 6.6], at: [0.55, 0, 0], to: [2.2, 0.1, 3.0], at2: [1.1, 0, 0], fov: 42 },
+  { from: [0.8, 0.4, 5.9], at: [0.55, -0.1, 0], to: [2.2, 0.1, 3.0], at2: [1.1, 0, 0], fov: 42 },
 ];
 
 export interface FrameInput {
@@ -115,7 +115,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
   const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3(), home = new THREE.Vector3(), off = new THREE.Vector3(), rigWorld = new THREE.Vector3();
   const toCam = new THREE.Vector3();
   let fovNow = camera.fov;
-  let poseX = 0, poseY = 0, swing = 0, side = POSE[live.heroForm].x ?? 0, size = 1, workK = 1, spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, spinY = 0, spinX = 0, idle = 9, dragging = false, lastCity = live.city, frankfurtIdle = 0;
+  let raise = 0, poseX = 0, poseY = 0, swing = 0, side = POSE[live.heroForm].x ?? 0, size = 1, workK = 1, spin = 0, roll = 0, dragYaw = 0, dragPitch = 0, spinY = 0, spinX = 0, idle = 9, dragging = false, lastCity = live.city, frankfurtIdle = 0;
 
   function update({ dt, real, t, p: pIn, w, sv, reduced, room, scroll, read }: FrameInput) {
     const [w0, w1, w2, w3] = w;
@@ -129,7 +129,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     // each form has its own angle, eased when the form changes; turning ones wrap so they never wind up
     const P = POSE[w3 > w0 ? live.sideForm : live.heroForm], ke = reduced ? 1 : 1 - Math.exp(-2.6 * real);
     if (P.spin && !reduced) spin = wrap(spin + dt * P.spin); else spin -= spin * ke;
-    poseX += (P.rx - poseX) * ke; poseY += (P.ry - poseY) * ke; swing += (P.sway - swing) * ke; size += ((P.k ?? 1) - size) * ke; side += ((P.x ?? 0) - side) * ke;
+    poseX += (P.rx - poseX) * ke; poseY += (P.ry - poseY) * ke; swing += (P.sway - swing) * ke; size += (((wide ? undefined : P.phone?.[0]) ?? P.k ?? 1) - size) * ke; raise += ((P.phone?.[1] ?? 0) - raise) * ke; side += ((P.x ?? 0) - side) * ke;
     const wf = w0 + w3, turn = poseY + spin + (reduced ? 0 : Math.sin(t * 0.32) * swing);
     if (live.city !== lastCity) { lastCity = live.city; dragYaw = 0; dragPitch = 0; spinY = 0; spinX = 0; frankfurtIdle = 0; }
     // let go and the globe keeps turning, slows, rests a moment, then drifts back to its place
@@ -167,7 +167,7 @@ export function createCameraRig(camera: THREE.PerspectiveCamera, rig: THREE.Grou
     let ry = rg3 + turn * wf + w1 * (cityRy + frankfurtOrbit) + w1 * dragYaw
       + w2 * cine * (W ? W.ry + 0.35 + Math.sin(t * 0.22) * 0.12 : Math.sin(t * 0.12) * 0.09) + live.px * 0.16 * parallax;
     let rigX = wide ? rg0 + w1 * 0.32 : 0; // the globe keeps clear of the Path copy
-    let rigY = wide ? (W ? lerp(rg1, W.y, w2) : rg1) : p > 3.5 ? -0.9 : 1.15;
+    let rigY = wide ? (W ? lerp(rg1, W.y, w2) : rg1) : p > 3.5 ? -0.9 : 1.15 + raise * w0;
     if (wide && W) rigX += w2 * 1.4;
     rigY -= w[4] * (wide ? 1.0 : 1.15) * (1 - room); // Contact: the line lies under the words
     if (wide) rigX += w3 * 0.62 + side * w0; // the playground's objects stay whole

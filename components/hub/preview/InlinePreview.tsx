@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { address, attachVideo, recordedOn, type Preview } from './media';
+import { attachVideo, caption, recordedOn, type Preview } from './media';
 import './preview.css';
 
 /** Touch screens and narrow windows: the poster sits under the project's text and plays on a tap. */
@@ -16,7 +16,7 @@ export function InlinePreview({ item }: { item: Preview }) {
           : <img src={`${file}.webp`} alt="" width={960} height={600} loading="lazy" />}
         <span>{playing ? 'Stop' : 'Play'}</span>
       </button>
-      <figcaption><span>{address(item.live)}</span><span>recorded {recordedOn(item.slug)}</span></figcaption>
+      <figcaption><span>{caption(item)}</span><span>recorded {recordedOn(item.slug)}</span></figcaption>
     </figure>
   );
 }

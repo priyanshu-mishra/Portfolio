@@ -1,12 +1,13 @@
 /**
  * The solid half of each project: lit models that stand inside the particle shapes and are built from the
  * same data (form-data.ts). WorkDeck's controls and the project rooms drive them through live.workCtrl.
- * 3 capital stacks, 4 ledgers, 5 evidence tree. The other scenes are all dots (motion.ts).
+ * 2 a ship, 3 capital stacks, 4 ledgers, 5 evidence tree, 7 five pages (2 and 7 are in work-solids.ts). The other scenes are all dots (motion.ts).
  */
 import * as THREE from 'three';
 import { live, setWorkCtrl, verb } from './bridge';
 import { creditGraph } from './forms';
 import { creditTree, stacks } from './form-data';
+import type { HeroState } from './living-drive';
 
 
 // ── one material for every solid: a warm key light, a cool sky and drawn edges ──
@@ -53,7 +54,7 @@ export function solids(list: Box[], edge = 0.35, geo: THREE.BufferGeometry = new
   return { mesh, U, list, set, touch() { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }, dispose() { geo.dispose(); (mesh.material as THREE.Material).dispose(); mesh.dispose(); } };
 }
 
-interface Model { root: THREE.Group; update(vis: number, dt: number, t: number, still: boolean): void; dispose(): void }
+export interface Model { root: THREE.Group; update(vis: number, dt: number, t: number, still: boolean, h: HeroState): void; dispose(): void }
 const C = (s: string) => new THREE.Color(s);
 
 // ── 3: thirteen illustrative capital stacks; below cover, the equity slips and falls ──
@@ -118,18 +119,18 @@ function rootsModel(G: Graph): Model {
 
 export function createWorkModels(parent: THREE.Object3D) {
   const root = new THREE.Group(); parent.add(root);
-  const make: ((() => Promise<Model>) | null)[] = [null, null, null, async () => stacksModel(), async () => railsModel(), async () => rootsModel(await creditGraph() as Graph), null, null];
+  const make: ((() => Promise<Model>) | null)[] = [null, null, async () => (await import('./work-solids')).shipModel(), async () => stacksModel(), async () => railsModel(), async () => rootsModel(await creditGraph() as Graph), null, async () => (await import('./work-solids')).pagesModel()];
   const models: (Model | null)[] = make.map(() => null), asked = new Set<number>(), vis = make.map(() => 0); let dead = false;
   const want = (i: number) => { const f = make[i]; if (!f || asked.has(i)) return; asked.add(i); f().then((m) => { if (dead) { m.dispose(); return; } m.root.visible = false; root.add(m.root); models[i] = m; }).catch(() => { asked.delete(i); }); };
   return {
-    update(w2: number, dt: number, t: number, still: boolean) {
+    update(w2: number, dt: number, t: number, still: boolean, h: HeroState) {
       if (w2 > 0.05 && live.proj >= 0) want(live.proj);
       models.forEach((m, i) => {
         const to = live.proj === i ? w2 : 0;
         // the dots move first; the solid follows them in, and leaves before they go
         vis[i] = still ? to : vis[i] + (to - vis[i]) * (1 - Math.exp(-(to > vis[i] ? 1.9 : 7) * dt));
         if (!m) return;
-        m.root.visible = vis[i] > 0.01; if (m.root.visible || vis[i] > 0) m.update(vis[i], dt, t, still);
+        m.root.visible = vis[i] > 0.01; if (m.root.visible || vis[i] > 0) m.update(vis[i], dt, t, still, h);
       });
     },
     dispose() { dead = true; models.forEach((m) => m?.dispose()); parent.remove(root); },

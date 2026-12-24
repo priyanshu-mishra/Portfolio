@@ -325,7 +325,7 @@ dialog.pal::backdrop { background: color-mix(in srgb, var(--bg) 72%, transparent
   #about h1.d .hero-name { white-space: normal; }
   #about::after { inset: 24vh 0 0 0; width: auto; background: linear-gradient(to bottom, transparent, var(--bg) 14vh); opacity: .92; }
   .hero { gap: 16px; } .glimpse { min-height: 4.6em; margin-bottom: 10px; }
-  .glimpse-row { margin: 0 -20px; } .glimpses, .hero { min-width: 0; } .glimpse-row ul { min-width: 0; display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; padding: 0 20px; } .glimpse-row li { flex: none; } .glimpse-row button { padding: 12px 0; white-space: nowrap; } .glimpse-auto { display: none; }
+  .glimpse-row { margin: 0 -20px; } .glimpses, .hero { min-width: 0; } .glimpse-row ul { min-width: 0; display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; padding: 0 20px; } .glimpse-row li { flex: none; } .glimpse-row button { padding: 12px 0; white-space: nowrap; } .glimpse-auto { flex: none; margin-right: 20px; }
   header.bar { flex-wrap: wrap; }
   .whowrap { order: 2; flex-basis: 100%; align-items: center; } .back { font-size: 13px; }
 }
@@ -477,7 +477,7 @@ dialog.trailer-dialog video { display: block; width: 100%; height: auto; aspect-
   #path::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: min(54vw, 900px); pointer-events: none; background: linear-gradient(to right, var(--bg) 62%, transparent); opacity: .9; -webkit-mask-image: linear-gradient(to bottom, transparent 6vh, #000 46vh calc(100% - 40vh), transparent); mask-image: linear-gradient(to bottom, transparent 6vh, #000 46vh calc(100% - 40vh), transparent); }
 }
 @media (max-width: 860px) {
-  #path .stop { padding: 20px; margin-inline: -20px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 86%, transparent) 90px); }
+  #path .stop { padding: 20px; margin-inline: -20px; border-image: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 86%, transparent) 90px calc(100% - 90px), transparent) fill 0 / 0 / 0 100vw; }
 }
 .credit { margin: 40px 0 0; font-size: 14px; color: var(--dim); } .credit a { color: inherit; }
 
@@ -511,3 +511,17 @@ dialog.trailer-dialog video { display: block; width: 100%; height: auto; aspect-
 }
 
 .back { display: inline-block; padding-block: 4px; margin-block: -2px; }
+
+/* phones: an inner page still says whose it is, and still has search and sound. Links are tall enough for a thumb. */
+@media (max-width: 860px) {
+  body:has(> main.room) header.bar .rail { flex-basis: 100%; justify-content: center; }
+  body:has(> main.room) header.bar .whowrap { flex: none; order: 2; flex-direction: row; gap: 16px; margin-right: auto; }
+  body:has(> main.room) header.bar .who { display: block; padding: 0; } body:has(> main.room) header.bar .clockwrap { display: flex; order: 3; padding: 0; }
+  header.bar .clockwrap > :not(:first-child), header.bar .at, header.bar .kbd kbd { display: none; } header.bar .clockwrap .kbd { margin: 0 0 0 16px; }
+  header.bar :is(.who, .back, .clockwrap button) { min-height: 40px; line-height: 40px; }
+  :is(#about, #contact) .cta :is(a, button), .links a, .now-src a, .trythis a { display: inline-flex; align-items: center; min-height: 44px; } main.room :is(.thread, .tab) { min-height: 44px; }
+}
+@media (max-height: 500px) { #contact { padding-top: 96px; } }
+/* no JavaScript: every project is open, and nothing waits for a scroll that never comes */
+@media (scripting: none) { .work-track { height: auto; } #work .work-pane { position: static; height: auto; } .row .more { grid-template-rows: 1fr; visibility: visible; opacity: 1; } }
+.stop:focus { outline: none; } /* focused by a link so reading starts there; it is not a control */

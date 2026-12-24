@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#FFFFFF' };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
-  const projects = projectsInOrder().map((p) => ({ title: p.title, slug: p.slug, index: p.terrainIndex }));
+  const projects = projectsInOrder().map((p) => ({ title: p.title, slug: p.slug, index: p.terrainIndex, about: `${p.summary} ${p.label} ${p.ribbon} ${p.caveat}` }));
   const notes = publishedNotes().map((n) => ({ title: n.title, slug: n.slug, date: n.date }));
   return (
     <html lang="en" className={`${serif.variable} ${archivo.variable} ${geist.variable} ${geistMono.variable}`}>

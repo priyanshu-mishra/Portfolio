@@ -85,6 +85,13 @@ export function mountSoundscape() {
     tone(base, 0.38, 0.03, 'sine');
   });
 
+  // a tube rings at its own note and at the uneven overtones a struck bar has
+  const offChime = on('chime', ({ hz, force }) => {
+    if (!soundEnabled() || live.reduced) return;
+    const long = 2.6 * Math.sqrt(293.66 / hz);
+    tone(hz, long, 0.05 * force); tone(hz * 2.756, long * 0.45, 0.022 * force); tone(hz * 5.404, long * 0.18, 0.012 * force);
+  });
+
   const onSoundChange = () => {
     if (soundEnabled()) ensureCtx();
   };
@@ -94,6 +101,7 @@ export function mountSoundscape() {
     offVerb();
     offMelt();
     offCity();
+    offChime();
     window.removeEventListener(SOUND_CHANGE, onSoundChange);
     void ctx?.close();
     ctx = null;

@@ -1,7 +1,7 @@
 // node components/stage/living-sim.check.mts
 import assert from 'node:assert';
 // @ts-expect-error node needs the .ts extension
-import { AGENTS, PATHS, RING, SIM_H, SIM_W, createBoard, createFlock, createMarket, descend, loss } from './living-sim.ts';
+import { AGENTS, PATHS, RING, SIM_H, SIM_W, createBoard, createChimes, createFlock, createMarket, descend, loss } from './living-sim.ts';
 
 const out = new Float32Array(SIM_W * SIM_H * 4), flat = { x: 0, z: 0, depth: 0 };
 const ends = (press: typeof flat, cx: number, cz: number) => { descend(out, press); let n = 0; for (let i = 0; i < PATHS; i++) { const o = (i * SIM_W + SIM_W - 1) * 4; if (Math.hypot(out[o] - cx, out[o + 1] - cz) < 0.45) n++; } return n; };
@@ -27,4 +27,8 @@ B.step(1 / 60, hand); const held = B.held, x0 = B.at[held][0];
 for (let i = 0; i < 40; i++) { hand.x += 0.03; B.step(1 / 60, hand); }
 console.log('block', held, 'carried', (B.at[held][0] - x0).toFixed(2)); assert(held >= 0 && B.at[held][0] - x0 > 0.8);
 for (let i = 0; i < 60; i++) B.step(1 / 60, hand); assert(B.held === -1, 'resting drops it');
+const tubes = [-1, 0, 1].map((x) => ({ x, z: 0, len: 1 })), K = createChimes(tubes, 1), rung = new Set<number>();
+for (let i = 0; i <= 60; i++) K.step(1 / 60, { x: -0.5 + i / 60, y: 0.5 }).forEach((s) => rung.add(s.i));
+assert.deepEqual([...rung], [1], 'only the chime that was passed rings'); assert(Math.abs(K.ax[1]) > 0.01);
+for (let i = 0; i < 60; i++) assert(K.step(1 / 60, { x: 1 - i / 30, y: 3 }).length === 0, 'above the rail nothing is struck');
 console.log('ok');

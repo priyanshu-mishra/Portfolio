@@ -1,8 +1,8 @@
 /** The classic engine has no simulation: a still of each living hero form, made from its seeds, once. */
-import { FLARE_K, FLARE_R0 } from './living';
+import { LENS, POOL } from './form-data';
 import { SIM_H, SIM_W, TAPE_ROW, createFlock, createMarket, descend, loss } from './living-sim';
 
-export const STILLS = new Set(['ai', 'safety', 'flare', 'tides', 'focus']);
+export const STILLS = new Set(['ai', 'safety', 'marbles', 'tides', 'lens', 'chimes']);
 const TAU = Math.PI * 2, flat = { x: 0, z: 0, depth: 0 };
 
 export function still(id: string, seeds: Float32Array) {
@@ -13,10 +13,13 @@ export function still(id: string, seeds: Float32Array) {
   for (let o = 0; o < seeds.length; o += 4) {
     const x = seeds[o], y = seeds[o + 1], z = seeds[o + 2], w = seeds[o + 3];
     const put = (a: number, b: number, c: number, t: number) => { out[o] = a; out[o + 1] = b; out[o + 2] = c; out[o + 3] = t; };
-    if (id === 'focus') put(x, y, (0.5 - z) * 1.3, w);
-    else if (id === 'flare') {
-      const a = x * TAU, r = w >= 0 ? FLARE_R0 + w * FLARE_K * y : w < -1.5 ? FLARE_R0 * Math.sqrt(y) : FLARE_R0 + 280 * FLARE_K;
-      put(r * Math.sin(a), r * Math.cos(a), 0, w > 280 ? 1 : w < -1.5 ? -0.5 : 0);
+    if (id === 'marbles') put(x, y, z, w === 1 ? -1 : w === 2 ? -0.35 : 0) /* the glass gate is solid enough without its dots */;
+    else if (id === 'chimes') put(x, POOL, z, -0.42);
+    else if (id === 'lens') {
+      const k = LENS.small;
+      if (w < 0.5) put(LENS.city, y * k * 1.15, x * k, z);
+      else if (w < 1.5) put(LENS.sensor, -y * k * 1.15 * LENS.up, -x * k * LENS.up, z);
+      else { const a = ((z + 0.5) / 12) * TAU, sy = 0.09 * Math.sin(x * 2.4), sz = (x - 3) * 0.15, A = [0.2 * Math.cos(a), 0.2 * Math.sin(a)], u = y < 0.52 ? y / 0.52 : (y - 0.52) / 0.48; if (y < 0.52) put(LENS.city * (1 - u), sy + (A[0] - sy) * u, sz + (A[1] - sz) * u, 0.7); else put(LENS.sensor * u, A[0] + (-sy * LENS.up - A[0]) * u, A[1] + (-sz * LENS.up - A[1]) * u, 0.7); }
     } else if (id === 'ai') {
       let px = x, pz = z, t = -0.3;
       if (w < 0.5) {

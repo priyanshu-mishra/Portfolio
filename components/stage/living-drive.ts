@@ -4,20 +4,23 @@
  */
 import * as THREE from 'three';
 import type { Body } from './body';
-import { live, verb } from './bridge';
-import { READINGS, RECORD_ROWS } from './form-data';
+import { emit, live, verb } from './bridge';
+import { CHIMES, CHIME_TOP, READINGS, RECORD_ROWS, marbleBp, marbleX, marbles } from './form-data';
 import { apexRecord, varRecord, type FormId, type VarRecord } from './forms';
-import { FLARE_K, FLARE_R0, bookTexture, daysPast, seriesTexture } from './living';
-import { SIM_H, SIM_W, createBoard, createFlock, createMarket, descend, idleLight, loss } from './living-sim';
+import { bookTexture, seriesTexture } from './living';
+import { SIM_H, SIM_W, createBoard, createChimes, createFlock, createMarket, descend, idleLight, loss } from './living-sim';
 
 /** How tightly dots follow each form; heavy crowds lag, limbs do not. */
-const STIFF: Partial<Record<FormId, number>> = { ai: 19, safety: 24, flare: 14, tides: 14, focus: 12, plate: 11, layout: 15, signal: 20, vessel: 12, arena: 15, reader: 17, thread: 9, veritas: 16 };
-/** Where each project (by terrainIndex) falls on the thread, oldest first. */
-const ON_THREAD = [4, 5, 1, 3, 2, 7, 6, 0];
+const STIFF: Partial<Record<FormId, number>> = { ai: 19, safety: 24, marbles: 16, tides: 14, lens: 13, chimes: 15, layout: 15, signal: 20, vessel: 12, arena: 15, reader: 17, thread: 9, veritas: 16 };
+/** Where each project (by terrainIndex) falls on the thread, newest first. */
+const ON_THREAD = [3, 2, 6, 4, 5, 0, 1, 7];
 /** Seconds for the arena to play its 300 ticks, and to rest at the end. */
 const PLAY = 17, REST = 3;
 
 const tex = (t: { w: number; h: number; d: Float32Array }, format: THREE.PixelFormat) => { const x = new THREE.DataTexture(t.d as Float32Array<ArrayBuffer>, t.w, t.h, format, THREE.FloatType); x.minFilter = x.magFilter = THREE.NearestFilter; x.needsUpdate = true; return x; };
+
+/** What the solid objects (hero-models.ts, work-solids.ts) need to know: the loss limit in basis points and along the shelf, the focus and opening of the lens, the chimes. */
+export interface HeroState { limit: number; limitX: number; focal: number; aper: number; chimes: ReturnType<typeof createChimes>; /** Which Veritas page is being read, or -1. */ pick: number }
 
 export function createLivingDrive(body: Body) {
   const U = body.sim, made: THREE.Texture[] = [], asked = new Set<string>();
@@ -30,12 +33,14 @@ export function createLivingDrive(body: Body) {
   const atlas = new Float32Array(SIM_W * SIM_H * 4), simTex = tex({ w: SIM_W, h: SIM_H, d: atlas }, THREE.RGBAFormat);
   if (U) U.uSim.value = simTex;
   const flock = createFlock(), market = createMarket(), board = createBoard(), press = { x: 0, z: 0, depth: 0 }, flat = { x: 0, z: 0, depth: 0 }, a0 = new THREE.Vector3(), a1 = new THREE.Vector3();
-  let settled = '';
+  const hero: HeroState = { limit: -225, limitX: marbleX(-225), focal: 0.5, aper: 0.2, chimes: createChimes(CHIMES, CHIME_TOP), pick: -1 };
+  let settled = '', D: ReturnType<typeof marbles> | null = null;
 
   return {
+    hero, days: () => V?.r ?? null,
     update(form: FormId, dt: number, t: number, reduced: boolean, camera: THREE.PerspectiveCamera, rig: THREE.Object3D) {
+      if (form === 'marbles' || form === 'vessel') once('var', () => { varRecord().then((v) => { V = v; D = marbles(v.r); if (U) put('uSeries', tex(seriesTexture(v), THREE.RedFormat)); }, () => asked.delete('var')); });
       if (!U) return;
-      if (form === 'flare' || form === 'vessel') once('var', () => { varRecord().then((v) => { V = v; put('uSeries', tex(seriesTexture(v), THREE.RedFormat)); }, () => asked.delete('var')); });
       if (form === 'arena') once('apex', () => { apexRecord().then((a) => put('uBook', tex(bookTexture(a), THREE.RGBAFormat)), () => asked.delete('apex')); });
       U.uStiff.value += ((STIFF[form] ?? 12) - U.uStiff.value) * Math.min(1, dt * 3);
 
@@ -59,7 +64,7 @@ export function createLivingDrive(body: Body) {
       // AI safety: the light is the pointer; left alone it drifts, sometimes out of the ring
       const [lx, ly] = presence > 0.5 ? [H.x, H.y] : idleLight(t);
       const held = near ? { x: H.x, y: H.y } : null;
-      if (form === 'ai' || form === 'safety' || form === 'tides' || form === 'layout') {
+      if (form === 'ai' || form === 'safety' || form === 'tides' || form === 'layout' || form === 'chimes') {
         if (reduced) {
           // one settled still: the light just outside, the flock on its way to it; a price with a past
           if (settled !== form) {
@@ -68,6 +73,7 @@ export function createLivingDrive(body: Body) {
             if (form === 'safety') { for (let i = 0; i < 200; i++) flock.step(1 / 60, 0.2, 0); for (let i = 0; i < 75; i++) flock.step(1 / 60, 1.3, 0.45); flock.write(atlas); }
             if (form === 'tides') market.write(atlas);
             if (form === 'layout') board.write(atlas);
+            if (form === 'chimes') hero.chimes.write(atlas);
             simTex.needsUpdate = true;
           }
         } else {
@@ -76,21 +82,23 @@ export function createLivingDrive(body: Body) {
           if (form === 'safety') { flock.step(dt, lx, ly); flock.write(atlas); }
           if (form === 'tides') { market.step(dt, held); market.write(atlas); }
           if (form === 'layout') { board.step(dt, held); board.write(atlas); }
+          if (form === 'chimes') { hero.chimes.step(dt, near ? { x: hand.x, y: hand.y } : null).forEach((c) => emit('chime', { hz: CHIMES[c.i].hz, force: c.force })); hero.chimes.write(atlas); }
           simTex.needsUpdate = true;
         }
       }
-      // Risk: the pointer's distance from the middle sets the limit; left alone it walks between −1.5% and −3%
-      const idle = reduced ? 280 : 225 + 75 * Math.sin(t * 0.32), bp = Math.max(40, Math.min(750, idle * (1 - presence) + ((Math.hypot(H.x, H.y) - FLARE_R0) / FLARE_K) * presence));
-      U.uLimit.value = -bp;
+      // Risk: the pointer slides the limit along the shelf; left alone it walks between −1.5% and −3.5%
+      const idle = reduced ? -250 : -250 + 100 * Math.sin(t * 0.4), bp = Math.max(-780, Math.min(-40, idle * (1 - presence) + marbleBp(H.x) * presence));
+      U.uLimit.value = hero.limit = bp; hero.limitX = marbleX(bp);
       let say = '';
-      if (form === 'flare' && V) { const k = Math.round(bp / 5) * 5; say = `Limit at −${(k / 100).toFixed(2)}%: ${daysPast(V, -k)} of ${V.r.length.toLocaleString('en-GB')} days burst through it.`; }
+      if (form === 'marbles' && D && V) { const k = Math.round(-bp / 5) * 5, { real, expected } = D.worse(k); say = `Worse than −${(k / 100).toFixed(2)}%: ${real} of ${V.r.length.toLocaleString('en-GB')} days. A bell curve expected ${expected < 1 ? 'fewer than 1' : Math.round(expected)}.`; }
       if (say !== note && (say === '' || performance.now() - noteAt > 250)) { noteAt = performance.now(); note = say; const el = document.getElementById('form-note'); if (el) el.textContent = say; }
       // Photography: across pulls focus, up and down sets the aperture
-      const focal = reduced ? 0.42 : (0.5 + 0.42 * Math.sin(t * 0.42)) * (1 - presence) + Math.max(0, Math.min(1, (H.x + 1.5) / 3)) * presence;
-      const aper = 0.17 * (1 - presence) + (0.04 + 0.24 * Math.max(0, Math.min(1, (H.y + 1) / 2))) * presence;
+      const focal = reduced ? 0.5 : (0.5 + 0.42 * Math.sin(t * 0.5)) * (1 - presence) + Math.max(0, Math.min(1, (H.x + 1.6) / 3.2)) * presence;
+      const aper = 0.24 * (1 - presence) + (0.05 + 0.33 * Math.max(0, Math.min(1, (H.y + 1) / 2))) * presence;
+      hero.focal = focal; hero.aper = aper;
       U.uFocal.value = focal; U.uAper.value = aper;
       // Veritas: the pointer picks a telling; the buttons under the scene do the same from a keyboard
-      U.uPick.value = form === 'veritas' && presence > 0.5 && H.x > 0.1 && H.x < 2.6 ? Math.max(0, Math.min(4, Math.round((H.x - 0.38) / 0.47))) : live.workCtrl.veritasPick;
+      U.uPick.value = hero.pick = form === 'veritas' && presence > 0.5 && H.x > 0.1 && H.x < 2.6 ? Math.max(0, Math.min(4, Math.round((H.x - 0.38) / 0.47))) : live.workCtrl.veritasPick;
 
       const w = live.workCtrl;
       U.uAlarm.value += (w.navalThreshold - U.uAlarm.value) * (reduced ? 1 : 1 - Math.exp(-9 * dt));

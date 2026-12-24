@@ -22,12 +22,13 @@ import { createLivingDrive } from './living-drive';
 import { createRibbon } from './ribbon';
 import { createWorkModels } from './work-models';
 import { createToys } from './toys';
+import { createHeroModels } from './hero-models';
 import { worldLook, type WorkPalette } from './worlds';
 import { MOTION_CHANGE, reducedMotion } from '@/lib/prefs';
 
 /** Work forms by project index (content terrainIndex). */
 const WORK_FORMS = ['vessel', 'arena', 'signal', 'stacks', 'rails', 'roots', 'reader', 'veritas'] as const;
-const ANSWERS = new Set(['ai', 'safety', 'flare', 'tides', 'focus', 'layout']);
+const ANSWERS = new Set(['ai', 'safety', 'marbles', 'tides', 'lens', 'chimes', 'layout']);
 /** How far the globe's solid parts have arrived: only once its dots have, and gone before they leave. */
 const solid = (p: number) => { const u = Math.min(1, Math.max(0, p < 1 ? (p - 0.8) / 0.2 : 1 - (p - 1) / 0.35)); return u * u * (3 - 2 * u); };
 
@@ -56,10 +57,10 @@ function buildScene(renderer: THREE.WebGLRenderer) {
   const forms = createFormLoader(body);
   const horizon = createHorizon(scene, uniforms), ribbon = createRibbon(scene, uniforms.uRes), drive = createLivingDrive(body), sky = createSky(scene, uniforms), net = createNetwork(rig, uniforms);
   const models = createWorkModels(rig);
-  const toys = createToys(rig);
+  const toys = createToys(rig), heroes = createHeroModels(rig, drive.days);
   const cam = createCameraRig(camera, rig);
-  const dispose = () => { forms.dispose(); horizon.dispose(); ribbon.dispose(); drive.dispose(); sky.dispose(); net.dispose(); body.dispose(); globe.dispose(); models.dispose(); toys.dispose(); };
-  return { scene, camera, rig, body, geo, material, uniforms, forms, horizon, ribbon, drive, sky, net, globe, models, toys, cam, dispose };
+  const dispose = () => { forms.dispose(); horizon.dispose(); ribbon.dispose(); drive.dispose(); sky.dispose(); net.dispose(); body.dispose(); globe.dispose(); models.dispose(); toys.dispose(); heroes.dispose(); };
+  return { scene, camera, rig, body, geo, material, uniforms, forms, horizon, ribbon, drive, sky, net, globe, models, toys, heroes, cam, dispose };
 }
 
 export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
@@ -345,7 +346,8 @@ export function startStage(canvas: HTMLCanvasElement, opts: StageOptions = {}) {
       pinFlag.hidden = true;
       pinFlag.style.opacity = '0';
     }
-    S.models.update(w[2] * (1 - nameVis), real, t, reduced);
+    S.models.update(w[2] * (1 - nameVis), real, t, reduced, S.drive.hero);
+    S.heroes.update(clamp01((w[0] - 0.4) / 0.5) * (1 - nameVis) * (1 - room), live.heroForm, real, t, reduced, S.drive.hero);
     S.toys.update(clamp01((w[3] - 0.5) / 0.35) * (1 - nameVis), real, t, reduced);
     // while the overlay waits for the name to be sampled, draw nothing: the SVG name is the picture
     S.body.step(renderer, { dt, real, t, reduced, introRunning: introRunning(live.intro.phase), additive: W.add });

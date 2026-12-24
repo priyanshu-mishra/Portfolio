@@ -1,8 +1,5 @@
 /** The words for each side quest's own repository. Read by export-rooms.mjs. */
 export const INFO = {
-  'sympathetic': { repo: 'sympathetic-strings', what: 'An instrument you play with your pointer. Pluck one string and the thinner strings underneath hum along if their pitches are related to it, the way they do on a sitar or a hardanger fiddle.',
-    play: ['Drag across the strings to strum, or pull one aside and let go.', 'Change the tuning and listen to which strings answer.', 'The address bar holds your setup, so copying the link shares it.'],
-    how: 'Each string vibrates in several partials at once: its pitch, twice that, three times that, and so on. When a plucked string has a partial close to one belonging to another string, that string picks up energy. The sound is modal synthesis: a bank of decaying sine waves in an AudioWorklet, with a pre-rendered fallback. No recordings.' },
   'loud-letters': { repo: 'loud-letters', what: 'A type tool. Write a few words, choose how they should move, then save the poster as an image, a vector file or a looping video.',
     play: ['Type anything. Drag up for more effect and sideways for speed.', 'Pick one of ten behaviours, change the colours, or let it surprise you.', 'Export as PNG, SVG or a five-second loop. The link restores everything.'],
     how: 'The tool draws each letter large on a canvas and walks its edge to get a real outline. Every behaviour turns those outlines into flat drawing instructions, so the screen, the PNG, the SVG and the video are all the same picture. Falling letters are rigid bodies made of circles that fit inside the outline.' },

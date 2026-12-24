@@ -1,0 +1,36 @@
+/* One sheet. The right column is the point of it: where to check each line. */
+.cv-page { --rule: 1px solid var(--line); padding: 15vh clamp(20px, 4vw, 56px) 12vh; }
+.cv, .cv-bar { max-width: 1040px; margin-inline: auto; }
+.cv-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 28px; margin-bottom: 7vh; }
+.cv-bar > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; font-size: 14px; color: var(--dim); }
+.cv-bar .thread { min-height: 44px; }
+.cv-save { min-height: 44px; padding: 0; border: 0; background: none; color: var(--fg); font: 500 16px/44px var(--sans); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.cv h1 { margin: 0; font: 400 clamp(46px, 7vw, 92px)/.95 var(--serif); letter-spacing: -.02em; }
+.cv-sum { max-width: 30em; margin: 18px 0 16px; font-size: clamp(19px, 1.7vw, 23px); line-height: 1.42; text-wrap: pretty; }
+.cv-reach { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; font-size: 15px; color: var(--dim); }
+.cv a { color: var(--fg); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.cv section { margin-top: 56px; }
+.cv h2 { margin: 0 0 4px; font: 400 28px/1.2 var(--serif); }
+.cv ol, .cv ul { margin: 0; padding: 0; list-style: none; }
+.cv-row { display: grid; grid-template-columns: 124px minmax(0, 1fr) 190px; gap: 0 28px; padding: 15px 0; border-top: var(--rule); }
+.cv-when { color: var(--dim); font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.cv h3 { margin: 0; font: 600 17px/1.45 var(--sans); } .cv h3 span { font-weight: 400; }
+.cv-row p { max-width: 40em; margin: 3px 0 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.cv-at { display: flex; flex-wrap: wrap; align-content: start; justify-content: flex-end; gap: 0 14px; font-size: 15px; line-height: 1.6; text-align: right; }
+.cv-row[data-quiet] h3 { color: var(--dim); font-weight: 400; } .cv-row[data-quiet] { padding: 9px 0; }
+.cv dl { margin: 0; } .cv dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; padding: 9px 0; border-top: var(--rule); font-size: 16px; }
+.cv dt { font-weight: 500; } .cv dd { margin: 0; color: var(--dim); }
+.cv ul li { padding: 9px 0; border-top: var(--rule); font-size: 16px; }
+@media (max-width: 720px) {
+  .cv-row { grid-template-columns: minmax(0, 1fr); } .cv-at { justify-content: flex-start; text-align: left; } .cv-at a, .cv-reach a { padding: 9px 0; }
+}
+@page { size: A4; margin: 10mm 13mm; }
+@media print {
+  body:has(.cv-page) { background: #fff !important; color: #000; } body:has(.cv-page) > *:not(main), .cv-bar { display: none !important; }
+  main.room.cv-page { --line: #bbb; --dim: #444; --fg: #000; padding: 0; margin: 0; min-height: 0; } .cv { max-width: none; }
+  .cv a { border: 0; text-decoration: underline; text-underline-offset: 2pt; text-decoration-thickness: .4pt; }
+  .cv h1 { font-size: 23pt; } .cv-sum { margin: 3pt 0; font-size: 10pt; max-width: none; } .cv-reach { font-size: 8pt; }
+  .cv section { margin-top: 5.5pt; } .cv h2 { font-size: 11.5pt; margin: 0; break-after: avoid; } .cv-row, .cv-row[data-quiet], .cv ul li, .cv dl div { padding: 1.9pt 0; break-inside: avoid; }
+  .cv-row { grid-template-columns: 56pt minmax(0, 1fr) 84pt; gap: 0 8pt; } .cv h3, .cv-row p, .cv ul li, .cv dl div { font-size: 7.9pt; line-height: 1.28; } .cv-row p { margin: 0; max-width: none; text-wrap: wrap; } .cv-when, .cv-at { font-size: 7.6pt; line-height: 1.34; } .cv-at { gap: 0 8pt; }
+  .cv dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16pt; } .cv dl div { grid-template-columns: 1.2fr 1fr; gap: 0 8pt; }
+}

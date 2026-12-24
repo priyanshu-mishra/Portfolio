@@ -4,13 +4,14 @@
  * then chases it, so every form has weight, and two living forms can still morph into each other.
  * Returned w is the tone; below zero it means fainter. Every smoothstep has literal edges, edge0 < edge1.
  */
+import { CHIMES, LENS, MARBLE, POOL } from '../../form-data';
 import { HILLS } from '../../living-sim';
 
 const F = (v: number) => v.toFixed(3);
 const HILL_GLSL = HILLS.map(([x, z, a, k]) => `{ vec2 d = p - vec2(${F(x)}, ${F(z)}); float e = ${F(a)} * exp(-${F(k)} * dot(d, d)); v += vec3(e, -2. * ${F(k)} * d * e); }`).join('\n  ');
 
 export const MOTION: Record<string, number> = {
-  ai: 1, safety: 2, flare: 3, tides: 4, focus: 5, plate: 6, layout: 7, signal: 8, vessel: 9, arena: 10, reader: 11, thread: 12, roots: 13, veritas: 14,
+  ai: 1, safety: 2, marbles: 3, tides: 4, lens: 5, chimes: 6, layout: 7, signal: 8, vessel: 9, arena: 10, reader: 11, thread: 12, roots: 13, veritas: 14,
 };
 
 export const CHUNK_MOTION = /* glsl */ `
@@ -68,19 +69,13 @@ vec4 safety(vec4 q, float r) {
   return vec4(p, (h1(q.x) - .5) * .25, length(a.xy) > 1.08 ? 1. : 0.);
 }
 
-/** Risk: one spoke for each trading day, in date order; its loss is a plume. Past the limit the whole day burns. */
-vec4 flare(vec4 q, float r) {
-  const float R0 = .36, K = .002;
-  float L = -uLimit, edge = R0 + L * K;
-  if (q.w < -1.5) { float a = q.x * 2. * PI, rr = R0 * (q.y < .5 ? 1. - .06 * q.y : sqrt(q.y)); return vec4(rr * sin(a), rr * cos(a), 0., q.y < .5 ? .25 : -.62); }
-  if (q.w < 0.) { float a = q.x * 2. * PI; return vec4((edge + q.z * .009) * sin(a), (edge + q.z * .009) * cos(a), .06, step(.35, fract(q.x * 90.)) > .5 ? .12 : -1.); }
-  float len = q.w * K, past = step(L, q.w);
-  float u = fract(q.y + uT * (.05 + .05 * h1(q.x * 91.)) * step(20., q.w));
-  float big = smoothstep(40., 500., q.w);
-  float a = q.x * 2. * PI + q.z * (.0016 + .03 * big) * (1. - .8 * u) + big * .04 * u * u * sin(u * 9. - uT * 2.6 + q.x * 300.);
-  float rr = R0 + len * u + .012 * r;
-  float tone = past > .5 ? (rr > edge ? 1. : .72) : (u > .93 && q.w > 25. ? .1 : 0.);
-  return vec4(rr * sin(a), rr * cos(a), q.z * .03, past > .5 || q.w > 25. ? tone : -.45);
+/** Risk: the hill a bell curve expects, over the marbles, and the limit as a gate that follows the pointer. */
+vec4 marbles_(vec4 q, float r) {
+  if (q.w < .5) return vec4(q.xyz, 0.);
+  if (q.w > 1.5) return vec4(q.xyz, -.35);
+  float x = (uLimit + 125.) / 25. * ${F(MARBLE.d)}, top = 1.05, y = ${F(MARBLE.floor)} + q.x * top, z = q.y * .5;
+  if (q.z < 1.) y = ${F(MARBLE.floor)} + top; else z = (q.z < 2.5 ? 1. : -1.) * .5;
+  return vec4(x, y, z, 1.);
 }
 
 /** The price at height y: the market now, a ripple, and the dent where the large order is pressing. */
@@ -104,33 +99,32 @@ vec4 tides(vec4 q, float r) {
   return vec4(x, y, (q.z - .5) * .3, q.w > .5 ? 1. : (d > 1.5 ? -(d - 1.5) : 0.));
 }
 
-/** Photography: Frankfurt as lights through a lens. What stands in the focal plane is fine dots; the rest opens into discs. */
-vec4 focus_(vec4 q, float r) {
-  float d = abs(q.z - uFocal), b = clamp((d - .12) * 3., 0., 1.), open = smoothstep(0., .35, b);
-  // out of focus, neighbouring points become one light: a disc with a bright rim, one colour each
-  vec2 cell = floor(q.xy / .21); float key = h1(cell.x * 17.3 + cell.y * 5.1 + floor(q.z * 3.) * 31.7);
-  vec2 c = (cell + .2 + .6 * vec2(h1(key * 71.), h1(key * 29.))) * .21;
-  float R = b * uAper * (.55 + .7 * h1(key * 13.)), a = h1(r * 91.) * 2. * PI, m = h1(r * 37.), rim = step(m, .8);
-  float rad = rim > .5 ? 1. - m * .025 : sqrt((m - .8) * 5.);
-  vec2 p = mix(q.xy, c + R * rad * vec2(cos(a), sin(a)), open);
-  float warm = open > .5 ? step(.62, h1(key * 47.)) : q.w;
-  float tone = warm > .5 ? 1. : -(rim > .5 ? .06 : .7) * open;
-  return vec4(p, (.5 - q.z) * 1.3, tone);
+/**
+ * Photography: light from a city, through a lens, onto a sensor. Every dot of the picture arrives by one path through the glass, so when the
+ * paths cross in front of or behind the sensor the picture spreads by exactly the width of the opening. It lands upside down, as it does in a camera.
+ */
+vec3 landing(vec2 s, vec2 A, float xf) { vec3 I = vec3(xf, -s * ${F(LENS.up)}); return vec3(${F(LENS.sensor)}, mix(A, I.yz, ${F(LENS.sensor)} / xf)); }
+vec4 lens_(vec4 q, float r) {
+  float xf = ${F(LENS.sensor)} + (uFocal - .5) * 1.5, k = ${F(LENS.small)};
+  if (q.w < .5) return vec4(${F(LENS.city)} + (r - .5) * .02, q.y * k * 1.15, q.x * k, q.z);
+  if (q.w < 1.5) {
+    float a = h1(r * 91.) * 2. * PI, m = sqrt(h1(r * 37.)) * uAper;
+    vec3 p = landing(vec2(q.y * k * 1.15, q.x * k), m * vec2(cos(a), sin(a)), xf);
+    return vec4(p, abs(p.y) > .5 || abs(p.z) > .74 ? -1. : q.z);
+  }
+  float a = (q.z + .5) / 12. * 2. * PI, id = q.x - 3.;
+  vec2 s = vec2(.09 * sin(q.x * 2.4), id * .15), A = uAper * (.35 + .6 * step(.5, fract(q.z * .5))) * vec2(cos(a), sin(a));
+  vec3 S = vec3(${F(LENS.city)}, s), G = vec3(0., A), P = landing(s, A, xf);
+  float u = fract(q.y + uT * .06), part = .52;
+  vec3 p = u < part ? mix(S, G, u / part) : mix(G, P, (u - part) / (1. - part));
+  return vec4(p, .55 + .45 * step(.5, fract(q.x * .5)));
 }
 
-float mode(vec2 p, vec2 nm) { p = (p / 1.5 + 1.) * .5 * PI; return cos(nm.x * p.x) * cos(nm.y * p.y) - cos(nm.y * p.x) * cos(nm.x * p.y); }
-vec2 note(float i) { i = mod(i, 7.); return i < 1. ? vec2(3., 5.) : i < 2. ? vec2(2., 7.) : i < 3. ? vec2(5., 8.) : i < 4. ? vec2(1., 6.) : i < 5. ? vec2(4., 9.) : i < 6. ? vec2(3., 8.) : vec2(6., 10.); }
-/** Sound: sand on a singing plate. It shakes off everything that moves and gathers where the plate is still (Chladni's figures). */
-vec4 plate(vec4 q, float r) {
-  if (q.w > .5) return vec4(q.x, -.13 + q.y, q.z, -.3);
-  float at = mix(uT / 4.6, 3.5 + uHandle.x * 2.2, step(.5, uHandle.w)), i = floor(at), k = smoothstep(.0, .3, fract(at));
-  vec2 a = note(i), b = note(i + 1.), p = q.xz;
-  #define F(P) mix(mode(P, a), mode(P, b), k)
-  float f0 = F(p);
-  for (int j = 0; j < 5; j++) { float f = F(p); vec2 g = vec2(F(p + vec2(.004, 0.)) - f, F(p + vec2(0., .004)) - f) / .004; p -= g * f / max(dot(g, g), .9); p = clamp(p, -1.5, 1.5); }
-  float shake = sin(k * PI), hop = abs(sin(uT * 9. + r * 40.)) * shake * min(1., abs(f0)) * .55;
-  p = mix(p, q.xz, .55 * shake * h1(r * 13.)) + (vec2(h1(r * 29.), h1(r * 31.)) - .5) * .035;
-  return vec4(p.x, hop - .1 + .02 * sin(uT * 14. + p.x * 6.) * shake, p.y, .05 + .9 * shake * step(.72, h1(r * 5.)));
+/** Sound: still water under the chimes. Each one that rings sends its own circles across it. */
+vec4 chimes_(vec4 q, float r) {
+  float y = 0.;
+  for (int i = 0; i < ${CHIMES.length}; i++) { vec4 c = sim(i, 104); if (c.z < .004) continue; float d = length(q.xz - c.xy), front = 1. - smoothstep(0., .25, d - c.w * 1.1); y += c.z * front * exp(-d * 1.5) * sin(d * 17. - c.w * 11.); }
+  return vec4(q.x, ${F(POOL)} + .2 * clamp(y, -1.2, 1.2) + .008 * sin(q.x * 5. + uT) * sin(q.z * 6. - uT * .8), q.z, abs(y) > .12 ? min(1., abs(y) * 2.2) : -.42 + abs(y) * 3.);
 }
 
 /** Interfaces: a screen of blocks (living-sim.ts). Hover one to pick it up and move it; the others get out of the way. */
@@ -218,12 +212,12 @@ vec4 strand(float r) {
   return vec4(uUnrig * vec3(x, uStrand.z + .13 * sin(x * .9 + uT * .25) + d, .25 * cos(x * .7 - uT * .2)), tone);
 }
 
-/** Veritas: one story goes into a prism and comes out as five columns, each leaning its own way. None is bigger or brighter. */
+/** Veritas: one story goes into a prism and comes out as five pages (work-solids.ts), each leaning its own way. None is bigger or brighter. */
 vec4 veritas(vec4 q, float r) {
   if (q.w < .5) {
     float u = fract(q.x + uT * .045), word = step(.22, h1(floor(q.x * 13.) + q.y * 7.));
-    float x = mix(-2.35, -.78, u), pinch = 1. - .75 * smoothstep(-1.25, -.78, x);
-    return vec4(x, (4. - q.y) * .165 * pinch + (q.z - .5) * .034, 0., word < .5 || u < .03 || u > .97 ? -1. : -.12);
+    float x = mix(-1.12, -.58, u), pinch = 1. - .75 * smoothstep(-1.05, -.58, x);
+    return vec4(x, (4. - q.y) * .085 * pinch + (q.z - .5) * .034, 0., word < .5 || u < .03 || u > .97 ? -1. : -.12);
   }
   if (q.w < 1.5) { // the prism
     vec2 a = vec2(-.72, -.32), b = vec2(-.02, -.32), c = vec2(-.37, .33);
@@ -235,24 +229,21 @@ vec4 veritas(vec4 q, float r) {
     vec2 p = mix(vec2(-.2, 0.), vec2(.14, (2. - q.y) * .34), u) + (q.z - .5) * .02;
     return vec4(p, 0., u > .95 || (uPick > -.5 && abs(uPick - q.y) > .5) ? -.75 : -.3);
   }
-  float k = q.w - 3., slope = (k - 2.) * .17, lx = (q.x - .5) * .32, line = q.y;
-  float yy = .78 - line * .13, len = .7 + .3 * h1(line * 5.3 + k * 11.);
-  float word = step(.2, h1(floor(q.x * 7.) + line * 13. + k * 31.)) * step(q.x, len);
-  float on = step(-.5, uPick), mine = on * step(abs(uPick - k), .5);
-  float soft = on * (1. - mine);
-  vec2 p = vec2(.38 + k * .47 + lx + slope * yy, yy + slope * lx + (q.z - .5) * (.03 + .05 * soft));
-  p.x += (h1(r * 3.) - .5) * .03 * soft;
-  return vec4(p, mine * .12, word < .5 ? -1. : mine > .5 ? 1. : soft > .5 ? -.68 : .2);
+  // light from the prism to each page, spreading until it fills the sheet
+  float k = q.w - 3., on = step(-.5, uPick), mine = on * step(abs(uPick - k), .5), u = fract(q.x + uT * .13);
+  vec2 page = vec2(.38 + k * .47 + (h1(r * 91.) - .5) * .44, (q.y / 12. - .5) * .62);
+  vec3 p = mix(vec3(-.16, 0., 0.), vec3(page, .06), u);
+  return vec4(p, u < .04 || u > .97 ? -1. : mine > .5 ? 1. : on > .5 ? -.8 : .25 - 1.25 * smoothstep(.35, .9, u));
 }
 
 vec4 move(float id, vec4 q, float r) {
   if (id < .5) return q;
   if (id < 1.5) return ai(q, r);
   if (id < 2.5) return safety(q, r);
-  if (id < 3.5) return flare(q, r);
+  if (id < 3.5) return marbles_(q, r);
   if (id < 4.5) return tides(q, r);
-  if (id < 5.5) return focus_(q, r);
-  if (id < 6.5) return plate(q, r);
+  if (id < 5.5) return lens_(q, r);
+  if (id < 6.5) return chimes_(q, r);
   if (id < 7.5) return layout_(q, r);
   if (id < 8.5) return signal_(q, r);
   if (id < 9.5) return vessel(q, r);

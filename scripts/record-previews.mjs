@@ -1,6 +1,7 @@
 /**
- * Records the hover previews of the public project sites.
- *   node scripts/record-previews.mjs [aegis|aegis-credit|apex-arena|better-with-less ...]
+ * Records the hover previews: the public project sites and, for projects without one, the scene on their page here.
+ *   node scripts/record-previews.mjs [slug ...]
+ * The scenes need this site running (QA_BASE, http://localhost:3000 by default).
  * Writes public/previews/<slug>.mp4 (960x600, muted H.264) and <slug>.webp, and stamps the date
  * in components/hub/preview/recorded.json. Needs ffmpeg and cwebp on the PATH.
  */
@@ -8,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { launch, sleep } from './qa/lib.mjs';
+import { BASE, launch, sleep } from './qa/lib.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'public/previews');
@@ -49,6 +50,15 @@ async function glide(page, x, y, ms) {
 const jump = (page, top) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top);
 const topOf = async (loc, offset) => (await loc.evaluate((el) => el.getBoundingClientRect().top + scrollY)) - offset;
 const centre = async (loc) => { const b = await loc.boundingBox(); if (!b) throw new Error('element not on screen'); return { ...b, cx: b.x + b.width / 2, cy: b.y + b.height / 2 }; };
+
+/** A scene from this site with the page around it hidden. `live` is the stage's own state (?qa), `tween` moves one of its numbers. */
+const scene = (slug, poster, run, crop = '1200:750:400:110') => ({
+  poster, page: `${BASE}/work/${slug}?qa`, viewport: { width: 1600, height: 1000 }, crop, crf: '34', plain: true,
+  async set(page) { await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)), main, header, nav, nextjs-portal { opacity: 0 !important; }' }); await sleep(4500); }, run,
+});
+const tween = (page, key, from, to, ms) => page.evaluate(([key, from, to, ms]) => new Promise((done) => {
+  const t0 = performance.now(), step = (now) => { const k = Math.min(1, (now - t0) / ms), e = k * k * (3 - 2 * k); window.__stage.live.workCtrl[key] = from + (to - from) * e; if (k < 1) requestAnimationFrame(step); else done(); }; requestAnimationFrame(step);
+}), [key, from, to, ms]);
 
 /** Each take: `set` happens off camera, `run` is the 6 to 9 seconds that are kept. `poster` is seconds into the take. */
 const TAKES = {
@@ -96,6 +106,13 @@ const TAKES = {
       await sleep(3000);
     },
   },
+  // The threshold drops until almost everything is an alarm, then rises until only the worst are.
+  'naval-telemetry': scene('naval-telemetry', 3, async (page) => { await sleep(700); await tween(page, 'navalThreshold', 0.52, 0.26, 1700); await sleep(900); await tween(page, 'navalThreshold', 0.26, 0.84, 2600); await sleep(1800); }),
+  // All five pages, then three of them one at a time.
+  veritas: scene('veritas', 2.6, async (page) => { await sleep(1300); for (const k of [0, 2, 4, -1]) { await page.evaluate((k) => { window.__stage.live.workCtrl.veritasPick = k; }, k); await sleep(k < 0 ? 900 : 1900); } }, '1040:650:540:70'),
+  kodu: scene('kodu', 2.2, async (page) => { for (let i = 0; i < 3; i++) { await sleep(900); await page.evaluate(() => { window.__stage.live.workCtrl.koduSeq++; }); await sleep(1500); } }),
+  // Interest rates go up by 2.5 points and the thinnest deals give way.
+  'data-centre-finance': scene('data-centre-finance', 4.4, async (page) => { await sleep(900); await tween(page, 'dcShockBp', 0, 250, 3200); await sleep(1500); await tween(page, 'dcShockBp', 250, 0, 1500); await sleep(600); }),
   // The market, then the button that crashes it.
   'apex-arena': {
     url: 'Apex-Arena/', poster: 5.2,
@@ -127,9 +144,9 @@ async function record(browser, slug) {
   const take = TAKES[slug];
   const viewport = take.viewport ?? { width: 1000, height: 625 };
   const ctx = await browser.newContext({ viewport });
-  await ctx.addInitScript(CURSOR);
+  if (!take.plain) await ctx.addInitScript(CURSOR);
   const page = await ctx.newPage();
-  await page.goto(SITE + take.url, { waitUntil: 'networkidle', timeout: 90000 });
+  await page.goto(take.page ?? SITE + take.url, { waitUntil: 'networkidle', timeout: 90000 });
   await page.evaluate(() => document.fonts.ready);
   await take.set(page);
 
@@ -155,8 +172,8 @@ async function record(browser, slug) {
   fs.writeFileSync(path.join(tmp, 'list.txt'), `${list}\nfile '${frames.at(-1).file}'`);
   const mp4 = path.join(OUT, `${slug}.mp4`), webp = path.join(OUT, `${slug}.webp`);
   const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
-  ff('-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-t', '9', '-vf', 'fps=25,scale=960:600:flags=lanczos,format=yuv420p',
-    '-an', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-movflags', '+faststart', mp4);
+  ff('-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-t', '9', '-vf', `${take.crop ? `crop=${take.crop},` : ''}fps=25,scale=960:600:flags=lanczos,format=yuv420p`,
+    '-an', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', take.crf ?? '27', '-movflags', '+faststart', mp4);
   ff('-ss', String(take.poster), '-i', mp4, '-frames:v', '1', path.join(tmp, 'poster.png'));
   execFileSync('cwebp', ['-quiet', '-q', '78', path.join(tmp, 'poster.png'), '-o', webp]);
   fs.rmSync(tmp, { recursive: true, force: true });
