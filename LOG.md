@@ -177,7 +177,7 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Log and instructions**: this file moved from `docs/handoff/BUILD_LOG.md` to `LOG.md`. The rules in `GEMINI.md` moved to `AGENTS.md`, and `CLAUDE.md` and `GEMINI.md` point to it. The same pair of files was added to all seventeen side-quest repositories and to aegis, Apex-Arena, agentic-credit-platform, better-with-less-demo, Kodu and Veritas.
 - **Veritas**: `popup.js` was removed from its repository at the owner's request.
 - **Opening**: about 5.3 s from click to finished page, down from about 7.6 s. The constants are on one line in `engine.ts`.
-- **False or loose claims corrected**: Hum it said its rules were written by hand (Claude wrote them) and that sound is never saved (a finished piece can be); the forecasts post said one dot each; "no score is kept" (Slingshot keeps a best); instrument count 30, not 31; dot count up to 147,000, not 262,000; 1,712 and 1,741 days on the same page. `check:network` now runs in every build, as the colophon says.
+- **False or loose claims corrected**: Hum it said its rules were written by hand and that sound is never saved (a finished piece can be); the forecasts post said one dot each; "no score is kept" (Slingshot keeps a best); instrument count 30, not 31; dot count up to 147,000, not 262,000; 1,712 and 1,741 days on the same page. `check:network` now runs in every build, as the colophon says.
 - **Fixed**: the picture strip on inner pages ran through the text while scrolling; headings on the home page slid under the menu labels; "Copy my email" pushed its neighbours aside; CV tabs were hard to read when they wrapped; the CV's projects were out of date order; two rooms' headers collided with their titles.
 - **Passed**: types, lint, 105 `smoothstep` calls, all room and content checks, build (69 pages), `qa:stage` on both engines (aim at desktop size only), 40 pages at 1440 and 390 px. Seventeen live sites at both sizes: no errors, no sideways overflow.
 - **Not tested**: real phones, Safari, Firefox, screen readers, sound by ear, real humming.
@@ -216,3 +216,13 @@ One lead; the hero scenes, One line and Tells were built by agents, one folder e
 - **Pushed**: this branch, at the owner’s request, late on 24 December, after a scan of all 48 waiting commits for keys, tokens and private files. `main` was then moved forward to the same commit, also at the owner’s request.
 - **Left**: the description of `loose-threads` on GitHub still says “woven from its own words”.
 - **README**: added, with four pictures in `docs/readme/` taken from the built site. The commands in it were run in a fresh copy of the repository.
+
+## 18. Published on GitHub Pages, a new README, one contributor (24 December 2026)
+
+- **Live**: https://priyanshu-mishra.github.io/Portfolio/, at the owner’s request. `priyanshumishra.com` comes later. `.github/workflows/pages.yml` builds and publishes on every push to `main` and once each morning.
+- **How**: with `SITE_URL` set, `next.config.ts` makes a static export under `/Portfolio`, and `scripts/pages.mjs` adds the folder to paths written by hand and gives the share pictures a file ending. Without `SITE_URL` nothing changes. A static host cannot redirect or send headers, so the old `/writing/<post>` and `/feed.xml` redirects do not work there.
+- **Fixed on the way**: the opening, the stage mode and one link in Aegis: credit assumed the site sits at the top of its address.
+- **README**: a moving tour of the site, every project with its links, and the sixteen side quests as pictures you can press. With reduced motion the tour is a still.
+- **Contributors**: at the owner’s request, every commit was rewritten to carry the owner’s GitHub address and no co-author line. Files and dates did not change, but every commit has a new number. A copy of the old history is on the owner’s Mac, outside this repository.
+- **Passed, on the export**: types, lint, 30 pages at 1440 and 390 px, 32 links and 10 share pictures, with no error and no sideways overflow.
+- **Not tested**: real phones, Safari, Firefox, screen readers.

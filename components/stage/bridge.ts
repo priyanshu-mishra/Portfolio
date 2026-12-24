@@ -221,7 +221,7 @@ export function on<K extends keyof Events>(event: K, fn: Handler<Events[K]>) {
 
 /** Hub on `/`, a quiet horizon strip on every inner route. */
 export function setMode(pathname: string) {
-  live.mode = pathname === '/' || pathname === '/side' ? 'hub' : 'room'; // /side is the hub's fourth stop, held still
+  live.mode = /^\/(side\/?)?$/.test(pathname) ? 'hub' : 'room'; // /side is the hub's fourth stop, held still
   return live.mode;
 }
 

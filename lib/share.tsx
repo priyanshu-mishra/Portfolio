@@ -7,6 +7,8 @@ import { site } from '@/content/site';
 const serif = await readFile(join(process.cwd(), 'assets/fonts/InstrumentSerif-Regular.ttf'));
 const mono = await readFile(join(process.cwd(), 'assets/fonts/GeistMono-Regular.ttf'));
 
+const address = site.url.replace('https://', '');
+
 export const size = { width: 1200, height: 630 };
 
 const INK = '#0E0E0E';
@@ -40,7 +42,7 @@ export function shareImage(page?: { title: string; line: string }) {
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', background: PAPER, color: INK, padding: '72px 80px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1 }}>
-          <div style={{ display: 'flex', fontFamily: 'Geist Mono', fontSize: 20, letterSpacing: 0.5, opacity: 0.6 }}>{page ? `${site.name} · priyanshumishra.com` : 'priyanshumishra.com'}</div>
+          <div style={{ display: 'flex', fontFamily: 'Geist Mono', fontSize: 20, letterSpacing: 0.5, opacity: 0.6 }}>{page ? `${site.name} · ${address}` : address}</div>
           {page ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', fontFamily: 'Instrument Serif', fontSize: page.title.length > 34 ? 66 : 92, lineHeight: 1, letterSpacing: -1.5 }}>{page.title}</div>

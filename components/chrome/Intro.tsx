@@ -12,7 +12,7 @@ const SEEN = 'intro:seen';
  * first visit of the session, and never under reduced motion (OS setting or the palette's override).
  * Without JavaScript the overlay stays display: none and the page is simply there.
  */
-const BOOT = `(function(){try{var s=document.currentScript,el=s&&s.previousElementSibling;if(!el||location.pathname!=='/'||location.hash)return;var ss=window.sessionStorage;if(ss.getItem('${SEEN}'))return;var m=ss.getItem('motion');if(m==='reduce')return;if(m!=='full'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;el.setAttribute('data-play','');ss.setItem('${SEEN}','1');
+const BOOT = `(function(){try{var s=document.currentScript,el=s&&s.previousElementSibling;if(!el||location.pathname!=='${process.env.NEXT_PUBLIC_BASE}/'||location.hash)return;var ss=window.sessionStorage;if(ss.getItem('${SEEN}'))return;var m=ss.getItem('motion');if(m==='reduce')return;if(m!=='full'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;el.setAttribute('data-play','');ss.setItem('${SEEN}','1');
 var c=el.querySelector('canvas'),x=c.getContext('2d'),d=Math.min(devicePixelRatio||1,2),W=c.width=innerWidth*d,H=c.height=innerHeight*d,S=[],t0=performance.now(),i;
 for(i=0;i<900;i++)S.push([(Math.random()*2-1)*15*Math.max(W/H,1),(Math.random()*2-1)*15,Math.random()*46,Math.random()]);
 (function f(n){if(el.hasAttribute('data-done')||el.dataset.phase&&n-(f.p=f.p||n)>500){c.width=0;return}

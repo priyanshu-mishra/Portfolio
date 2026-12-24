@@ -5,6 +5,8 @@ import { site } from '@/content/site';
 import { currentNow } from '@/content/now';
 import { ROOMS } from '@/content/rooms';
 
+export const dynamic = 'force-static';
+
 /** Every public page. The blog posts are in the blog's own sitemap. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const notes = await articles();

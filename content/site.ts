@@ -1,7 +1,7 @@
 export const site = {
   name: 'Priyanshu Mishra',
   /** Canonical origin; metadataBase, sitemap and robots resolve against it. */
-  url: 'https://priyanshumishra.com',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://priyanshumishra.com',
   github: 'https://github.com/priyanshu-mishra',
   linkedin: 'https://www.linkedin.com/in/priyanshu-mishra-/',
   /** Owner-supplied public contact address. */

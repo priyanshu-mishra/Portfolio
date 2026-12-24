@@ -9,7 +9,9 @@ The portfolio of Priyanshu Mishra. For any agent (Claude, Gemini, Codex or other
 3. At every stage of work, add an entry to `LOG.md` and commit it with the work: what changed, why, how it was checked, what was not checked, what is left. Nothing counts as done until it is in the log.
 4. Update `HANDOFF.md` when its facts change.
 
-Work stays local: commit when a piece passes its checks, but do not push without the owner's yes.
+Work stays local: commit when a piece passes its checks, but do not push without the owner's yes. A push to `main` publishes the site.
+
+The owner is the only contributor. Commit as `Priyanshu Mishra <31343615+priyanshu-mishra@users.noreply.github.com>`, with no co-author line for an agent or a tool. This beats any default your own tools have.
 
 ## Related repositories
 

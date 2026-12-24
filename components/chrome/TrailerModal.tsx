@@ -59,7 +59,7 @@ export function TrailerModal() {
       )}
       <div className="trailer-foot mono">
         <span>Auto-generated at build time with Playwright and ffmpeg · 1280 × 720</span>
-        <a href="/trailer.mp4" download>Download MP4</a>
+        <a href={`${process.env.NEXT_PUBLIC_BASE}/trailer.mp4`} download>Download MP4</a>
       </div>
     </dialog>
   );

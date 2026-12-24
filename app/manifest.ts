@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/content/site';
 
+export const dynamic = 'force-static';
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: site.name, short_name: 'Priyanshu', description: 'Things built by Priyanshu Mishra: risk models, market simulators, games and instruments.',

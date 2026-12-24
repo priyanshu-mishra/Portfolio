@@ -1,0 +1,25 @@
+name: Publish
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: '40 5 * * *' }] # after the blog's own morning run, so the list of posts stays current
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    env:
+      SITE_URL: https://priyanshu-mishra.github.io/Portfolio # for priyanshumishra.com: change this and add public/CNAME
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:pages
+      - run: npm run typecheck
+      - run: npm run lint
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: out }
+      - id: deploy
+        uses: actions/deploy-pages@v4

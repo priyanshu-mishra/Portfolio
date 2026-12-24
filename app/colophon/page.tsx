@@ -80,7 +80,7 @@ export default function Colophon() {
           Press <code>Shift+R</code> to mark the figures that come from a source, or <code>Shift+S</code> to stress-test the page.
           The drum machine in the playground is synthesised in your browser, with no samples.
           The Web Audio soundscape stays off until you switch it on in the header or palette; Android devices use the Vibration API on key triggers, while iOS Safari exposes no web haptics.
-          An agent-readable summary of all sourced facts and caveats lives at <a href="/llms.txt">/llms.txt</a>, and an auto-generated 30 s capture of the WebGL stage sits at <a href="/trailer.mp4">/trailer.mp4</a> (<TrailerButton variant="cta" label="watch the 30 s film" />).
+          An agent-readable summary of all sourced facts and caveats lives at <a href={`${process.env.NEXT_PUBLIC_BASE}/llms.txt`}>/llms.txt</a>, and an auto-generated 30 s capture of the WebGL stage sits at <a href={`${process.env.NEXT_PUBLIC_BASE}/trailer.mp4`}>/trailer.mp4</a> (<TrailerButton variant="cta" label="watch the 30 s film" />).
         </p>
 
         <h2>Credits</h2>

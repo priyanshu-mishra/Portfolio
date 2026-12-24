@@ -4,7 +4,8 @@ Written 22 December 2026, updated 24 December, on branch `the-record`. For any c
 
 ## Where things stand
 
-- All work is local on `the-record`. Nothing is pushed. `main` is also ahead of GitHub. The repo is public, so commit nothing private.
+- Work happens on `the-record`; `main` is what is published. The site is live at https://priyanshu-mishra.github.io/Portfolio/ through `.github/workflows/pages.yml`, which also rebuilds every morning so the list of blog posts stays current. The repo is public, so commit nothing private.
+- The published site is a static export (`npm run build:pages` with `SITE_URL` set). The folder in the address comes from `SITE_URL`. A path written by hand in code (`/data/…`, `/forms/…`) gets the folder from `scripts/pages.mjs`; a link inside the site uses `next/link`. For priyanshumishra.com: change `SITE_URL` in the workflow, add `public/CNAME`, set the domain in the repository's Pages settings.
 - The five sections and the eight project rooms are rebuilt. `LOG.md` has one entry per step: what changed, why, what was removed and how it was checked.
 - 23 December: a new opening, a network hero, a globe that answers the pointer, project previews, eight side-quest rooms and a blog (log entries 7 to 10). Direction: `docs/CREATIVE_DIRECTION.md`.
 - Later on 23 December: living forms, horizons between sections, Work on one dated thread, Better with Less, and nine new side-quest rooms in place of one (log entry 11). Spec: `docs/specs/2026-12-23-living-forms.md`.
@@ -100,7 +101,7 @@ Not tested so far: real phones, Safari, Firefox and screen readers.
 - `public/cv.pdf`. The CV link appears on its own once the file exists.
 - One or more tracks in `public/audio/`, and photographs in `public/photos/`. The contact sheet appears on its own; a track still needs a player.
 - The "what next" sentence.
-- A yes to push, and later to move the domain.
+- A yes to connect priyanshumishra.com.
 
 ## Prompt to start another agent
 

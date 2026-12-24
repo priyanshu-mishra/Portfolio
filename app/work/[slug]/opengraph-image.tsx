@@ -1,6 +1,8 @@
 import { shareImage, size } from '@/lib/share';
 import { getProject, projectsInOrder } from '@/lib/content';
 
+export const dynamic = 'force-static';
+
 export { size };
 export const alt = 'The title of this page, by Priyanshu Mishra';
 export const contentType = 'image/png';
